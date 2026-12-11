@@ -48,7 +48,6 @@ function StepRow({ r }) {
         <span className="td-slab">
           <span className="td-sn">{r.label}</span>
           {r.adj && <span className="tag nocap td-atag">adjusted</span>}
-          {r.rule && <span className="tag acc nocap" title={r.rule}>rule</span>}
         </span>
         <button
           type="button" className={'chk td-chk' + (r.st === 'd' ? ' on' : r.st === 's' ? ' skip' : '')}

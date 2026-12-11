@@ -14,28 +14,28 @@ const safe = f => { try { return f() } catch { return null } }
 
 // id (SYSTEM_PAGES) → icon, what the page is for, and its number: {v, of?} or null
 const TILES = {
-  overview: {icon: 'medal', line: 'How the last 7 days went, area by area.', num: () => {
+  overview: {icon: 'medal', line: 'The last 7 days.', num: () => {
     const m = vSystemModel()
     return m && m.score.total !== null ? {v: String(m.score.total), of: '/100'} : null
   }},
-  gym: {icon: 'dumbbell', line: 'Your program, the next session and 1,300 exercise demos.', num: () => {
+  gym: {icon: 'dumbbell', line: 'Your program and exercises.', num: () => {
     const p = programCardModel()
     return p && p.next ? {v: p.next.title} : null
   }},
-  areas: {icon: 'compass', line: 'The parts of life the engine plans. Work on a few at a time.', num: () => {
+  areas: {icon: 'compass', line: 'The parts of your life.', num: () => {
     const m = areasModel()
     return m ? {v: String(m.on), of: m.on === 1 ? 'area on' : 'areas on'} : null
   }},
-  playbook: {icon: 'book', line: 'Habits and techniques, best return first.', num: () => {
+  playbook: {icon: 'book', line: 'Habits worth starting.', num: () => {
     const m = playbookModel()
     const now = m && m.sections ? m.sections.find(s => s.id === 'now') : null
     return now && now.cards.length ? {v: String(now.cards.length), of: 'to start'} : null
   }},
-  character: {icon: 'personCircle', line: 'Who you are becoming, and the rules that get you there.', num: () => {
+  character: {icon: 'personCircle', line: 'Who you are becoming.', num: () => {
     const m = vCharModel()
     return m && m.kept && m.kept.n ? {v: m.kept.label, of: 'of rules kept'} : null
   }},
-  know: {icon: 'shield', line: 'What matters most for health, and what is not worth money.', num: () => null},
+  know: {icon: 'shield', line: 'What matters most.', num: () => null},
 }
 
 /** → {tiles: [{id, v, t, icon, line, num: {v, of} | null}]} */

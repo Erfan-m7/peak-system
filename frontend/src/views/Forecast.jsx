@@ -30,19 +30,18 @@ import '../styles/forecast.css'
 function Ask() {
   const [q, setQ] = useState('')
   const busy = !!ui.fcBusy
-  const asked = ui.fcAsked && ui.fcAsked.length ? ui.fcAsked : FORECAST_EXAMPLES
+  const asked = (ui.fcAsked && ui.fcAsked.length ? ui.fcAsked : FORECAST_EXAMPLES).slice(0, 3)
   const go = text => { const t = (text ?? q).trim(); if (t) { setQ(t); actAskForecast(t) } }
   return (
     <section className="fc-ask" aria-labelledby="fc-ask-h">
       <h2 className="fc-askh" id="fc-ask-h">Ask the forecast</h2>
       <form className="fc-askf" onSubmit={e => { e.preventDefault(); go() }}>
-        <TextField id="fc-q" value={q} maxLength={300} onChange={e => setQ(e.target.value)} placeholder="What if I…" aria-label="Your question" enterKeyHint="go" />
+        <TextField id="fc-q" value={q} maxLength={300} onChange={e => setQ(e.target.value)} placeholder="What if I…" aria-label="Your question" enterKeyHint="go" title={askByClaude() ? 'Claude reads the question; the engine works out every number.' : 'Read by the app; the engine works out every number.'} />
         <Button variant="primary" type="submit" disabled={busy || !q.trim()}>{busy ? 'Working…' : 'Forecast'}</Button>
       </form>
       <div className="fc-askx" role="group" aria-label={ui.fcAsked && ui.fcAsked.length ? 'Asked before' : 'Examples'}>
         {asked.map(x => <button key={x} type="button" className="chip nocap" disabled={busy} onClick={() => go(x)}>{x}</button>)}
       </div>
-      <p className="pk-tiny">On your own data and plan. {askByClaude() ? 'Claude reads the question; the engine works out every number.' : 'The app reads the question (calories, steps, sleep, training days, how much you keep, how far ahead); the engine works out every number.'}</p>
     </section>
   )
 }
@@ -222,13 +221,13 @@ export default function Forecast() {
   const f = vForecastModel()
   const m = state.setup ? vSimModel() : null
   if (!f && !m) return <Setup />
-  if (!f) return <><Header title="Forecast" subtitle="Where your plan takes you in 12 weeks." /><NoPlan m={m} /></>
+  if (!f) return <><Header title="Forecast" /><NoPlan m={m} /></>
 
   if (!f.simulated) {
     const r = f.rehearsal || {}
     return (
       <>
-        <Header title="Forecast" subtitle="Where your plan takes you in 12 weeks." />
+        <Header title="Forecast" />
         <section className="fc-hero" aria-label="Forecast">
           <span className="fc-eyebrow">Not forecast yet</span>
           <h2 className="fc-head">{r.stale ? 'Your answers changed since this plan was built.' : 'The engine runs your plan forward 12 weeks, fixes what does not fit, and shows you where it lands.'}</h2>
@@ -248,7 +247,7 @@ export default function Forecast() {
   const watch = f.flags.block.length + f.flags.warn.length > 0
   return (
     <>
-      <Header title="Forecast" subtitle="Where your plan takes you, and what if." />
+      <Header title="Forecast" />
       <Ask />
       {ask && <Answer a={ask} />}
       <Hero f={f} />

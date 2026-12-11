@@ -307,3 +307,5 @@ button.td-pill:active{background:var(--surface-3)}
 .td-tg .pk-fact{padding:11px 14px;gap:3px}
 .td-tgn{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px;padding:7px 4px 0}
 .td-tgn .pk-pill{margin-left:auto}
+.td-more{margin-top:18px}
+.td-date{display:block;width:100%;font-weight:600;color:var(--label)}

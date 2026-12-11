@@ -28,7 +28,7 @@ export default function Protocol() {
 
   return (
     <>
-      <Header title="Evidence" subtitle="What matters most for health, in order of payoff." back={ROUTES.hub} backLabel="System" />
+      <Header title="Evidence" back={ROUTES.hub} backLabel="System" />
       <KnowNav cur="protocol" />
       <p className="ag-fine">
         The guide’s habits, with their evidence. <Link to={ROUTES.playbook}>The playbook</Link> prices the same habits and

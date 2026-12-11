@@ -35,33 +35,35 @@ function First({ f }) {
   )
 }
 
-// The mission, and the engine's state in one line.
+// The mission, large, and the engine's state in one quiet line. What the engine has learned is
+// under More.
 function Top({ m }) {
   const s = m.state
   return (
-    <section className="card mn-top" aria-label="Your mission and the engine">
-      <span className="pk-tiny">Your mission</span>
+    <section className="mn-top" aria-label="Your mission">
+      <span className="mn-eyebrow">Your mission</span>
       {m.mission.set
         ? <p className="mn-mission">{m.mission.text}</p>
         : <p className="mn-mission empty">{m.mission.prompt}</p>}
-      <button type="button" className="sy-link mn-toplink" onClick={() => go('profile', 'mission')}>{m.mission.set ? 'Change it' : 'Write it'}</button>
-      <div className="mn-state">
-        <div className="mn-stateh">
-          <span className={'tag nocap' + (m.live ? ' acc' : '')}>{m.statusTxt}</span>
-          <b>{s.line}</b>
-        </div>
-        {s.sub && <p className="small muted">{s.sub}</p>}
-        {m.learned && (m.learned.known ? (
-          <details className="mn-learned">
-            <summary>{m.learned.lines[0]} <span>What it has learned</span></summary>
-            <ul>{m.learned.lines.slice(1).map(t => <li key={t}>{t}</li>)}</ul>
-          </details>
-        ) : <p className="pk-tiny">{m.learned.lines[0]}</p>)}
-        {s.rehearsal && <Link className="sy-link" to={ROUTES.simulate}>{m.live ? 'Open the forecast' : s.stale ? 'See the forecast' : 'Open the forecast and start'}</Link>}
-        {s.stale && <Link className="sy-link" to={ROUTES.profile}>Open your profile</Link>}
-      </div>
+      <p className="mn-topline">
+        <span>{s.line}</span>
+        <button type="button" className="sy-link" onClick={() => go('profile', 'mission')}>{m.mission.set ? 'Change mission ›' : 'Write it ›'}</button>
+        {s.rehearsal && !m.live && <Link className="sy-link" to={ROUTES.simulate}>{s.stale ? 'See the forecast ›' : 'Open the forecast and start ›'}</Link>}
+        {s.stale && <Link className="sy-link" to={ROUTES.profile}>Open your profile ›</Link>}
+      </p>
     </section>
   )
+}
+
+// what the engine has learned from the logs, under More
+function Learned({ m }) {
+  if (!m.learned) return null
+  return m.learned.known ? (
+    <section className="sect">
+      <h2 className="sect-t">What the engine has learned</h2>
+      <div className="card"><p className="small">{m.learned.lines[0]}</p><ul className="mn-learnl">{m.learned.lines.slice(1).map(t => <li key={t}>{t}</li>)}</ul></div>
+    </section>
+  ) : null
 }
 
 // What the conversation can file, as forms: they work the same with Claude or without it.
@@ -110,7 +112,7 @@ export default function Mentor() {
   const m = mentorHomeModel()
   return (
     <>
-      <Header title="Plan" subtitle="What your Mentor set up, and what is waiting for your decision." />
+      <Header title="Plan" />
       <MentorNav cur="mentor" />
 
       {m.first ? <First f={m.first} /> : <Top m={m} />}
@@ -143,6 +145,7 @@ export default function Mentor() {
             <b>More</b>
             <span className="pk-tiny">Identity, areas, engine settings, layout, history</span>
           </summary>
+          <Learned m={m} />
           {m.plan && <PlanList plan={m.plan} only={m.plan.sections.map(x => x.id).filter(id => !CORE.includes(id))} note={false} />}
           <Forms list={m.forms} />
           <History h={m.history} />

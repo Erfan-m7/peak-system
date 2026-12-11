@@ -50,7 +50,7 @@ function Sim({ c }) {
   }
   return (
     <div className="mn-sim">
-      <span className="mn-cap">Simulated, before → after</span>
+      <span className="mn-cap">Over four weeks</span>
       {s.moved.length > 0 && (
         <ul className="mn-ops">
           {s.moved.map(m => (
@@ -64,7 +64,7 @@ function Sim({ c }) {
       {s.appear.map(t => <p key={'a' + t} className="mn-flag a"><b>It would raise:</b> {t}</p>)}
       {s.gone.map(t => <p key={'g' + t} className="mn-flag w"><b>It would clear:</b> {t}</p>)}
       {s.quiet && <p className="mn-quiet">{s.quiet}</p>}
-      {!s.quiet && <p className="pk-tiny">{s.note}</p>}
+
     </div>
   )
 }
@@ -156,17 +156,20 @@ export default function Proposal({ c }) {
   const need = !!(c.confirm && c.confirm.need)
   return (
     <article className={'card mn-prop ' + c.kind} aria-labelledby={hid}>
-      <header className="mn-proph">
-        <span className="tag nocap">{c.sourceTxt}</span>
-        <span className="pk-tiny">{c.whenTxt}</span>
-      </header>
       <h3 id={hid}>{c.title}</h3>
       {c.why && <p className="mn-why">{c.why}</p>}
       {c.trade && <Trade t={c.trade} />}
       {c.course && <Course x={c.course} />}
       <Ops ops={c.ops} />
       <Sim c={c} />
-      {c.limits && <p className="mn-limits"><b>Where the engine stops.</b> {c.limits}</p>}
+      {(c.limits || (c.sim && c.sim.note) || c.sourceTxt) && (
+        <details className="mn-propd">
+          <summary>Details</summary>
+          <p className="pk-tiny">{[c.sourceTxt, c.whenTxt].filter(Boolean).join(' · ')}</p>
+          {c.sim && !c.sim.quiet && c.sim.note && <p className="pk-tiny">{c.sim.note}</p>}
+          {c.limits && <p className="mn-limits"><b>Where the engine stops.</b> {c.limits}</p>}
+        </details>
+      )}
       {need && (
         <div className="mn-confirm">
           <label>

@@ -121,7 +121,7 @@ export default function MentorProfile() {
 
   return (
     <>
-      <Header title="Profile" subtitle="Who you are and what you want." />
+      <Header title="Profile" />
       <MentorNav cur="profile" />
 
       {m.seed && (

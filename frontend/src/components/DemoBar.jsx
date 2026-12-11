@@ -1,7 +1,7 @@
 // The demo build's guide. On the first visit a welcome card says what Peak System is and offers
-// a short tour; after that a banner at the top says what the current page is for and one thing
-// to try, with Back and Next through the tour. It can be folded to one line, and "Start again"
-// puts the sample person back as they started.
+// a short tour; after that one slim line at the top names the page in a few words, with Back and
+// Next through the tour. A tap on the line shows what the page is for and one thing to try. It can
+// be hidden, and "Start again" puts the sample person back as they started.
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { DEMO, DEMO_KEY } from '../lib/demo.js'
@@ -18,7 +18,7 @@ const TABS = [
   ['Plan', 'what the Mentor set up for you.'],
   ['Forecast', 'where your plan takes you. Ask it what if.'],
   ['System', 'the engine: areas, gym, progress.'],
-  ['Green button', 'your Mentor, on every page.'],
+  ['Round button', 'your Mentor, on every page.'],
 ]
 
 function Welcome({ close, onTour, onLook }) {
@@ -38,6 +38,7 @@ export default function DemoBar() {
   const loc = useLocation()
   const nav = useNavigate()
   const [mode, setMode] = useState(read)
+  const [more, setMore] = useState(false)
   const set = v => { write(v); setMode(v) }
 
   useEffect(() => {
@@ -66,9 +67,9 @@ export default function DemoBar() {
 
   if (mode !== 'open') {
     return (
-      <div className="demobar folded" role="note">
-        <span><b>Sample data.</b> A preview with a made-up person.</span>
-        <button type="button" onClick={() => set('open')}>What is this page?</button>
+      <div className="demobar slim folded" role="note">
+        <span>Sample data</span>
+        <button type="button" onClick={() => set('open')}>Guide</button>
         <button type="button" onClick={reset}>Start again</button>
       </div>
     )
@@ -76,23 +77,28 @@ export default function DemoBar() {
 
   const page = pageFor(loc.pathname)
   const step = tourStep(loc.pathname)
-  const go = i => { window.scrollTo(0, 0); nav(TOUR[i]) }
+  const go = i => { setMore(false); window.scrollTo(0, 0); nav(TOUR[i]) }
+  const last = step === TOUR.length - 1
   return (
-    <div className="demobar" role="region" aria-label="Guide to this page">
-      <div className="dg-head">
-        <span className="dg-step">{step >= 0 ? `Tour ${step + 1} of ${TOUR.length}` : 'Sample data'}</span>
-        <b>{page ? page.title : 'Peak System'}</b>
-        <button type="button" className="dg-fold" onClick={() => set('folded')} aria-label="Hide the guide">Hide</button>
+    <div className="demobar slim" role="region" aria-label="Guide to this page">
+      <div className="dg-row">
+        {step >= 0 && <span className="dg-n">{step + 1}/{TOUR.length}</span>}
+        <button type="button" className="dg-line" aria-expanded={more} onClick={() => setMore(v => !v)}>
+          <b>{page ? page.title : 'Sample'}</b> <span>{page ? page.short : 'A made-up person.'}</span>
+        </button>
+        {step > 0 && <button type="button" className="dg-i" aria-label="Back" onClick={() => go(step - 1)}>‹</button>}
+        {step < 0 && <button type="button" className="dg-t" onClick={() => go(0)}>Tour</button>}
+        {step >= 0 && !last && <button type="button" className="dg-i dg-go" aria-label={`Next: ${pageFor(TOUR[step + 1]).title}`} onClick={() => go(step + 1)}>›</button>}
+        {last && <button type="button" className="dg-t" onClick={() => { set('folded'); nav(TOUR[0]) }}>Done</button>}
+        <button type="button" className="dg-i" aria-label="Hide the guide" onClick={() => set('folded')}>×</button>
       </div>
-      <p>{page ? page.what : 'A preview of Peak System with a made-up person.'}</p>
-      {page && page.try && <p className="dg-try"><b>Try:</b> {page.try}</p>}
-      <div className="dg-nav">
-        {step > 0 && <button type="button" onClick={() => go(step - 1)}>‹ Back</button>}
-        {step < 0 && <button type="button" onClick={() => go(0)}>Take the tour</button>}
-        {step >= 0 && step < TOUR.length - 1 && <button type="button" className="dg-next" onClick={() => go(step + 1)}>Next: {pageFor(TOUR[step + 1]).title} ›</button>}
-        {step === TOUR.length - 1 && <button type="button" className="dg-next" onClick={() => { set('folded'); nav(TOUR[0]) }}>Finish</button>}
-        <button type="button" onClick={reset}>Start again</button>
-      </div>
+      {more && (
+        <div className="dg-more">
+          {page && <p>{page.what}</p>}
+          {page && page.try && <p className="dg-try">Try: {page.try}</p>}
+          <button type="button" onClick={reset}>Start the sample again</button>
+        </div>
+      )}
     </div>
   )
 }

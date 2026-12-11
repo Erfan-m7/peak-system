@@ -17,7 +17,7 @@ import PastDay from '../components/peak/today/PastDay.jsx'
 import Arrange from '../components/peak/mentor/Arrange.jsx'
 import { usePeak, ui, touch, key, nums } from '../peak/core.js'
 import { vRunModel, runKey } from '../peak/run.js'
-import { todayModules, adjJoined } from '../peak/engine/layout.js'
+import { todayModules, adjJoined, TODAY_MODULES } from '../peak/engine/layout.js'
 import { go } from '../lib/nav.js'
 import '../styles/today.css'
 
@@ -34,7 +34,7 @@ function RunDay({ n, today }) {
 
   const sub = (
     <span className="td-sub">
-      <span className="tag nocap">Week {h.weekNo}</span>
+      <span className="td-date">{h.title}</span>
       {h.mode ? (
         <>
           <span>{h.dayKind}</span>
@@ -80,7 +80,7 @@ function RunDay({ n, today }) {
 
   return (
     <>
-      <Header title={h.title} subtitle={sub}>
+      <Header title="Today" subtitle={sub}>
         <span className="td-score" role="img" aria-label={h.aria}>
           <Ring p={h.ring.p} c={h.ring.c} size={56}><b>{h.done}<small>/{h.total}</small></b></Ring>
         </span>
@@ -88,12 +88,21 @@ function RunDay({ n, today }) {
       {modeWhy && m.modeWhy && <p className="td-modewhy">{m.modeWhy}</p>}
       {m.alert && <section className="card td-alert" role="alert"><InsRow x={m.alert} /></section>}
 
-      {/* the timeline is always first: on a wide screen it is the left column, the rest the right */}
+      {/* the timeline and your numbers; everything else is one tap away under More for today */}
       <div className="cols td-cols">
         <div>{ids.slice(0, 1).map(card)}</div>
-        <div>{ids.slice(1).map(card)}</div>
+        <div>{ids.slice(1, 2).map(card)}</div>
       </div>
-      <Arrange lists={['today']} />
+      {ids.length > 2 && (
+        <details className="fold td-more">
+          <summary>
+            <b>More for today</b>
+            <span className="pk-tiny">{ids.slice(2).map(id => (TODAY_MODULES[id] || {}).t).filter(Boolean).join(', ')}</span>
+          </summary>
+          {ids.slice(2).map(card)}
+          <Arrange lists={['today']} />
+        </details>
+      )}
     </>
   )
 }

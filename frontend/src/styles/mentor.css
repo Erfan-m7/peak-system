@@ -324,12 +324,11 @@ label.mn-ql{cursor:pointer}
 .fold[open]>.mn-partb,.fold[open]>.mn-areas{margin-top:8px}
 
 /* The floating Mentor: a round button above the tab bar, and its sheet */
-.mf{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(74px + var(--sab));z-index:55;
-  width:56px;height:56px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;
-  background:var(--acc);color:var(--on-acc);font-size:24px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.mf{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(76px + var(--sab));z-index:55;
+  width:52px;height:52px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;
+  background:var(--acc);color:var(--on-acc);font-size:22px;box-shadow:0 4px 16px rgba(0,0,0,.18)}
 .mf:active{transform:scale(.95)}
-.mf-badge{position:absolute;top:-2px;right:-2px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;
-  background:var(--red,#ff453a);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;border:2px solid var(--bg)}
+.mf-badge{position:absolute;top:3px;right:3px;width:12px;height:12px;border-radius:50%;background:var(--orange);border:2px solid var(--acc)}
 .mf-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
 .mf-head h3{margin:0 0 2px}
 .mf-av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--on-acc);font-size:20px}
@@ -353,3 +352,16 @@ label.mn-ql{cursor:pointer}
 .mn-askhint{display:flex;gap:12px;align-items:center;width:100%;margin:18px 0 0;padding:14px 16px;border:0;border-radius:var(--r-card);
   background:var(--acc-soft);color:var(--label);font:inherit;font-size:14px;line-height:1.4;text-align:left;cursor:pointer}
 .mn-askhint .icn{flex:none;font-size:20px;color:var(--acc-text)}
+
+/* the Plan page's top: the mission as a headline, the engine's state as one quiet line */
+.mn-top{margin:0 0 40px}
+.mn-eyebrow{display:block;font-size:14px;font-weight:600;color:var(--label-2);margin-bottom:6px}
+.mn-top .mn-mission{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.025em;margin:0 0 12px}
+.mn-topline{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;font-size:15px;color:var(--label-2);margin:0}
+.mn-topline .sy-link{font-size:15px;padding:0}
+.mn-learnl{margin:8px 0 0;padding-left:18px;font-size:15px;line-height:1.5}
+.mn-propd{margin:6px 0 12px}
+.mn-propd>summary{cursor:pointer;font-size:14px;color:var(--label-2);list-style:none}
+.mn-propd>summary::-webkit-details-marker{display:none}
+.mn-propd>summary::after{content:' ›'}
+.mn-propd[open]>summary{margin-bottom:6px}

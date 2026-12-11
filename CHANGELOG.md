@@ -27,6 +27,18 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
   share, with "Make this part of my plan". `simulate()` takes `opts.follow`. The research-only
   what-if model, whose numbers ignored the plan, now shows only before a plan exists. The
   rehearsal's wording is forecast and preview throughout.
+- **A new look, in the spirit of Apple's product pages**: light by default (a dark theme stays
+  in Settings), near-white backgrounds, near-black text and one blue accent spent on actions and
+  links; big tight headlines; section titles as headings; more space between sections; softer,
+  larger rounded cards; pill buttons and chips. Existing choices of theme and accent are kept.
+- Less on every screen: no page subtitles; Today is titled Today, shows the timeline and your
+  numbers, and folds the rest under More for today; Your numbers drops its rows of daily ticks
+  and missed days are grey rather than red; the Plan page leads with the mission as a headline
+  and one line of state; a waiting change shows its title, what it changes and its four weeks,
+  with the rest under Details; the Forecast's question box is a pill with three examples, and
+  its answer is a headline over a segmented "how much you keep" control; the System hub's lines
+  are a few words each; the Mentor button's badge is a dot; the sample build's guide is one
+  slim line, with the detail on a tap.
 - **Ask the forecast**: a question box at the top of the Forecast tab. A question in your own
   words is read into a scenario (calories, protein, steps, sleep and bedtime, training days,
   session length, how much of the plan is kept, how far ahead, up to 26 weeks) and simulated on

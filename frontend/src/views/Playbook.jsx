@@ -32,15 +32,9 @@ export default function Playbook() {
     </Sec>
   ))
   return <>
-    <Header title="Playbook" subtitle="Habits and techniques, best return first." back={ROUTES.hub} backLabel="System" />
+    <Header title="Playbook" back={ROUTES.hub} backLabel="System" />
 
-    {m.mission && (
-      <section className="card ar-mission" aria-label="Your mission">
-        <span className="pk-tiny">Your mission</span>
-        <p>{m.mission}</p>
-      </section>
-    )}
-    <p className="pk-note ar-pace">{m.pace}{now.cards.length > 0 && m.slotsNote ? ' ' + m.slotsNote : ''}</p>
+    <p className="ar-pace">{m.pace}</p>
 
     <div className="cols sy-cols">
       <div>

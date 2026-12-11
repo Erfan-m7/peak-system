@@ -16,7 +16,7 @@ export default function SystemHub() {
   const m = systemHubModel()
   return (
     <>
-      <Header title="System" subtitle="Everything the engine runs for you, one place each." />
+      <Header title="System" />
       <nav className="hub" aria-label="System pages">
         {m.tiles.map(t => (
           <Link key={t.id} className="hub-t" to={ROUTES[t.v]}>

@@ -172,7 +172,7 @@ export default function Settings() {
         <span className="lrow-t" id="accent-l">Accent colour</span>
         <div className="swatches" role="group" aria-labelledby="accent-l">
           {Object.entries(ACCENTS).map(([k, c]) => (
-            <button key={k} className={'swatch' + ((ACCENTS[prefs.accent] ? prefs.accent : 'lime') === k ? ' on' : '')}
+            <button key={k} className={'swatch' + ((ACCENTS[prefs.accent] ? prefs.accent : 'sky') === k ? ' on' : '')}
               style={{ background: c }} aria-label={k} aria-pressed={prefs.accent === k} onClick={() => setPref('accent', k)} />
           ))}
         </div>

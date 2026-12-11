@@ -241,7 +241,7 @@ export default function System() {
   const [left, right] = halves(systemModules())
 
   return <>
-    <Header title="Progress" subtitle="How the last 7 days went." back={ROUTES.hub} backLabel="System" />
+    <Header title="Progress" back={ROUTES.hub} backLabel="System" />
 
     <div className="cols sy-cols">
       <div>{left.map(section)}</div>

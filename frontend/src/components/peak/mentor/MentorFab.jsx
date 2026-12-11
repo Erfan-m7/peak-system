@@ -45,7 +45,7 @@ export default function MentorFab() {
   return (
     <button type="button" className="mf" onClick={open} aria-label={m.open ? `Ask your Mentor. ${m.open} waiting for you` : 'Ask your Mentor'}>
       <Icon name="sparkles" />
-      {m.open > 0 && <span className="mf-badge" aria-hidden="true">{m.open}</span>}
+      {m.open > 0 && <span className="mf-badge" aria-hidden="true" />}
     </button>
   )
 }

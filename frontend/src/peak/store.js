@@ -124,7 +124,7 @@ export function normChar(c) {
 
 /* ---------- state ---------- */
 const EXP_IDS = ['cafnoon', 'phoneout', 'earlybed', 'morninglight', 'weekdaydry', 'inperson']
-const PREFS = {theme: 'dark', accent: 'lime', body: 'male'}
+const PREFS = {theme: 'light', accent: 'sky', body: 'male'}
 
 export function fresh() {
   return {

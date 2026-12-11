@@ -47,7 +47,7 @@ Gym section. See [Licence and attribution](#licence-and-attribution).
 
 The screenshots show a plan running for the made-up person of the sample build
 (`npm run build:demo`, seeded by `frontend/src/peak/demo.js` from a three-week test fixture), not a
-real person's data: phones at 390 × 844 in the dark theme, desktop at 1280 wide in the light theme.
+real person's data: phones at 390 × 844 and desktop at 1280 wide, in the light theme (the default; a dark theme is in Settings).
 The Mentor's reply in them is a recorded example. The workout screenshot is from before the Forecast
 tab was added.
 
