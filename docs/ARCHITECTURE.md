@@ -46,7 +46,7 @@ frontend/
                           PlanPrint.jsx, gym-chunk.js
     components/           shared components: ui.jsx Header TabBar Icon LineChart Heatmap BodyMap
                           Media Modals Confirm Toast ErrorBoundary RestTimer
-    components/peak/      Peak building blocks (Vis Shared Rich ChipNav …) and per-slice folders:
+    components/peak/      Peak building blocks (Vis Shared Rich ProgressNav …) and per-slice folders:
                           today/ week/ system/ simulate/ agents/ gym/ workout/ data/ mentor/
     lib/                  browser helpers that are not product logic: api.js (fetch + WebAuthn),
                           ai.js (Claude client), dictation.js, nav.js, format.js, sound.js,
@@ -81,44 +81,44 @@ The app uses a `HashRouter`. Paths are declared once, in `ROUTES` in `frontend/s
 | Route | View | Tab | View id (`ui.route`) |
 | --- | --- | --- | --- |
 | `/today` | `Today.jsx`; until `state.setup` it shows `Setup.jsx`: "Set up with your Mentor" and the quick-start form | Today | `today` |
-| `/mentor` | `Mentor.jsx`: the Plan page (what waits for a decision, the plan as tiles, More) | Plan | `mentor` |
-| `/mentor/profile` | `MentorProfile.jsx`: the intake (loaded lazily) | Plan | `mentor` |
-| `/mentor/week` | `Week.jsx` | Plan | `week` |
-| `/system` | `SystemHub.jsx`: one tile per System page with its number now (`peak/hub.js`) | System | `hub` |
-| `/system/progress` | `System.jsx`: Progress (the overview) | System | `system` |
-| `/system/gym` | `Gym.jsx`: Today, For you, Library, History | System | `gym` |
-| `/system/gym/workout` | `Workout.jsx`: the guided workout | System | `gym` |
-| `/system/areas` | `Areas.jsx`: the eighteen areas in six groups | System | `areas` |
-| `/area/:id` | `Area.jsx`; any of the eighteen area ids | System | the area id |
-| `/system/playbook` | `Playbook.jsx` | System | `playbook` |
-| `/forecast` | `Forecast.jsx`: Ask the forecast (a question read into a scenario and simulated beside the plan), where the plan lands in 12 weeks at a share kept, week by week, Try a change, and the workings folded (`components/peak/simulate/Workings.jsx`); with no plan, the quick model and the AI twin. `/system/simulate` redirects here | Forecast | `simulate` |
-| `/system/character` | `Character.jsx`: Identity | System | `character` |
-| `/system/know` | `Protocol.jsx`: Evidence | System | `protocol` |
-| `/system/know/claims` | `Claims.jsx` | System | `verdicts` |
+| `/plan` | `Mentor.jsx`: the Plan page (mission and who you are becoming, what waits for a decision, the plan as tiles, Worth starting next, Everything in your plan, Settings and history folded) | Plan | `mentor` |
+| `/plan/profile` | `MentorProfile.jsx`: Your answers, the intake (loaded lazily) | Plan | `mentor` |
+| `/plan/areas` | `Areas.jsx`: the eighteen areas in six groups | Plan | `areas` |
+| `/area/:id` | `Area.jsx`; any of the eighteen area ids | Plan | the area id |
+| `/plan/gym` | `Gym.jsx`: Today, For you, Library, History | Plan | `gym` |
+| `/plan/gym/workout` | `Workout.jsx`: the guided workout | Plan | `gym` |
+| `/plan/playbook` | `Playbook.jsx` | Plan | `playbook` |
+| `/plan/identity` | `Character.jsx`: Identity | Plan | `character` |
+| `/plan/evidence` | `Protocol.jsx`: Evidence | Plan | `protocol` |
+| `/plan/evidence/claims` | `Claims.jsx` | Plan | `verdicts` |
+| `/forecast` | `Forecast.jsx`: Ask the forecast (a question read into a scenario and simulated beside the plan), where the plan lands in 12 weeks at a share kept, week by week, Try a change, and the workings folded (`components/peak/simulate/Workings.jsx`); with no plan, the quick model and the AI twin | Forecast | `simulate` |
+| `/progress` | `Week.jsx`: This week | Progress | `week` |
+| `/progress/overall` | `System.jsx`: Overall | Progress | `system` |
 | `/settings` | `Settings.jsx` | none | `settings` |
 
-- **Tabs.** `components/TabBar.jsx` shows four equal tabs: Today, Plan, Forecast and System.
-  `tabOf(pathname)` in `nav.js` decides which is current: `/mentor/*` is Plan, `/system/*` and
-  `/area/*` are System, `/forecast` is Forecast. The System tab opens on its hub (`ROUTES.hub`). Settings is reached from
-  the gear in the page header (`components/Header.jsx`).
+- **Tabs.** `components/TabBar.jsx` shows four equal tabs, one question each: Today (what do I
+  do now?), Plan (what am I doing and why?), Forecast (where does it lead?) and Progress (how is
+  it going?). `tabOf(pathname)` in `nav.js` decides which is current: `/plan/*` and `/area/*` are
+  Plan, `/forecast` is Forecast, `/progress/*` is Progress. Settings is reached from the gear in
+  the page header (`components/Header.jsx`).
 - **The Mentor.** `components/peak/mentor/MentorFab.jsx` is a round button above the tab bar on
   every page (not during a guided workout or in Settings). It opens the conversation
-  (`Ask.jsx`) in a sheet over the page; a badge counts the changes waiting for a decision, and
+  (`Ask.jsx`) in a sheet over the page; a badge marks the changes waiting for a decision, and
   the sheet links to them on the Plan page. `fabModel()` and `pageTitle()` are in
   `peak/mentor/chat.js`; `mentorMessage()` tells Claude which page the person is on.
-- **Pages inside a tab.** The Plan tab's pages (Plan, Week, Profile) are `MENTOR_PAGES` in
-  `peak/engine/layout.js`, shown by `components/peak/mentor/MentorNav.jsx`. System's pages
-  (Progress, Gym, Areas, Playbook, Identity, Evidence) are `SYSTEM_PAGES` there; their
-  order and which are hidden is `state.layout.nav`, shown as the hub's tiles (`views/SystemHub.jsx`,
-  `peak/hub.js`). Each System page has a back link to the hub in its header.
+- **Pages inside a tab.** Plan is the one home for the plan: the Plan page links to every page
+  under it (Life areas, Gym, Playbook, Identity, Evidence, Your answers), its tiles open an area
+  or the Gym, and each of those pages has a back link to Plan (an area page goes back to All
+  areas). Progress has two views, This week and Overall, switched by
+  `components/peak/ProgressNav.jsx`. There is no hub and no row of chips.
 - **Folds.** Detail a page keeps out of the way sits in a `.fold` (a titled `<details>` card):
   the Plan page's More (identity, areas, engine settings, layout, forms, history), the
   rehearsal's workings, and each part of the Profile once a plan runs (its answers summed up in
   the title line, `summary` in `intakeModel()`). `useArrive()` opens every fold around the
   element it jumps to. Plan rows and area value rows are one line each; why a value is set that
   way is in the sheet a tap opens.
-- **Redirects.** `REDIRECTS` in `nav.js` maps the paths from before the three tabs (`/week`,
-  `/gym`, `/gym/workout`, `/know`, `/know/claims`) to their new places; the shell renders a
+- **Redirects.** `REDIRECTS` in `nav.js` maps the paths from before the four tabs (`/week`,
+  `/gym`, `/know`, every `/mentor/…` and `/system/…` path) to their new places; the shell renders a
   `<Navigate replace>` for each. Anything else unknown redirects to `/today`.
 - **View ids.** The engine was ported from a prototype that named its views with ids, and engine
   code still navigates by id. `go(view, to)` maps an id to a route (`ROUTES`; an id not listed
@@ -161,7 +161,7 @@ in them are deliberate. Where a live definition owns a value, they read it from 
 | `exp.js` | 7-day experiments. |
 | `cal.js` | The plan as calendar events and the `.ics` text (`calICS`). |
 | `links.js` | Links between habits and outcomes in the user's own days. |
-| `system.js` | System overview: scores, season, since-you-started. |
+| `system.js` | Progress, Overall: scores, season, since-you-started. |
 | `sim.js` | The quick what-if model and the outcome curves (`simAt`) the engine's simulation reuses. |
 | `twin.js` | The AI twin and simulations; also holds the shared Claude handle (`SAMPLE`, `SAMPLE_LIMITS`, `twinInit`) and the shared error sentences (`TWIN_ERR`). |
 | `skin.js`, `people.js`, `claim.js` | The skin check, "who to see" and its Claude planner, the claim check. |
@@ -619,9 +619,9 @@ own `review` face. While the app's safety alert is up, no rule suggests eating l
 
 ### Layout (`layout.js`)
 
-Which cards Today shows and in what order, the sections of the System overview, and the order of
-System's pages are `state.layout` (`{today, system, nav, hidden}`), a projection of the
-definition's `layout`. `layoutFor(person)` brings forward what the person's objectives and
+Which cards Today shows and in what order, the sections of Progress, Overall, and the order of
+the pages it once listed are `state.layout` (`{today, system, nav, hidden}`), a projection of the
+definition's `layout`. `nav` is kept for saved plans but no longer shown (the Plan page filters it out). `layoutFor(person)` brings forward what the person's objectives and
 identities use; "Arrange this page" (`components/peak/mentor/Arrange.jsx`) moves and hides cards,
 as engine edits while live. Locked cards (`timeline`, `close`, `score`, `overview`) cannot be
 hidden, and the first of each list stays first.
@@ -634,10 +634,10 @@ command, and the conversation can only read, simulate and file proposals.
 | File | What it is |
 | --- | --- |
 | `peak/mentor/intake.js` | The intake as one page of questions (`intakeModel`, `INTAKE_SECTIONS`); answers save through `setPerson` (the mission and goals through `edit` once live); `actBuild` (draft + rehearse), `actReplan`, `actSeed` (start from what the app knows). |
-| `peak/mentor/home.js` | `mentorHomeModel()`: the mission, the engine's state and readiness, what it has learned, the open proposals as cards with their simulated before and after (sleep trades and courses have their own layouts), "Plan it yourself" (`formActions()`), the plan by section, editable row by row while live (a value with a form through `FormEditor`), and the history with revert. `actAccept` (a priced course needs the person to confirm they checked the price first), `actDecline`, `actRevert`, `actPlanEdit`, `actEndTrade`, `actFloor`, `actFirstSeed`. |
+| `peak/mentor/home.js` | `mentorHomeModel()`: the mission, the engine's state and readiness, what it has learned, who you are becoming, the open proposals as cards with their simulated before and after (sleep trades and courses have their own layouts), the plan as tiles (`planTiles`, each opening its area or the Gym), the next three plays (`nextPlays`), "Plan it yourself" (`formActions()`), the plan by section, editable row by row while live (a value with a form through `FormEditor`), and the history with revert. `actAccept` (a priced course needs the person to confirm they checked the price first), `actDecline`, `actRevert`, `actPlanEdit`, `actEndTrade`, `actFloor`, `actFirstSeed`. |
 | `peak/mentor/chat.js` | The conversation with Claude: `MENTOR_PROMPT`, `mentorMessage`, `mentorAsk`, `ASK_PRESETS`, `askModel`, the `actAsk…` actions. |
 | `views/Mentor.jsx`, `views/MentorProfile.jsx` | Mentor home, and the intake. |
-| `components/peak/mentor/` | `Ask` (the conversation box), `Proposal` (a proposal card), `PlanList` (the plan rows), `Fields` (intake controls), `KpiWeek` (the KPI week on the Week page), `MentorNav`, `Arrange`. |
+| `components/peak/mentor/` | `Ask` (the conversation box), `Proposal` (a proposal card), `PlanList` (the plan rows), `Fields` (intake controls), `KpiWeek` (the KPI week on Progress, This week), `Arrange`. |
 
 The Mentor imports the engine; the engine never imports `peak/mentor/`.
 
@@ -811,7 +811,7 @@ There is no merge: two devices editing offline at the same time resolve to which
   `<Setup/>`.
 - Views that can be the target of `go(view, to)` call `useArrive()` once and keep the element
   ids engine actions point at (`k-<slot>`, `lifts`, `program`, `plan-<area>`, …).
-- Which cards Today and the System overview render, and in what order, comes from
+- Which cards Today and Progress, Overall render, and in what order, comes from
   `todayModules()` / `systemModules()` in `engine/layout.js`; a card with nothing to show returns
   `null`.
 
@@ -827,7 +827,7 @@ There is no merge: two devices editing offline at the same time resolve to which
 | `components/peak/Vis.jsx` | `PIcon`, `Ring`, `Fact`, `Facts`, `Tile`, `ARow`, `BedChart`, `StrengthChart`, `Dots14`, `IfThen`, `RangeBar`, `FlowMap`, `Days14` |
 | `components/peak/Shared.jsx` | `runAct`, `useArrive`, `flash`, `InsRow`, `Bars`, `Spark`, `AreaChart`, `GoalBar`, `CiRow` |
 | `components/peak/Rich.jsx` | `<Rich html>` for engine markup |
-| `components/peak/ChipNav.jsx` | the row of chips that switches between the Plan tab's pages (used by `MentorNav`) |
+| `components/peak/ProgressNav.jsx` | the segmented switch between Progress's This week and Overall |
 | `components/peak/` (cross-slice) | `Setup`, `ReviewCard`, `LogForms` (`LogCard`, `SleepForm`, `WeightForm`, `LiftQuick`, `Pills`), `TargetList`, `WaterStrip`, `ExpCard`, `CalRow`, `Links` (`LinkMap`, `LinkRows`, `DrinkChain`), `Twin` (`TwinSection`), `Skin` (`SkinSection`), `People` (`PplSection`, `PplAISection`) |
 | `components/peak/system/AreaParts.jsx` | the parts of an area page (what the engine knows, what has been decided, its week, plays, KPIs, limits) and `PlayCard` |
 | `components/peak/FormEditor.jsx` | `FormEditor` and `openForm(path, {adding})`: the editor of any declared form; `DayChips`, `DaysSheet` |
@@ -947,9 +947,9 @@ user changes.
 2. Add `views/<Name>.jsx`: `usePeak()`, read the model, render with the shared components.
    Put slice-specific CSS in `styles/<slice>.css`.
 3. Add its path to `ROUTES` and its view id to `ROUTE_ID` in `lib/nav.js`, and the `<Route>` in
-   `App.jsx`. A path under `/mentor` or `/system` belongs to that tab (`tabOf`). To list it among
-   a tab's pages, add it to `SYSTEM_PAGES` or `MENTOR_PAGES` in `engine/layout.js`. If it replaces
-   an old path, add the old one to `REDIRECTS`.
+   `App.jsx`. A path under `/plan` or `/progress` belongs to that tab (`tabOf`). To list a Plan page,
+   add a row to Everything in your plan in `views/Mentor.jsx` and give the page a back link to
+   Plan. If it replaces an old path, add the old one to `REDIRECTS`.
 4. If it needs the exercise dataset, load it through the Gym chunk or with `import()`.
 5. Add the route to `ROUTES` in `e2e/smoke.mjs` (and a moved path to `MOVED`).
 
@@ -1085,7 +1085,7 @@ Browser checks use `e2e/kit.mjs`:
 ```js
 import { open, go, done } from './kit.mjs'
 const { page, errors, close } = await open({
-  port: 5173, route: '/system/know/claims', seed: '3weeks',   // 'fresh' | '3weeks' | a state object
+  port: 5173, route: '/plan/evidence/claims', seed: '3weeks',   // 'fresh' | '3weeks' | a state object
   scheme: 'light', at: '08:30', dayOffset: 0,                  // theme; freeze the clock (and shift the day)
   width: 390, height: 844,                                     // viewport
   signedIn: true, aiReply: { verdict: 'Partly' },              // stub the API and Claude's answer
@@ -1102,7 +1102,7 @@ const { page, errors, close } = await open({
   through its tools in a browser test.
 - The stubbed limits do not include `web`, so web lookup is not exercised in the browser.
 
-`node e2e/shot.mjs --port 5173 --route /mentor/week --seed 3weeks --out week.png` takes one
+`node e2e/shot.mjs --port 5173 --route /progress --seed 3weeks --out week.png` takes one
 screenshot and prints console errors. Playwright is not listed in `package.json`; see the README.
 
 What the tests do not cover is listed under "Known limits" in the README.

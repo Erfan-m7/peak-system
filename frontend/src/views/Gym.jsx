@@ -60,7 +60,7 @@ export default function Gym() {
   useArrive()
   const [tab, setTab] = useState('today')
   return <>
-    <Header title="Gym" back={ROUTES.hub} backLabel="System" />
+    <Header title="Gym" back={ROUTES.mentor} backLabel="Plan" />
     <div className="gy-tabs"><Segmented options={TABS} value={tab} onChange={setTab} /></div>
     {tab === 'today' && (
       <div className="cols gy-cols">

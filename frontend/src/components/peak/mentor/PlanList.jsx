@@ -11,9 +11,8 @@ import { EditSheet, PickSheet } from '../system/AreaParts.jsx'
 import { openForm, DaysSheet } from '../FormEditor.jsx'
 import { openArrange } from './Arrange.jsx'
 import { useUI, confirmSheet } from '../../../store/useUI.js'
-import { actPlanEdit, actEndTrade, actFloor, mentorHomeModel } from '../../../peak/mentor/home.js'
-import { usePeak } from '../../../peak/store.js'
-import { go } from '../../../lib/nav.js'
+import { actPlanEdit, actEndTrade, actFloor } from '../../../peak/mentor/home.js'
+import { go, nav, areaPath } from '../../../lib/nav.js'
 import '../../../styles/areas.css'
 import '../../../styles/mentor.css'
 
@@ -161,31 +160,13 @@ function Section({ s }) {
   )
 }
 
-// One tile's values in a sheet, read fresh from the model so an edit shows at once: a section of
-// the plan, or the values of one life area being worked on.
-function TileSheet({ id, close }) {
-  usePeak()
-  const m = mentorHomeModel()
-  const t = (m.tiles || []).find(x => x.id === id)
-  if (!t) { close(); return null }
-  return (
-    <div className="mn-secsheet">
-      <section className="sect mn-plans" aria-label={t.t}>
-        <h3 className="sect-t">{t.t}</h3>
-        <div className="sect-b">{t.rows.map(r => <PlanRow key={r.path} r={r} />)}</div>
-      </section>
-      <div className="ar-sheetf"><Button type="button" onClick={close}>Done</Button></div>
-    </div>
-  )
-}
-
 /** The plan at a glance: one tile per part of it, life areas included, in the order of the
-    person's goals (mentor/home.js planTiles); a tap opens that part. */
+    person's goals (mentor/home.js planTiles); a tap opens that part: its area's page, or the Gym. */
 export function PlanTiles({ tiles }) {
   return (
     <div className="mn-tiles">
       {tiles.map(t => (
-        <button key={t.id} type="button" className="mn-tile" onClick={() => sheet(close => <TileSheet id={t.id} close={close} />)}>
+        <button key={t.id} type="button" className="mn-tile" onClick={() => (t.to.v ? go(t.to.v) : nav(areaPath(t.to.area)))}>
           <span className="mn-tilei"><Icon name={t.icon} /></span>
           <b>{t.t}</b>
           {t.lines.map(l => (

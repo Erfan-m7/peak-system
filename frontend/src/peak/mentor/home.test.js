@@ -73,8 +73,8 @@ describe('the Mentor’s home, by status', () => {
     const p = mentorHomeModel().plan
     expect(p.sections.map(s => s.id)).toEqual(['food', 'sleep', 'train', 'day', 'identity', 'areas', 'policy', 'layout'])
     const rows = Object.fromEntries(p.sections.flatMap(s => s.rows.concat((s.groups || []).flatMap(g => g.rows.concat(g.onRow)))).map(r => [r.path, r]))
-    // every value of the schema is there, once
-    expect(Object.keys(rows).sort()).toEqual(Object.keys(PATHS).filter(path => !/^areas\.(sleep|train|fuel|focus|mood|people|limits)\.on$/.test(path)).sort())
+    // every value of the schema is there, once (but the page order of the old System tab)
+    expect(Object.keys(rows).sort()).toEqual(Object.keys(PATHS).filter(path => !/^areas\.(sleep|train|fuel|focus|mood|people|limits)\.on$/.test(path) && path !== 'layout.nav').sort())
     const kinds = path => [rows[path].kind, rows[path].can]
     expect(kinds('food.kcal')).toEqual(['number', true])
     expect(kinds('sleep.bed')).toEqual(['time', true])

@@ -19,24 +19,28 @@ const AREAS = ['sleep', 'train', 'fuel', 'focus', 'mood', 'people', 'limits', 'l
   'health', 'learning', 'comms', 'ai', 'career', 'money', 'home', 'community', 'direction', 'leisure']
 const ROUTES = [
   '/today',
-  '/mentor', '/mentor/profile', '/mentor/week',
-  '/system', '/system/progress', '/system/gym', '/system/gym/workout',
-  '/forecast', '/system/character', '/system/areas', '/system/playbook',
+  '/plan', '/plan/profile', '/plan/gym', '/plan/gym/workout', '/plan/areas', '/plan/playbook', '/plan/identity',
+  '/plan/evidence', '/plan/evidence/claims',
+  '/forecast',
+  '/progress', '/progress/overall',
   ...AREAS.map(id => '/area/' + id),
-  '/system/know', '/system/know/claims', '/settings',
+  '/settings',
 ]
-// Where the pages lived before the three tabs: each old path has to land on the new one.
+// Where pages lived before: each old path has to land on the new one.
 const MOVED = {
-  '/week': '/mentor/week', '/system/simulate': '/forecast', '/gym': '/system/gym', '/gym/workout': '/system/gym/workout',
-  '/know': '/system/know', '/know/claims': '/system/know/claims', '/nowhere': '/today',
+  '/week': '/progress', '/gym': '/plan/gym', '/gym/workout': '/plan/gym/workout', '/know': '/plan/evidence', '/know/claims': '/plan/evidence/claims',
+  '/mentor': '/plan', '/mentor/week': '/progress', '/mentor/profile': '/plan/profile',
+  '/system': '/plan', '/system/progress': '/progress/overall', '/system/simulate': '/forecast', '/system/gym': '/plan/gym',
+  '/system/areas': '/plan/areas', '/system/character': '/plan/identity', '/system/know/claims': '/plan/evidence/claims',
+  '/nowhere': '/today',
 }
 // Each route in the common case, then the variations on a few routes that differ most.
 const CASES = [
   ...ROUTES.map(route => ({ route, seed: '3weeks' })),
   ...ROUTES.map(route => ({ route, seed: '3weeks', scheme: 'light', width: 1280, height: 900 })),
-  ...['/today', '/mentor', '/mentor/week', '/system/gym', '/system', '/forecast', '/area/looks', '/area/people', '/system/know/claims', '/settings']
+  ...['/today', '/plan', '/progress', '/plan/gym', '/progress/overall', '/forecast', '/area/looks', '/area/people', '/plan/evidence/claims', '/settings']
     .map(route => ({ route, seed: 'fresh' })),
-  ...['/today', '/mentor', '/forecast', '/area/looks', '/area/people', '/system/know/claims', '/settings']
+  ...['/today', '/plan', '/forecast', '/area/looks', '/area/people', '/plan/evidence/claims', '/settings']
     .map(route => ({ route, seed: '3weeks', signedIn: true })),
   ...Object.entries(MOVED).map(([route, lands]) => ({ route, lands, seed: '3weeks' })),
 ]

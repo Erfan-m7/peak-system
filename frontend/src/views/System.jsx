@@ -16,6 +16,7 @@ import { usePeak, hm } from '../peak/core.js'
 import { vSystemModel, actSeasonEdit, actSeasonCancel, actSeason } from '../peak/system.js'
 import { systemModules, halves } from '../peak/engine/layout.js'
 import { ROUTES, areaPath } from '../lib/nav.js'
+import ProgressNav from '../components/peak/ProgressNav.jsx'
 import '../styles/system.css'
 
 // score colour (sg good, sf fair, sl low) and experiment status → the shared status letters
@@ -232,7 +233,8 @@ export default function System() {
   const [left, right] = halves(systemModules())
 
   return <>
-    <Header title="Progress" back={ROUTES.hub} backLabel="System" />
+    <Header title="Progress" />
+    <ProgressNav cur="system" />
 
     <div className="cols sy-cols">
       <div>{left.map(section)}</div>

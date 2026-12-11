@@ -229,7 +229,7 @@ describe('a turn', () => {
     seed(threeWeeks())
     await claude(async T => ({reply: (await T.propose_change({title: 't', why: 'w', ops: [{path: 'sleep.bed', to: '23:00'}]})).error}))
     const r = await mentorAsk('Move my bedtime')
-    expect(r).toEqual({text: 'No plan is running yet, so nothing can be simulated or proposed. The person starts one on the Mentor page.', proposals: []})
+    expect(r).toEqual({text: 'No plan is running yet, so nothing can be simulated or proposed. The person starts one on the Plan tab.', proposals: []})
     expect(calls[0].prompt).toContain('No plan is running yet. Nothing can be simulated or proposed until the person builds and starts one')
     expect(state.engine.changes).toEqual([])
     expect(askModel().note).toMatch(/cannot propose changes/)

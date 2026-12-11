@@ -374,7 +374,7 @@ registerArea({
       out.push({id: 'career-stop', at: w.end, label: 'Stop work', do: 'Write tomorrow’s first task, close everything, and stop.', why: 'Hours that run over come out of the rest of the day. Tick it when you stop on time; your check-in keeps the count.'})
     }
     if (wd.length ? d === first : d === 1) {
-      out.push({id: 'career-week', at: w ? shift(w.start, 5) : shift(wake, 45), label: 'Set the week’s priority', do: 'On the Week page, name the one result that would make this week count. Your focus block then works on it.', why: 'One priority at a time. Added by the engine, not from your guide.'})
+      out.push({id: 'career-week', at: w ? shift(w.start, 5) : shift(wake, 45), label: 'Set the week’s priority', do: 'On Progress, This week, name the one result that would make this week count. Your focus block then works on it.', why: 'One priority at a time. Added by the engine, not from your guide.'})
     }
     if (mine.reviewDay === d) {
       const month = nthOf(day) === 1 ? ' First review of the month: also update your satisfaction, 1 to 5, on the Career page.' : ''

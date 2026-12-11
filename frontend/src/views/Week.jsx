@@ -10,7 +10,7 @@ import ExpCard from '../components/peak/ExpCard.jsx'
 import CalRow from '../components/peak/CalRow.jsx'
 import Scorecard from '../components/peak/week/Scorecard.jsx'
 import { WeekPlan, Proposals } from '../components/peak/week/WeekPlan.jsx'
-import MentorNav from '../components/peak/mentor/MentorNav.jsx'
+import ProgressNav from '../components/peak/ProgressNav.jsx'
 import KpiWeek from '../components/peak/mentor/KpiWeek.jsx'
 import { usePeak } from '../peak/store.js'
 import { vWeekModel, actMoney } from '../peak/week.js'
@@ -30,7 +30,7 @@ export default function Week() {
         </Ring>
       </span>
     </Header>
-    <MentorNav cur="week" />
+    <ProgressNav cur="week" />
 
     {/* with a plan running: the tracked lead measures for the week, above the scorecard */}
     <KpiWeek />

@@ -144,7 +144,7 @@ describe('system models', () => {
       ['food', 'fuel', 'Good', 'sg', 'Protein hit 2 of 6 days'], ['focus', 'focus', '', '', 'No data this week'],
       ['people', 'people', '', '', 'No data this week'], ['limits', 'limits', 'Fair', 'sf', '9 drinks this week']
     ])
-    expect(m.exps).toEqual({ summary: 'None yet. Start one on Week.', running: false, rows: [] })
+    expect(m.exps).toEqual({ summary: 'None yet. Start one under This week.', running: false, rows: [] })
     expect(m.links).toEqual([{
       lv: 'dry', oc: 'energy', lbl: 'No drinks the night before', outcome: 'energy', txt: 'energy 3.6 vs 3.0 of 5',
       nA: 14, nB: 6, days: '14+6 days', strength: 'early sign, may overlap with weekends'

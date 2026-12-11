@@ -10,12 +10,12 @@ export const PAGES = [
   { path: ROUTES.profile, title: 'Profile', short: 'What the Mentor knows about you.',
     what: 'What the Mentor knows about this person: body, goals, the identity they want, and their working hours. Every plan is built from this.',
     try: 'Open Training, change the days a week, then tap Re-plan to see what the Mentor proposes.' },
-  { path: ROUTES.week, title: 'This week', short: 'How the week is going.',
-    what: 'The scorecard: the few daily numbers this person tracks, how the week is going against them, and the plan for the rest of the week.',
+  { path: ROUTES.week, title: 'Progress', short: 'How it is going: this week and overall.',
+    what: 'How it is going. This week: the few daily numbers this person tracks and how the week is going against them; Overall: scores and what has changed since starting.',
     try: 'Look at Your numbers this week to see which habits are holding and which are slipping.' },
-  { path: ROUTES.mentor, title: 'Plan', short: 'What your Mentor set up.',
-    what: 'What the Mentor set up for this person (food, sleep, training and the day) and the changes waiting for a decision. Nothing changes until it is accepted.',
-    try: '“Three career shots a week” is waiting: read the before and after, then accept or decline it. Tap a tile to see that part of the plan.' },
+  { path: ROUTES.mentor, title: 'Plan', short: 'Who you are becoming, and the plan.',
+    what: 'Who this person is becoming and their plan, part by part. Each tile opens that part; below are the changes waiting for a decision, what to start next, and everything else the plan is made of.',
+    try: '“Three career shots a week” is waiting: accept or decline it. Then tap the Career tile to open that part of the plan.' },
   { path: ROUTES.workout, title: 'Guided workout', short: 'One exercise at a time.',
     what: 'One exercise at a time, with the sets, the weights and a rest timer between sets.',
     try: 'Log a set and watch the rest timer start.' },
@@ -46,16 +46,13 @@ export const PAGES = [
   { path: ROUTES.settings, title: 'Settings', short: 'Theme, data and backups.',
     what: 'Profile numbers, appearance, timer sounds, the engine’s status, and backups of the data kept on this device.',
     try: 'Switch the theme between dark and light.' },
-  { path: ROUTES.system, title: 'Progress', short: 'How the last 7 days went.',
+  { path: ROUTES.system, title: 'Progress', short: 'Overall: scores and change since starting.',
     what: 'How the last week went: scores by area, change since starting, momentum, and links the engine found in the data.',
     try: 'Look at the scores by area to see which part of life is lagging.' },
-  { path: ROUTES.hub, title: 'System', short: 'Everything the engine runs, one tile each.',
-    what: 'Everything the engine runs for this person, one tile each, with its number now.',
-    try: 'Open the Forecast tab to see where the plan lands in 12 weeks.' },
 ]
 
-export const TOUR = [ROUTES.today, ROUTES.mentor, ROUTES.simulate, ROUTES.week, ROUTES.hub,
-  ROUTES.areas, ROUTES.playbook, ROUTES.gym, ROUTES.character]
+export const TOUR = [ROUTES.today, ROUTES.mentor, ROUTES.simulate, ROUTES.week,
+  ROUTES.areas, ROUTES.gym, ROUTES.playbook]
 
 const matches = (path, page) => page.path.endsWith('/') ? path.startsWith(page.path) : path === page.path || path.startsWith(page.path + '/')
 

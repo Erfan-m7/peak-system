@@ -157,7 +157,7 @@ describe('career: steps', () => {
     expect(ids(c, '2026-12-04')).toEqual([['career-start', '09:00'], ['career-stop', '17:00'], ['career-review', '16:45']])
     expect(ids(c, '2026-12-05')).toEqual([])
     const week = A.steps(c, '2026-11-30').find(s => s.id === 'career-week')
-    expect(week.do).toBe('On the Week page, name the one result that would make this week count. Your focus block then works on it.')
+    expect(week.do).toBe('On Progress, This week, name the one result that would make this week count. Your focus block then works on it.')
     expect(A.steps(c, '2026-12-04')[2].do).toMatch(/First review of the month: also update your satisfaction, 1 to 5/)      // 4 December is the first Friday
     expect(A.steps(c, '2026-12-11')[2].do).toBe('One question: did the week’s priority move, and what got in its way? Write one line.')
   })

@@ -229,7 +229,7 @@ export default function Character() {
   useArrive()
   const m = vCharModel()
   return <>
-    <Header title="Identity" back={ROUTES.hub} backLabel="System" />
+    <Header title="Identity" back={ROUTES.mentor} backLabel="Plan" />
 
     <div className="cols sy-cols">
       <div>

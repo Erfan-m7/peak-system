@@ -15,15 +15,15 @@ Gym section. See [Licence and attribution](#licence-and-attribution).
 
 <p>
   <img src="assets/screenshots/today.png" alt="Today: your three for today, then the day as a timeline" width="195">
-  <img src="assets/screenshots/plan.png" alt="Plan: the mission, the engine state and a change waiting for a decision" width="195">
+  <img src="assets/screenshots/plan.png" alt="Plan: the mission, who you are becoming and a change waiting for a decision" width="195">
   <img src="assets/screenshots/forecast.png" alt="Forecast: where the plan lands in 12 weeks, at the share of it you keep" width="195">
   <img src="assets/screenshots/mentor.png" alt="The Mentor, opened from the round button over any page" width="195">
 </p>
 
 <p>
   <img src="assets/screenshots/forecast-try.png" alt="Forecast, Try a change: two more career shots a week, simulated beside the forecast" width="195">
-  <img src="assets/screenshots/system.png" alt="System: one tile per page with its number now" width="195">
-  <img src="assets/screenshots/week.png" alt="Week: your lead measures and the scorecard" width="195">
+  <img src="assets/screenshots/system.png" alt="Progress, Overall: the system score, links in your data and the season" width="195">
+  <img src="assets/screenshots/week.png" alt="Progress, This week: your lead measures and the scorecard" width="195">
   <img src="assets/screenshots/profile.png" alt="Profile: the intake, each part summed up in a line" width="195">
 </p>
 
@@ -53,16 +53,18 @@ tab was added.
 
 ## What is in it
 
-The tab bar has four tabs: Today, Plan, Forecast and System. The Mentor is the round green button above
+The tab bar has four tabs, one question each: Today (what do I do now?), Plan (what am I doing and
+why?), Forecast (where does it lead?) and Progress (how is it going?). Everything else lives inside
+one of them, and every page inside Plan has a back link to Plan. The Mentor is the round button above
 the tab bar on every page: it opens the conversation over whatever you are looking at. Settings is
 behind the gear in every page header.
 
 | Tab | What it does |
 | --- | --- |
 | **Today** | The first visit is a 60-second start: what matters most to you (up to three goals, in order), the shape of your day (work hours, wake time) and your age, sex, height and weight. That builds, forecasts and starts your plan, and Today opens on it; the Mentor's full set-up is a link away. After that Today leads with **your three for today**, the steps that carry the day for your goals, and the ring counts them; **Rough day?** shrinks the day to those three, with nothing else counting against you. Below them, the day as a timeline with the current step open (Done, Skip, Why), a ring counting steps done, and a Recover / Steady / Push label worked out from last night's sleep, today's energy and mood, last night's drinks, yesterday's stress and back-to-back training. Below: a water counter, today's lifting targets with a button into the guided workout, adjustments proposed for today with their reasons, and a close-the-day box where you type (or dictate) a note that is turned into check-in values. With a plan running, the day follows the plan (bedtime, meals, focus and reading blocks, the steps of each area that is on), a KPI tracker sits under the timeline and a card shows the day's food and step targets. "Arrange this page" reorders and hides cards. Picking an earlier day shows that day's log instead. |
-| **Plan** | Three pages. **Plan**: your mission, the engine's state (not started, previewing, running), the proposals waiting for you (each with what it would change over a simulated four weeks), and your plan as tiles, one for each part of it and each life area you work on, your goals first (a career goal puts Career, Learning and Direction first), that open to each value and why it is set that way (editable while it runs). Under More: identity, each area's values, the engine's settings, the layout and the history of changes, any of which can be reverted. **Week**: a scorecard of the last seven days per area, the week's KPIs, next week's plan (training days and time, bedtime, drinks, one priority) prefilled for one-tap confirmation, one 7-day experiment measured against your previous two weeks, the weekly review (with a plan running, also the engine's review), the plan as a downloadable calendar file (`.ics`) and an optional weekly money check. **Profile**: the intake. |
+| **Plan** | Everything about the plan in one place. At the top, your mission and who you are becoming (a link to Identity), then the changes waiting for your decision (each with what it would change over a simulated four weeks), your plan as tiles, one for each part of it and each life area you work on, your goals first (a career goal puts Career, Learning and Direction first); each tile opens that area or the Gym. **Worth starting next** lists the playbook's first three plays, each with Start. **Everything in your plan** links to the pages inside Plan: **Life areas** (eighteen areas in six groups: Body, Mind, Edge, Work, People, Self, each with what the engine knows about you there, what it has decided, the hours it takes in your week, its plays and KPIs, and where the engine stops; the original eight also keep their goal, coaching insights, if-then plan, chart and evidence), **Gym** (see [Gym](#gym)), **Playbook** (what to start first across every area), **Identity** (the rules you live by and how many you kept over 14 days), **Evidence** (the habits ranked by return, and Claims, where you type something you heard and get it checked against the built-in guide and your data) and **Your answers** (the intake). Settings and history (the engine's settings, forms and the history of changes, any of which can be reverted) are folded at the bottom. |
 | **Forecast** | At the top, **Ask the forecast**: type a question in your own words ("What if I read an hour a day and send 5 applications a week for 6 months?", "What if I only keep half the plan?") and it is forecast from your data beside your plan as it is: how the question was read, the answer in one sentence, before → after for each outcome, the weeks to the horizon (up to 26), what the plan's limits refuse and what the forecast cannot model, and "Make this part of my plan". Claude reads the question where it is available; otherwise the app's own reader handles calories, protein, steps, sleep and bedtime, training days, session length, reading time, career shots and hours on your goal, life areas to start, how much you keep and how far ahead. Either way every number is the engine's. Below it: where the plan takes you in 12 weeks, in one sentence with a date, led by your own goals ("By March 5: 18 career shots, 40 hours of study and 135 hours of deep work"). Pick how much of the plan you expect to keep (50%, 65%, your likely share from your own logs, 80%, 95%) and every number moves: what the plan builds in each part of your life, your goals' parts first (career shots, hours of deep work and of study, building with AI, body weight and strength, energy, mood and sleep), the weight path when the body is among your goals, and week by week what has built up and what shows up when (at weeks 1, 2, 4, 8 and 12). What to watch comes next, then **Try a change**: four changes picked for your goals from reading 15 minutes more, two more career shots a week, three more hours on your goal, bed 30 minutes earlier, 200 kcal less or more and 2,000 more steps, each simulated beside the forecast at the same share kept, with a refusal and its reason when the plan's limits do not allow it, and "Make this part of my plan" to apply it as your own revertible change. Folded under How the forecast works: last week against the forecast, the first week hour by hour, where your 168 hours go, where the change comes from and what the engine adjusted. A plan being previewed gets Start here. With no plan, the research-based what-if model and the AI twin. |
-| **System** | Opens on a hub: one tile per page with its number now, Areas first. Six pages. **Progress**: a system score, the current season and its three priorities, links found in your own days ("goes with, not causes"), a score per domain, experiments, energy rhythm, sleep, then-versus-now and a balance radar. **Gym**: see [Gym](#gym). **Areas**: eighteen life areas in six groups (Body, Mind, Edge, Work, People, Self), each with what the engine knows about you there, what it has decided, the hours it takes in your week, its plays and KPIs, and where the engine stops. The original eight (Sleep, Training, Food, Focus, Mood, People, Limits, Presentation) also keep their goal, coaching insights from your logs, if-then plan, chart and evidence; People adds "who to see" and Presentation the photo skin check. **Playbook**: what to start first across every area. **Identity**: who you are becoming, the rules you live by and how many you kept over 14 days. **Evidence**: the habits ranked by return, and Claims, where you type something you heard ("cold showers raise testosterone") and get it checked against the built-in guide and your data. |
+| **Progress** | Two views under one switch. **This week**: the week's KPIs, a scorecard of the last seven days per area, the plan for the week (training days and time, bedtime, drinks, one priority) prefilled for one-tap confirmation, one 7-day experiment measured against your previous two weeks, the weekly review (with a plan running, also the engine's review), the plan as a downloadable calendar file (`.ics`) and an optional weekly money check. **Overall**: a system score, links found in your own days ("goes with, not causes"), experiments, the current season and its three priorities, energy rhythm, then-versus-now, momentum, a score per domain and a balance radar. |
 
 Settings holds the profile numbers, theme, accent colour and body diagram, the account, the
 engine's status (with Stop), whether Claude is available, and the data tools: full backup and
@@ -116,7 +118,7 @@ Money, Home, Community, Direction, Leisure) need a running plan, and each starts
 
 ## Gym
 
-The Gym page (System → Gym) has four parts: Today, For you, Library and History.
+The Gym page (Plan → Gym) has four parts: Today, For you, Library and History.
 
 - **Program with double progression.** Without a plan, two full-body sessions, A (squat, bench
   press, row) and B (Romanian deadlift, overhead press, pull-up), alternate on your lifting days.
@@ -128,7 +130,7 @@ The Gym page (System → Gym) has four parts: Today, For you, Library and Histor
   below the range or three stalled sessions (with a plan running, the 10% and the three sessions
   are engine settings you can change). With no history the first weight is estimated from body
   weight. A Recover day drops a set, a Push day adds a rep to the first lift.
-- **Guided workouts.** `/system/gym/workout` walks the session exercise by exercise with the animated
+- **Guided workouts.** `/plan/gym/workout` walks the session exercise by exercise with the animated
   demo on screen, set rows to tick, a rest timer and the screen kept awake (Wake Lock API, where
   the browser has it). Finishing writes the session to the Gym history and to the lift log that
   the progression reads.
@@ -156,9 +158,9 @@ With `ANTHROPIC_API_KEY` set on the server, signed-in users get:
 | Course lookup on the web (also needs `AI_WEB_SEARCH=1` on the server) | Mentor conversation, course questions | Off by default, and without it Claude gives prices and dates as estimates that may be out of date, and puts the current price, the dates and the recognition on the list of what to verify before paying. |
 | AI twin (a profile built from text or screenshots you choose to give it) | Forecast, before a plan exists | A "Needs Claude" note in its place |
 | "Simulate anything" on the twin | Forecast, before a plan exists | The quick model still works; free-text simulation needs Claude |
-| Claim check with tools | System → Know → Claims | The closest entries in the built-in guide are shown |
-| Skin check from photos | System → Areas → Presentation | A "Needs Claude" note in its place |
-| "Plan with Claude" for the week's people | System → Areas → People | Not shown; the rule-based "who to see" list still works |
+| Claim check with tools | Plan → Evidence → Claims | The closest entries in the built-in guide are shown |
+| Skin check from photos | Plan → Life areas → Presentation | A "Needs Claude" note in its place |
+| "Plan with Claude" for the week's people | Plan → Life areas → People | Not shown; the rule-based "who to see" list still works |
 
 Claude is unavailable when the server has no key, when the server cannot be reached, and always
 in guest mode (the relay only answers signed-in users). In those cases every feature above falls
@@ -226,7 +228,7 @@ can resolve it, for example `npm i --no-save playwright && npx playwright instal
 ```bash
 cd frontend
 npm run build && npm run e2e                       # e2e/smoke.mjs: every route, seeded state
-node e2e/shot.mjs --route /mentor/week --seed 3weeks --out /tmp/week.png   # one screenshot (needs a dev server on :5173)
+node e2e/shot.mjs --route /progress --seed 3weeks --out /tmp/week.png   # one screenshot (needs a dev server on :5173)
 ```
 
 The smoke run loads every route, all eighteen area pages included, with the seeded three-week

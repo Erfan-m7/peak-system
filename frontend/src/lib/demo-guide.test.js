@@ -12,7 +12,7 @@ describe('demo guide', () => {
     expect(pageFor(ROUTES.verdicts).title).toBe('Claims')
     expect(pageFor('/area/career').title).toBe('Area')
     expect(pageFor(ROUTES.system).title).toBe('Progress')
-    expect(pageFor(ROUTES.hub).title).toBe('System')
+    expect(pageFor(ROUTES.week).title).toBe('Progress')
     expect(pageFor(ROUTES.mentor).title).toBe('Plan')
   })
   it('places pages in the tour', () => {

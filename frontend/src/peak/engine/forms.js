@@ -205,7 +205,7 @@ export function actForm(path, draft) {
   const id = propose({source: 'you', title: words.title, why: words.why, ops: r.changes})
   if (!id) return fail('Nothing would change: the plan already has that.')
   try { simulateChange(id) } catch { /* the card offers to simulate it */ }
-  toast('Filed. Its price and what would end it early are on the Mentor page; nothing changes until you start it there.')
+  toast('Filed. Its price and what would end it early are on the Plan tab; nothing changes until you start it there.')
   return {ok: true, proposal: id}
 }
 

@@ -32,6 +32,7 @@ import { area, known } from '../engine/areas/index.js'
 import { editKind, actDecide, formRow } from '../engine/areas/page.js'
 import { worthIt, COURSE_STATUS, COURSE_CONFIRM } from '../engine/areas/courses.js'
 import { formActions } from '../engine/forms.js'
+import { playbookModel } from '../engine/playbook.js'
 
 const obj = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {})
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x)
@@ -287,7 +288,8 @@ function planModel(live) {
   const m = definitionModel(live ? 'live' : 'draft')
   if (!m) return null
   const sections = m.sections.map(s => {
-    const rows = s.rows.map(r => planRow(r, live))
+    // the System page order went with the System tab: nothing shows it now
+    const rows = s.rows.filter(r => r.path !== 'layout.nav').map(r => planRow(r, live))
     if (s.id !== 'areas') return {id: s.id, t: s.t, rows, groups: null, note: SECTION_NOTE[s.id] || ''}
     // the areas' own values, one group per area: the ones that are on first
     const ids = [...new Set(s.rows.map(r => r.area))]
@@ -365,25 +367,35 @@ function tileLines(id, rows) {
 /** The Plan page's tiles: the parts of the plan a person reads, and each life area they are
     working on, the person's goals first (a career goal brings Career, Learning and Direction to
     the front; a body goal, Food and Training). Each tile is {id, kind: 'section' | 'area', t,
-    icon, rows: [row], lines: [{label, value}]}; a tap opens the rows. */
+    icon, rows: [row], lines: [{label, value}], to: {area} | {v}}; a tap opens that part of the
+    plan: its area's page, or the Gym for training. */
 export function planTiles(plan, objectives = []) {
   if (!plan) return []
   const sec = id => plan.sections.find(x => x.id === id)
-  const tile = (id, t, icon, rows) => (rows && rows.length ? {id, kind: 'section', t, icon, rows, lines: tileLines(id, rows)} : null)
+  const tile = (id, t, icon, rows, to) => (rows && rows.length ? {id, kind: 'section', t, icon, rows, lines: tileLines(id, rows), to} : null)
   const all = [
-    tile('day', 'Your day', 'sun', (sec('day') || {}).rows),
-    tile('sleep', 'Sleep', 'moon', (sec('sleep') || {}).rows),
-    tile('food', 'Food', 'fuel', (sec('food') || {}).rows),
-    tile('train', 'Training', 'dumbbell', (sec('train') || {}).rows),
+    tile('day', 'Your day', 'sun', (sec('day') || {}).rows, {area: 'focus'}),
+    tile('sleep', 'Sleep', 'moon', (sec('sleep') || {}).rows, {area: 'sleep'}),
+    tile('food', 'Food', 'fuel', (sec('food') || {}).rows, {area: 'fuel'}),
+    tile('train', 'Training', 'dumbbell', (sec('train') || {}).rows, {v: 'gym'}),
   ].filter(Boolean)
   const areasSec = sec('areas')
   const areas = (areasSec && areasSec.groups ? areasSec.groups : []).filter(g => g.on && g.rows.length)
-    .map(g => ({id: 'area-' + g.id, area: g.id, kind: 'area', t: g.t, icon: g.id, rows: g.rows, lines: tileLines('area-' + g.id, g.rows)}))
+    .map(g => ({id: 'area-' + g.id, area: g.id, kind: 'area', t: g.t, icon: g.id, rows: g.rows, lines: tileLines('area-' + g.id, g.rows), to: {area: g.id}}))
   // the default order, then each objective's tiles brought forward, the first objective first
   const base = [all[0], ...areas, ...all.slice(1)].filter(Boolean)
   const first = []
   for (const o of objectives) for (const id of TILE_FOR[o] || []) { const t = base.find(x => x.id === id); if (t && !first.includes(t)) first.push(t) }
   return first.concat(base.filter(t => !first.includes(t)))
+}
+
+// the first plays the playbook would start, for the Plan page (the playbook has the rest)
+function nextPlays() {
+  try {
+    const m = playbookModel()
+    const now = m && m.sections ? m.sections.find(x => x.id === 'now') : null
+    return now ? now.cards.slice(0, 3).map(c => ({id: c.id, t: c.t, area: c.area, areaT: c.areaT, line: [c.cost.minutesTxt, `pays off ${c.first.txt.charAt(0).toLowerCase() + c.first.txt.slice(1)}`].join(' · '), can: c.action.kind === 'start' || c.action.kind === 'propose', label: c.action.label})) : []
+  } catch { return [] }
 }
 
 export function mentorHomeModel({now = new Date()} = {}) {
@@ -425,6 +437,8 @@ export function mentorHomeModel({now = new Date()} = {}) {
     openNote: live ? 'Nothing is waiting. Proposals from the weekly review, your mentor, the playbook and a re-plan land here.' : '',
     plan: plan0,
     tiles: planTiles(plan0, (person() || {}).objectives || []),
+    next: live ? nextPlays() : [],
+    who: cfg && cfg.identity && typeof cfg.identity.who === 'string' ? cfg.identity.who : '',
     forms: formActions(),
     history: {rows, first: rows.slice(0, 5), rest: rows.slice(5)},
     links: [

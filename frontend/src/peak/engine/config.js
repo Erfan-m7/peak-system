@@ -432,7 +432,7 @@ export const PATHS = {
     }),
 
   'layout.today': P('Today’s cards', 'layout', 'the Today card ids in order; "timeline" stays first', v => names(v, () => TODAY_MODULES), layoutList('today', () => TODAY_MODULES)),
-  'layout.system': P('System sections', 'layout', 'the System section ids in order; "score" stays first', v => names(v, () => SYSTEM_MODULES), layoutList('system', () => SYSTEM_MODULES)),
+  'layout.system': P('Progress sections', 'layout', 'the System section ids in order; "score" stays first', v => names(v, () => SYSTEM_MODULES), layoutList('system', () => SYSTEM_MODULES)),
   'layout.nav': P('System pages', 'layout', 'the System page ids in order; "overview" stays first', v => names(v, () => SYSTEM_PAGES), layoutList('nav', () => SYSTEM_PAGES)),
   'layout.hidden': P('Hidden cards and pages', 'layout', 'ids of cards, sections or pages to hide; locked ones cannot be hidden',
     v => (Array.isArray(v) && v.length ? names(v, regOf) : 'None'), value => {

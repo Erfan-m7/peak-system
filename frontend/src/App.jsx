@@ -23,7 +23,6 @@ import Today from './views/Today.jsx'
 import Mentor from './views/Mentor.jsx'
 import Week from './views/Week.jsx'
 import System from './views/System.jsx'
-import SystemHub from './views/SystemHub.jsx'
 import Forecast from './views/Forecast.jsx'
 import Character from './views/Character.jsx'
 import Areas from './views/Areas.jsx'
@@ -107,7 +106,6 @@ function Shell() {
                 <Route path={ROUTES.mentor} element={<Mentor />} />
                 <Route path={ROUTES.profile} element={<MentorProfile />} />
                 <Route path={ROUTES.week} element={<Week />} />
-                <Route path={ROUTES.hub} element={<SystemHub />} />
                 <Route path={ROUTES.system} element={<System />} />
                 <Route path={ROUTES.gym} element={<Gym />} />
                 <Route path={ROUTES.workout} element={<Workout />} />

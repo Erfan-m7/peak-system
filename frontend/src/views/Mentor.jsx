@@ -1,21 +1,21 @@
-// The Plan tab (the Mentor's home; the conversation itself is the floating MentorFab): the interface to the engine. Top to bottom: the mission and the engine's state,
-// the proposals waiting for a decision, the conversation (components/peak/mentor/Ask.jsx), and
-// the plan a person reads (food, sleep, training, the day). Under More, folded: identity, each
-// area's values, the engine's own settings, the layout, the forms and the history. With nothing started,
-// a first screen instead: what the Mentor is, Set up, and "Start from what the app already knows".
-// Everything shown is mentorHomeModel() (peak/mentor/home.js); every button is an engine command.
+// The Plan tab: who you are becoming and the plan, and the way into everything it is made of.
+// Top to bottom: the mission and who you are becoming, the changes waiting for a decision, the
+// plan as tiles (each opens its part: an area's page, or the Gym), what to start next from the
+// playbook, and one list into the rest (all areas, the playbook, identity, the evidence, your
+// answers). Folded at the end: the engine's own settings, the layout, the forms and the history.
+// With nothing started, a first screen instead. Everything shown is mentorHomeModel()
+// (peak/mentor/home.js); every button is an engine command.
 import { Link } from 'react-router-dom'
 import Header from '../components/Header.jsx'
-import MentorNav from '../components/peak/mentor/MentorNav.jsx'
 import Proposal from '../components/peak/mentor/Proposal.jsx'
-import PlanList, { CORE, PlanTiles } from '../components/peak/mentor/PlanList.jsx'
+import PlanList, { PlanTiles } from '../components/peak/mentor/PlanList.jsx'
 import { openForm } from '../components/peak/FormEditor.jsx'
 import { useArrive } from '../components/peak/Shared.jsx'
 import { Button, Row } from '../components/ui.jsx'
-import Icon from '../components/Icon.jsx'
 import { usePeak } from '../peak/store.js'
 import { mentorHomeModel, actRevert, actFirstSeed } from '../peak/mentor/home.js'
 import { ROUTES, go } from '../lib/nav.js'
+import { actStartPlay } from '../peak/engine/playbook.js'
 import '../styles/mentor.css'
 
 // Nothing started yet: what this is, and the two ways in.
@@ -45,8 +45,10 @@ function Top({ m }) {
       {m.mission.set
         ? <p className="mn-mission">{m.mission.text}</p>
         : <p className="mn-mission empty">{m.mission.prompt}</p>}
+      {m.who && <Link className="mn-who" to={ROUTES.character}><span>Who you are becoming</span> {m.who} ›</Link>}
       <p className="mn-topline">
         <span>{s.line}</span>
+        <Link className="sy-link" to={ROUTES.profile}>Your answers ›</Link>
         <button type="button" className="sy-link" onClick={() => go('profile', 'mission')}>{m.mission.set ? 'Change mission ›' : 'Write it ›'}</button>
         {s.rehearsal && !m.live && <Link className="sy-link" to={ROUTES.simulate}>{s.stale ? 'See the forecast ›' : 'Open the forecast and start ›'}</Link>}
         {s.stale && <Link className="sy-link" to={ROUTES.profile}>Open your profile ›</Link>}
@@ -103,8 +105,6 @@ function History({ h }) {
   )
 }
 
-// the same as tapping the floating button
-const openMentor = () => { const b = document.querySelector('.mf'); if (b) b.click() }
 
 export default function Mentor() {
   usePeak()
@@ -113,7 +113,6 @@ export default function Mentor() {
   return (
     <>
       <Header title="Plan" />
-      <MentorNav cur="mentor" />
 
       {m.first ? <First f={m.first} /> : <Top m={m} />}
 
@@ -127,26 +126,52 @@ export default function Mentor() {
       {m.plan && (
         <section id="plan" aria-labelledby="mn-plan-h">
           <h2 className="mn-h" id="mn-plan-h">{m.plan.live ? 'Your plan' : 'The plan being previewed'}</h2>
-          <p className="pk-note">{m.plan.note}</p>
           <PlanTiles tiles={m.tiles} />
+          <Link className="sy-link mn-allareas" to={ROUTES.areas}>Add or remove life areas ›</Link>
+        </section>
+      )}
+
+      {m.next.length > 0 && (
+        <section className="sect" aria-labelledby="mn-next-h">
+          <h2 className="mn-h" id="mn-next-h">Worth starting next</h2>
+          <div className="sect-b">
+            {m.next.map(p => (
+              <div key={p.id} className="lrow mn-nextr">
+                <span className="lrow-m">
+                  <span className="lrow-t">{p.t}</span>
+                  <span className="lrow-s">{p.areaT} · {p.line}</span>
+                </span>
+                {p.can && <Button variant="tinted" size="sm" type="button" onClick={() => actStartPlay(p.id)}>{p.label}</Button>}
+              </div>
+            ))}
+          </div>
         </section>
       )}
 
       {!m.first && (
-        <button type="button" className="mn-askhint" onClick={openMentor}>
-          <Icon name="sparkles" />
-          <span><b>Questions about your plan?</b> Ask your Mentor from any page with the round button.</span>
-        </button>
+        <nav className="sect" aria-labelledby="mn-in-h">
+          <h2 className="mn-h" id="mn-in-h">Everything in your plan</h2>
+          <div className="sect-b">
+            {[
+              ['areas', 'compass', 'Life areas', 'Every part of your life the plan can cover'],
+              ['gym', 'dumbbell', 'Gym', 'Your program and 1,300 exercise demos'],
+              ['playbook', 'book', 'Playbook', 'Habits and techniques, best return first'],
+              ['character', 'personCircle', 'Identity', 'Who you are becoming, and your rules'],
+              ['protocol', 'shield', 'Evidence', 'Why the plan looks the way it does'],
+              ['profile', 'person', 'Your answers', 'What the plan is built from'],
+            ].map(([v, icon, t, sub]) => <Row key={v} icon={icon} title={t} subtitle={sub} accessory="chevron" onClick={() => go(v)} />)}
+          </div>
+        </nav>
       )}
 
       {(m.plan || m.forms.length > 0 || m.history.rows.length > 0) && (
         <details className="fold" id="more">
           <summary>
-            <b>More</b>
-            <span className="pk-tiny">Identity, areas, engine settings, layout, history</span>
+            <b>Settings and history</b>
+            <span className="pk-tiny">What the engine has learned, its settings, the layout, every change</span>
           </summary>
           <Learned m={m} />
-          {m.plan && <PlanList plan={m.plan} only={m.plan.sections.map(x => x.id).filter(id => !CORE.includes(id))} note={false} />}
+          {m.plan && <PlanList plan={m.plan} only={['policy', 'layout']} note={false} />}
           <Forms list={m.forms} />
           <History h={m.history} />
         </details>

@@ -407,7 +407,7 @@ export function vRunModel(n, today) {
     ? Object.assign({}, AD1, {notes: [{
         area: LEVERS[KS.lv].area,
         t: `Your keystone: ${LEVERS[KS.lv].t.toLowerCase()}`,
-        why: `${KTIP[KS.lv]} In your days it goes with better ${KS.links.map(x => OUTCOMES[x.oc].t).join(' and ')} (${KS.links.map(linkTxt).join('; ')}). See System for the full map.`,
+        why: `${KTIP[KS.lv]} In your days it goes with better ${KS.links.map(x => OUTCOMES[x.oc].t).join(' and ')} (${KS.links.map(linkTxt).join('; ')}). Progress shows what else goes together in your days.`,
       }].concat(R.p.adapt.notes)})
     : AD1
 

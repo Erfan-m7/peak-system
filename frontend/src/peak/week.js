@@ -85,7 +85,7 @@ export function vWeekModel() {
     setup: true,
     n, k, mk, ks,
     head: {
-      title: 'This week',
+      title: 'Progress',
       sub: `Week ${weekNo()} · last 7 days`,
       c, t,
       ring: {p: pr, c: c ? 'p' : 's'},

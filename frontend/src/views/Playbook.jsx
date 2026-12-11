@@ -32,7 +32,7 @@ export default function Playbook() {
     </Sec>
   ))
   return <>
-    <Header title="Playbook" back={ROUTES.hub} backLabel="System" />
+    <Header title="Playbook" back={ROUTES.mentor} backLabel="Plan" />
 
     <p className="ar-pace">{m.pace}</p>
 

@@ -5,6 +5,21 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
 
 ## Unreleased
 
+- **One home for everything: four tabs, each answering one question.** Today (what do I do
+  now?), Plan (what am I doing and why?), Forecast (where does it lead?) and Progress (how is it
+  going?). The System tab and its hub are gone:
+  - **Plan** holds everything about the plan: the mission and who you are becoming, the changes
+    waiting for you, the plan as tiles that open their area or the Gym, **Worth starting next**
+    (the playbook's first three plays, each with Start), and **Everything in your plan**, linking
+    to Life areas, Gym, Playbook, Identity, Evidence and Your answers. Each of those pages has a
+    back link to Plan. Engine settings, forms and history are folded under Settings and history.
+  - **Progress** has two views under one switch: This week (the scorecard, the week's KPIs, the
+    plan for the week, the experiment, the review) and Overall (the system score, links in your
+    data, the season, trends).
+  - New paths: `/plan`, `/plan/areas`, `/plan/gym`, `/plan/playbook`, `/plan/identity`,
+    `/plan/evidence`, `/plan/profile`, `/progress`, `/progress/overall`. Every `/mentor/…` and
+    `/system/…` path redirects to its new place.
+  - Removed: `SystemHub.jsx`, `peak/hub.js`, `MentorNav.jsx`, `ChipNav.jsx`.
 - A sample build (`npm run build:demo`): the app with no server, as a guest, on a made-up
   person, for sharing a preview. AI calls are off and the Mentor shows a recorded conversation.
   A guide explains each page and walks through a short tour; "Start again" restores the sample.

@@ -28,7 +28,7 @@ export default function Protocol() {
 
   return (
     <>
-      <Header title="Evidence" back={ROUTES.hub} backLabel="System" />
+      <Header title="Evidence" back={ROUTES.mentor} backLabel="Plan" />
       <KnowNav cur="protocol" />
       <p className="ag-fine">
         The guide’s habits, with their evidence. <Link to={ROUTES.playbook}>The playbook</Link> prices the same habits and

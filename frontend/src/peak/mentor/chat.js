@@ -227,7 +227,7 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 // The Mentor opens from every page (components/peak/mentor/MentorFab.jsx), so it is told which
 // page the person is looking at: "this" in a question is usually what is on it.
 const PAGE_T = {
-  today: 'Today', mentor: 'Plan', week: 'Week', profile: 'Profile', hub: 'System', system: 'Progress',
+  today: 'Today', mentor: 'Plan', week: 'This week', profile: 'Your answers', system: 'Overall progress',
   gym: 'Gym', areas: 'Areas', playbook: 'Playbook', simulate: 'Forecast', character: 'Identity',
   protocol: 'Evidence', verdicts: 'Claims', settings: 'Settings',
 }

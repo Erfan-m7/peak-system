@@ -6,7 +6,6 @@
 import { useId, useState } from 'react'
 import Header from '../components/Header.jsx'
 import Icon from '../components/Icon.jsx'
-import MentorNav from '../components/peak/mentor/MentorNav.jsx'
 import { Field, RankPick, MultiPick, OwnText } from '../components/peak/mentor/Fields.jsx'
 import { ValueRow } from '../components/peak/system/AreaParts.jsx'
 import { useArrive } from '../components/peak/Shared.jsx'
@@ -17,7 +16,7 @@ import {
   actMission, actGoal, actBuild, actReplan, actSeed,
 } from '../peak/mentor/intake.js'
 import { actKnow } from '../peak/engine/areas/page.js'
-import { go } from '../lib/nav.js'
+import { go, ROUTES } from '../lib/nav.js'
 import '../styles/peak.css'
 import '../styles/mentor.css'
 
@@ -121,8 +120,7 @@ export default function MentorProfile() {
 
   return (
     <>
-      <Header title="Profile" />
-      <MentorNav cur="profile" />
+      <Header title="Your answers" back={ROUTES.mentor} backLabel="Plan" />
 
       {m.seed && (
         <section className="card mn-seed" aria-label="Start from what the app already knows">

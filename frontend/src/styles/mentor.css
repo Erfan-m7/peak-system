@@ -383,3 +383,8 @@ label.mn-ql{cursor:pointer}
 .qs-num{width:96px;text-align:right}
 .qs-acts{display:flex;flex-direction:column;gap:8px;margin:28px 0 12px}
 .qs-alt{font-size:14px;color:var(--label-2);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mn-who{display:block;font-size:17px;line-height:1.4;color:var(--label);text-decoration:none;margin:0 0 12px}
+.mn-who span{display:block;font-size:14px;font-weight:600;color:var(--label-2);margin-bottom:2px}
+.mn-allareas{display:inline-block;margin:12px 2px 0;font-size:15px}
+.mn-nextr{gap:12px}
+.mn-nextr .btn{flex:none}

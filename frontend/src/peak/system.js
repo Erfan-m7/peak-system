@@ -295,7 +295,7 @@ export function vSystemModel() {
     exps: {
       summary: exps.length
         ? `${expActive() ? '1 running' : 'None running'} · ${exps.filter(x => x.closed || runKey() >= expEnd(x)).length} finished`
-        : 'None yet. Start one on Week.',
+        : 'None yet. Start one under This week.',
       running: !!expActive(),
       rows: exps.slice(-5).reverse().map(x => {
         const ex = EXP[x.id], r = expResult(x)

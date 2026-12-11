@@ -48,7 +48,7 @@ export const LOG_DAYS_MAX = 28
 /** The names of the tools that file a proposal. */
 export const PROPOSE_TOOLS = ['propose_change', 'propose_sleep_trade', 'propose_course', 'save_goal_path']
 
-const NOT_LIVE = 'No plan is running yet, so nothing can be simulated or proposed. The person starts one on the Mentor page.'
+const NOT_LIVE = 'No plan is running yet, so nothing can be simulated or proposed. The person starts one on the Plan tab.'
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x)
 const fin = v => typeof v === 'number' && Number.isFinite(v)
 const arr = x => (Array.isArray(x) ? x : [])
@@ -104,7 +104,7 @@ export function toolsBrief() {
 
 function getPerson() {
   const p = who()
-  if (!p) return {known: false, note: 'Nothing has been told to the engine yet. The intake on the Mentor page asks for it.'}
+  if (!p) return {known: false, note: 'Nothing has been told to the engine yet. The questions under Your answers on the Plan tab ask for it.'}
   const miss = profileMissing(p), out = {known: true, complete: !miss.length, missing: PROFILE_REQUIRED.filter(r => miss.includes(r.id)).map(r => r.t), person: p}
   // no answer is flagged private in the person model, so all of it is returned; the answers to
   // the areas' own questions are the bulky part and go first when it does not fit
@@ -372,7 +372,7 @@ export function engineTools({onPropose, maxProposals = PROPOSALS_PER_TURN} = {})
     if (!id) return {id: null, accepted_ops: [], dropped, error: 'Nothing was filed: the plan already has those values.'}
     filed++
     if (typeof onPropose === 'function') try { onPropose(id) } catch { /* the proposal stands */ }
-    const out = {id, status: 'open', accepted_ops: r.changes.map(opRow), dropped, note: 'Filed as a proposal. Nothing changes until the person accepts it on the Mentor page.'}
+    const out = {id, status: 'open', accepted_ops: r.changes.map(opRow), dropped, note: 'Filed as a proposal. Nothing changes until the person accepts it on the Plan tab.'}
     // its simulated before and after, stored on the proposal for the person and returned to say aloud
     try { const s = simulateChange(id); if (s && !s.error) out.simulated = simOut(s) } catch { /* the proposal stands without it */ }
     return out
