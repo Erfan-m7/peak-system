@@ -2,6 +2,7 @@
 // with another day picked it is that day's log; otherwise the live day as a timeline.
 import { Fragment, useEffect, useState } from 'react'
 import Header from '../components/Header.jsx'
+import Icon from '../components/Icon.jsx'
 import { Button, Row } from '../components/ui.jsx'
 import { Ring } from '../components/peak/Vis.jsx'
 import { InsRow, useArrive } from '../components/peak/Shared.jsx'
@@ -16,7 +17,7 @@ import CloseDay from '../components/peak/today/CloseDay.jsx'
 import PastDay from '../components/peak/today/PastDay.jsx'
 import Arrange from '../components/peak/mentor/Arrange.jsx'
 import { usePeak, ui, touch, key, nums } from '../peak/core.js'
-import { vRunModel, runKey } from '../peak/run.js'
+import { vRunModel, runKey, actTick, actRough } from '../peak/run.js'
 import { todayModules, adjJoined, TODAY_MODULES } from '../peak/engine/layout.js'
 import { go } from '../lib/nav.js'
 import '../styles/today.css'
@@ -27,6 +28,33 @@ const typing = () => {
 }
 
 /* The live day. */
+// Your three for today: the steps that carry the day for your goals, a tap to tick each, and the
+// rough-day switch that folds everything else away without counting against you.
+function Three({ m }) {
+  if (!m.three || !m.three.length) return null
+  const all = m.three.every(x => x.done)
+  return (
+    <section className="sect td-three" aria-labelledby="td-three-h">
+      <header className="td-threeh">
+        <h2 className="sect-t" id="td-three-h">{all ? 'Your three are done' : 'Your three for today'}</h2>
+        <button type="button" className="sy-link" aria-pressed={m.rough} onClick={() => actRough(m.k)}>{m.rough ? 'Normal day' : 'Rough day?'}</button>
+      </header>
+      <div className="sect-b">
+        {m.three.map(x => (
+          <button key={x.id} type="button" className={'lrow tap td-threer' + (x.done ? ' done' : '')} aria-pressed={x.done} onClick={() => actTick(m.k, x.id)}>
+            <span className={'chk' + (x.done ? ' on' : '')} aria-hidden="true"><Icon name="check" /></span>
+            <span className="lrow-m">
+              <span className="lrow-t">{x.label}</span>
+              <span className="lrow-s">{x.at} · {x.do}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+      {m.rough && <p className="sect-f">Just these three today. Nothing else counts against you, and tomorrow runs as normal.</p>}
+    </section>
+  )
+}
+
 function RunDay({ n, today }) {
   const [modeWhy, setModeWhy] = useState(false)
   const m = vRunModel(n, today)
@@ -88,11 +116,23 @@ function RunDay({ n, today }) {
       {modeWhy && m.modeWhy && <p className="td-modewhy">{m.modeWhy}</p>}
       {m.alert && <section className="card td-alert" role="alert"><InsRow x={m.alert} /></section>}
 
-      {/* the timeline and your numbers; everything else is one tap away under More for today */}
-      <div className="cols td-cols">
-        <div>{ids.slice(0, 1).map(card)}</div>
-        <div>{ids.slice(1, 2).map(card)}</div>
-      </div>
+      <Three m={m} />
+      {/* the timeline and your numbers; everything else is one tap away under More for today.
+          On a rough day the rest of the day folds away too. */}
+      {m.rough ? (
+        <details className="fold td-more">
+          <summary><b>The rest of your day</b><span className="pk-tiny">It can wait. Tomorrow runs as normal.</span></summary>
+          <div className="cols td-cols">
+            <div>{ids.slice(0, 1).map(card)}</div>
+            <div>{ids.slice(1, 2).map(card)}</div>
+          </div>
+        </details>
+      ) : (
+        <div className="cols td-cols">
+          <div>{ids.slice(0, 1).map(card)}</div>
+          <div>{ids.slice(1, 2).map(card)}</div>
+        </div>
+      )}
       {ids.length > 2 && (
         <details className="fold td-more">
           <summary>

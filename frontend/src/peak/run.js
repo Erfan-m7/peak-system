@@ -10,6 +10,7 @@ import { capacity, MODES } from './cap.js'
 import { pplPick } from './people.js'
 import { linkStats, linkTxt, LEVERS, OUTCOMES } from './links.js'
 import { STEP_DONE } from './engine/areas/base.js'
+import { person as enginePerson } from './engine/commands.js'
 
 // the day you are living: before 4 am it is still yesterday
 export function runKey(now) {
@@ -314,6 +315,37 @@ export function curStepModel(R, k, n) {
 
 const KTIP = {water: 'Get your water in early; on your days it pays off.', sleep: "Protect tonight's bedtime above everything else.", bed: 'Be in bed on time tonight; it matters most for you.', dry: 'An alcohol-free night pays off tomorrow for you.', caf: 'Keep caffeine before the cut-off; your sleep depends on it.', phone: 'Phone down on time tonight; it moves your sleep.', train: 'Get the session in; your mood follows it.', out: 'Get daylight early; your energy follows it.', people: 'See or call someone today; your mood follows it.', calm: 'Wind down properly tonight; stress costs you sleep.', protein: 'Hit protein today; your energy follows it.'}
 
+/* ---------- your three for today ----------
+   A day can hold twenty steps; most days, three of them carry it. The three are picked by the
+   person's own goals, ranked: one step for each goal first, then the rest by a fixed order. With no
+   goals set (no engine person), the fixed order alone. */
+// each goal's steps, most specific first
+const is = (...ids) => x => ids.includes(x.id)
+const inArea = id => x => x.area === id
+const STEP_FOR = {
+  career: [inArea('career'), is('focus')],
+  mind: [is('focus', 'focus2'), is('read'), inArea('learning')],
+  lean: [is('train'), is('dinner', 'lunch')],
+  muscle: [is('train'), is('breakfast')], strength: [is('train')],
+  fitness: [is('train'), is('dip')],
+  sleep: [is('bed'), is('phone', 'wind')],
+  mood: [is('out'), is('social'), is('wind')],
+  social: [is('social'), inArea('people')],
+}
+const THREE_FALLBACK = ['train', 'focus', 'read', 'bed', 'out', 'phone']
+export const THREE_N = 3
+export function threeOf(items, objectives = []) {
+  const picked = [], add = x => { if (x && !picked.includes(x) && picked.length < THREE_N) picked.push(x) }
+  for (const o of objectives) {
+    for (const f of STEP_FOR[o] || []) { const x = items.find(y => f(y) && !picked.includes(y)); if (x) { add(x); break } }
+  }
+  for (const id of THREE_FALLBACK) add(items.find(x => x.id === id))
+  for (const x of items) add(x)
+  // in the order they come in the day
+  return items.filter(x => picked.includes(x))
+}
+const roughOn = k => !!(state.rough && state.rough[k])
+
 /* Everything the live Today page shows, in page order:
    head, modeWhy, alert, timeline (before / cur / next / later), water, close (when evening),
    session, adj, review, close (when not evening). */
@@ -333,6 +365,16 @@ export function vRunModel(n, today) {
     ring: {p: R.items.length ? R.done / R.items.length : 0, c: R.done ? 'p' : 's'},
     aria: `${R.done} of ${R.items.length} steps done`,
   }
+  // your three: what carries the day, and the ring counts them
+  const objectives = ((enginePerson() || {}).objectives) || []
+  const three = threeOf(R.items, objectives).map(x => ({
+    id: x.id, label: x.label, do: x.do, area: x.area, at: tclock(x.m), st: x.st, done: x.st === 'd', skipped: x.st === 's',
+  }))
+  if (three.length) {
+    const d = three.filter(x => x.done).length
+    Object.assign(head, {done: d, total: three.length, ring: {p: d / three.length, c: d ? 'p' : 's'}, aria: `${d} of your ${three.length} for today done`})
+  }
+  const rough = roughOn(k)
   // the sentence behind the mode chip (shown while it is expanded)
   const modeWhy = c.mode
     ? `${MODES[c.mode].t}: ${c.why.length ? c.why.join(', ') : 'a normal night and normal energy'}. ${c.mode === 'recover' ? 'Training and focus are lighter, bed is earlier.' : c.mode === 'push' ? 'Training aims a rep higher and focus gets a second block.' : 'The plan runs as written.'}`
@@ -370,7 +412,7 @@ export function vRunModel(n, today) {
     : AD1
 
   return {
-    k, n, today, R, evening, head, modeWhy, alert,
+    k, n, today, R, evening, head, modeWhy, alert, three, rough,
     timeline: {
       before: before.length ? {time: tclock(before[0].m), label: `Earlier · ${bd} of ${before.length} done`, done: bd, rows: before.map(row)} : null,
       cur: curStepModel(R, k, n),
@@ -450,6 +492,18 @@ export function actTick(k, id, how, hero) {
 
 export function actUndo() {
   undoStep()
+}
+
+/** A rough day: only your three count today, the rest is folded away, and nothing is lost: it
+    is one day, and tomorrow runs as normal. The same again puts the day back. */
+export function actRough(k, on = !roughOn(k)) {
+  state.rough = Object.assign({}, state.rough)
+  if (on) state.rough[k] = true
+  else delete state.rough[k]
+  // only the last fortnight is kept
+  for (const d of Object.keys(state.rough)) if (d < key(addDays(fromKey(k), -14))) delete state.rough[d]
+  save()
+  if (on) toast('Rough day: just your three. The rest can wait.')
 }
 
 // missed training: tomorrow becomes a training day, today a rest day (with Undo)

@@ -29,7 +29,8 @@ export default function TabBar() {
   const user = useStore(s => s.user)
   const isGuest = useStore(s => s.isGuest())
   const state = usePeak()
-  if (!user && !isGuest) return null
+  // not before there is a plan: the first-run steps have the screen to themselves
+  if ((!user && !isGuest) || !state.setup) return null
   const cur = tabOf(loc.pathname)
   const resume = !!(state.gym && state.gym.active) && !onWorkout(loc.pathname)
 

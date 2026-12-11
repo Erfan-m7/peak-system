@@ -438,9 +438,11 @@ describe('vRunModel', () => {
     expect(m.k).toBe(K)
     expect(m.head).toEqual({
       title: nice(K, { weekday: 'long', day: 'numeric', month: 'long' }),
-      weekNo: 4, trainDay: true, dayKind: 'Training day', mode: null, due: '3 still due', done: 0, total: 11,
-      ring: { p: 0, c: 's' }, aria: '0 of 11 steps done'
+      weekNo: 4, trainDay: true, dayKind: 'Training day', mode: null, due: '3 still due', done: 0, total: 3,
+      ring: { p: 0, c: 's' }, aria: '0 of your 3 for today done'
     })
+    // the ring counts the day's three
+    expect(m.three).toHaveLength(3)
     expect(m.modeWhy).toBe('')
     expect(m.alert).toBeNull()
     expect(m.evening).toBe(false)
@@ -501,7 +503,7 @@ describe('vRunModel', () => {
     for (const x of dayPlan(nums(), K).items) doStep(K, x.id, 'd')
     setL(K, 'mood', 4)
     m = vRunModel(nums(), K)
-    expect(m.head).toMatchObject({ due: 'on track', done: 11, total: 11, ring: { p: 1, c: 'p' } })
+    expect(m.head).toMatchObject({ due: 'on track', done: 3, total: 3, ring: { p: 1, c: 'p' } })
     expect(m.close.moodTap).toBeNull()
     expect(m.timeline.cur.kind).toBe('done')
     expect(m.timeline.before.label).toBe('Earlier · 8 of 8 done')

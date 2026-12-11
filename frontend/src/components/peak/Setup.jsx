@@ -1,105 +1,128 @@
-// First-run setup (legacy vSetup + the "setup" form handler). Today shows it until state.setup is
-// true; Week, System and Simulate render it when their model says the profile is not set up yet.
+// First run: three short questions and a running plan, in about a minute. 1 what matters most (up
+// to three goals, in the order tapped), 2 the shape of the day (work hours, wake time), 3 the body
+// numbers food and training need. "Build my plan" builds, forecasts and starts it
+// (peak/mentor/intake.js actQuickStart), then Today opens on the day's three. Everything else
+// takes the planner's defaults and is on Profile, as is the Mentor's full set-up.
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Header from '../Header.jsx'
 import Icon from '../Icon.jsx'
 import { Button, NumberField } from '../ui.jsx'
-import { usePeak, LIFE } from '../../peak/core.js'
-import { actSetup, SETUP_MAX_MSG } from '../../peak/char.js'
-import { ROUTES } from '../../lib/nav.js'
+import { OBJECTIVES } from '../../peak/engine/person.js'
+import { actQuickStart, QUICK_BOUNDS } from '../../peak/mentor/intake.js'
+import { ROUTES, go } from '../../lib/nav.js'
 import '../../styles/today.css'
 import '../../styles/mentor.css'
 
+const STEPS = 3
+const WORK = [['fixed', 'Set hours'], ['flexible', 'Flexible'], ['none', 'No fixed work']]
+// the whole life first: work and mind, then rest and people, then the body
+const GOAL_ORDER = ['career', 'mind', 'sleep', 'mood', 'social', 'fitness', 'lean', 'muscle', 'strength']
+const GOALS = [...OBJECTIVES].sort((a, b) => GOAL_ORDER.indexOf(a.id) - GOAL_ORDER.indexOf(b.id))
+
 export default function Setup() {
-  const state = usePeak()
-  const p = state.profile
-  const [picks, setPicks] = useState(() => LIFE.map(a => a.id).filter(id => state.areas.includes(id)))
-  const [kg, setKg] = useState(null)
-  const [cm, setCm] = useState(null)
-  const [bed, setBed] = useState(p.bed)
-  const [wake, setWake] = useState(p.wake)
-  // {msg, at}: the pick limit is said under the list, a refused Start next to the button
-  const [err, setErrAt] = useState({msg: '', at: 'start'})
-  const setErr = (msg, at = 'start') => setErrAt({msg, at})
+  const [step, setStep] = useState(1)
+  const [goals, setGoals] = useState([])
+  const [work, setWork] = useState({kind: 'fixed', start: '09:00', end: '17:00'})
+  const [wake, setWake] = useState('07:00')
+  const [body, setBody] = useState({age: null, sex: '', cm: null, kg: null})
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
 
-  const toggle = id => {
-    if (picks.includes(id)) {
-      setPicks(picks.filter(x => x !== id))
-      setErr('')
-    } else if (picks.length >= 3) {
-      setErr(SETUP_MAX_MSG, 'picks')
-    } else {
-      setPicks(LIFE.map(a => a.id).filter(x => x === id || picks.includes(x)))
-      setErr('')
-    }
+  const pick = id => setGoals(g => (g.includes(id) ? g.filter(x => x !== id) : g.length >= QUICK_BOUNDS.goals ? g : g.concat(id)))
+  const next = () => { setErr(''); setStep(s => Math.min(STEPS, s + 1)); window.scrollTo(0, 0) }
+  const back = () => { setErr(''); setStep(s => Math.max(1, s - 1)) }
+  const build = () => {
+    setBusy(true)
+    // a frame for "Building your plan" to show before the engine's work
+    setTimeout(() => {
+      const r = actQuickStart({goals, work, wake, body})
+      setBusy(false)
+      if (r.error) return setErr(r.error)
+      go(r.live ? 'today' : 'simulate')
+    }, 30)
   }
-
-  const submit = e => {
-    e.preventDefault()
-    const r = actSetup({picks, kg: kg ?? '', cm: cm ?? '', bed, wake})
-    if (r.error) setErr(r.error)
-    else window.scrollTo(0, 0)
-  }
+  const can = step === 1 ? goals.length > 0 : step === 2 ? !!wake : body.age && body.sex && body.cm && body.kg
 
   return (
-    <>
-      <Header title="Set up Peak System" />
-      {/* the longer way in: the Mentor's intake. The quick form below works exactly as it always has. */}
-      <section className="card mn-setup" aria-labelledby="mn-setup-h">
-        <b id="mn-setup-h">Set up with your Mentor</b>
-        <p>Tell it who you are and what you want. It builds a plan for your whole week and forecasts it before it starts.</p>
-        <Link className="btn tinted" to={ROUTES.profile}><span>Start the set-up</span></Link>
-      </section>
-      <h2 className="mn-quick">Quick start</h2>
-      <p className="muted td-setup-lead">Pick what to work on first. Each area gets a goal, a check-in and a coach.</p>
-      <form className="td-setup" onSubmit={submit} noValidate>
-        <fieldset className="sect td-fs">
-          <legend className="sect-t">Pick two or three areas</legend>
+    <div className="qs">
+      <Header title={step === 1 ? 'Welcome' : step === 2 ? 'Your day' : 'About you'} gear={false} />
+      <p className="qs-step" aria-live="polite">Step {step} of {STEPS}</p>
+
+      {step === 1 && (
+        <section aria-labelledby="qs1">
+          <h2 className="qs-q" id="qs1">What matters most to you right now?</h2>
+          <p className="qs-hint">Pick up to three, most important first. Your plan, your day and your forecast follow them.</p>
           <div className="sect-b">
-            {LIFE.map(a => {
-              const on = picks.includes(a.id)
+            {GOALS.map(o => {
+              const n = goals.indexOf(o.id) + 1
               return (
-                <button key={a.id} type="button" className={'lrow tap td-pick' + (on ? ' on' : '')} aria-pressed={on} onClick={() => toggle(a.id)}>
-                  <span className="pk-ibadge"><Icon name={a.id} /></span>
-                  <span className="lrow-m">
-                    <span className="lrow-t">{a.t}</span>
-                    <span className="lrow-s">{a.sub}</span>
-                  </span>
-                  <span className={'chk' + (on ? ' on' : '')} aria-hidden="true"><Icon name="check" /></span>
+                <button key={o.id} type="button" className={'lrow tap qs-goal' + (n ? ' on' : '')} aria-pressed={!!n} onClick={() => pick(o.id)}>
+                  <span className="lrow-m"><span className="lrow-t">{o.t}</span><span className="lrow-s">{o.sub}</span></span>
+                  <span className={'qs-n' + (n ? ' on' : '')} aria-hidden="true">{n || ''}</span>
                 </button>
               )
             })}
           </div>
-          {err.at === 'picks' && err.msg && <p className="small td-err td-err-picks" id="s-err" role="alert">{err.msg}</p>}
-          <p className="sect-f">A few at once works better than everything. Add more later.</p>
-        </fieldset>
+        </section>
+      )}
 
-        <div className="sect">
-          <div className="sect-b">
-            <div className="lrow">
-              <label className="lrow-m" htmlFor="s-kg"><span className="lrow-t">Weight, kg</span></label>
-              <NumberField className="td-rowin" id="s-kg" nullable value={kg} onChange={setKg} placeholder="optional" />
-            </div>
-            <div className="lrow">
-              <label className="lrow-m" htmlFor="s-cm"><span className="lrow-t">Height, cm</span></label>
-              <NumberField className="td-rowin" id="s-cm" nullable decimal={false} value={cm} onChange={setCm} placeholder="optional" />
-            </div>
-            <div className="lrow">
-              <label className="lrow-m" htmlFor="s-bed"><span className="lrow-t">Usual bedtime</span></label>
-              <input className="timef" id="s-bed" type="time" required value={bed} onChange={e => setBed(e.target.value)} />
-            </div>
-            <div className="lrow">
-              <label className="lrow-m" htmlFor="s-wake"><span className="lrow-t">Usual wake time</span></label>
-              <input className="timef" id="s-wake" type="time" required value={wake} onChange={e => setWake(e.target.value)} />
-            </div>
+      {step === 2 && (
+        <section aria-labelledby="qs2">
+          <h2 className="qs-q" id="qs2">What does a normal day look like?</h2>
+          <p className="qs-hint">The plan fits around your work, never the other way round.</p>
+          <div className="qs-seg" role="group" aria-label="Work or study">
+            {WORK.map(([id, t]) => (
+              <button key={id} type="button" className={'qs-segb' + (work.kind === id ? ' on' : '')} aria-pressed={work.kind === id} onClick={() => setWork(w => ({...w, kind: id}))}>{t}</button>
+            ))}
           </div>
-        </div>
+          <div className="sect-b">
+            {work.kind === 'fixed' && (
+              <>
+                <label className="lrow qs-row"><span className="lrow-t">Work starts</span><input className="timef" type="time" value={work.start} onChange={e => setWork(w => ({...w, start: e.target.value}))} /></label>
+                <label className="lrow qs-row"><span className="lrow-t">Work ends</span><input className="timef" type="time" value={work.end} onChange={e => setWork(w => ({...w, end: e.target.value}))} /></label>
+              </>
+            )}
+            <label className="lrow qs-row"><span className="lrow-t">You wake up at</span><input className="timef" type="time" value={wake} onChange={e => setWake(e.target.value)} /></label>
+          </div>
+        </section>
+      )}
 
-        {err.at === 'start' && err.msg && <p className="small td-err" id="s-err" role="alert">{err.msg}</p>}
-        <Button variant="primary" type="submit">Start</Button>
-        <p className="pk-tiny td-setup-note">General information, not medical advice.</p>
-      </form>
-    </>
+      {step === 3 && (
+        <section aria-labelledby="qs3">
+          <h2 className="qs-q" id="qs3">A little about you</h2>
+          <p className="qs-hint">Used only to work out food and training. It stays on this device.</p>
+          <div className="qs-seg" role="group" aria-label="Sex">
+            {[['f', 'Female'], ['m', 'Male']].map(([id, t]) => (
+              <button key={id} type="button" className={'qs-segb' + (body.sex === id ? ' on' : '')} aria-pressed={body.sex === id} onClick={() => setBody(b => ({...b, sex: id}))}>{t}</button>
+            ))}
+          </div>
+          <div className="sect-b">
+            {[['age', 'Age', 'years'], ['cm', 'Height', 'cm'], ['kg', 'Weight', 'kg']].map(([k, t, u]) => (
+              <label key={k} className="lrow qs-row">
+                <span className="lrow-t">{t}</span>
+                <NumberField className="field qs-num" value={body[k]} nullable decimal={k === 'kg'} onChange={v => setBody(b => ({...b, [k]: v}))} aria-label={t} />
+                <span className="muted">{u}</span>
+              </label>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {err && <p className="small td-err" role="alert">{err}</p>}
+
+      <div className="qs-acts">
+        {step < STEPS
+          ? <Button variant="primary" disabled={!can} onClick={next}>Continue</Button>
+          : <Button variant="primary" disabled={!can || busy} onClick={build}>{busy ? 'Building your plan…' : 'Build my plan'}</Button>}
+        {step > 1 && <Button variant="plain" onClick={back}>Back</Button>}
+      </div>
+
+      {step === 1 && (
+        <p className="qs-alt">
+          <Icon name="sparkles" /> Prefer to tell the Mentor everything first? <Link to={ROUTES.profile}>Full set-up ›</Link>
+        </p>
+      )}
+    </div>
   )
 }

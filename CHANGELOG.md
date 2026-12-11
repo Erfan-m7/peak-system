@@ -27,6 +27,16 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
   share, with "Make this part of my plan". `simulate()` takes `opts.follow`. The research-only
   what-if model, whose numbers ignored the plan, now shows only before a plan exists. The
   rehearsal's wording is forecast and preview throughout.
+- **From market research** (docs/research/market.md): people leave habit and coaching apps in the
+  first days, over overwhelm, logging effort and streak shame. So:
+  - **A 60-second start**: three short questions (what matters most, your day, about you) build,
+    forecast and start the plan; Today opens on it. The tab bar waits until there is a plan.
+  - **Your three for today**: Today leads with the three steps that carry the day for your goals,
+    picked from your ranked goals; the ring counts them instead of every step.
+  - **Rough day**: one tap shrinks the day to your three, folds the rest away, and nothing else
+    counts against you; tomorrow runs as normal.
+  - The sample build offers "Build your own plan in a minute" on its welcome card and "Start fresh
+    as yourself" in its guide.
 - **The whole life, not the gym**: the Forecast leads with your own goals ("By March 5: 18
   career shots, 40 hours of study and 135 hours of deep work") and shows what the plan builds in
   each part of your life, your goals' parts first: deep work, study and reading, career shots

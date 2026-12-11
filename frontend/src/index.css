@@ -846,3 +846,5 @@ h4.sec{
 .fold[open]>summary b::after{transform:rotate(-135deg);margin-top:3px}
 .fold[open]{padding-bottom:4px}
 
+.fold>summary{text-align:left;align-items:flex-start}
+.dg-acts{display:flex;flex-wrap:wrap;gap:4px 16px}

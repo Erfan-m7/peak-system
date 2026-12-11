@@ -21,7 +21,7 @@ const TABS = [
   ['Round button', 'your Mentor, on every page.'],
 ]
 
-function Welcome({ close, onTour, onLook }) {
+function Welcome({ close, onTour, onLook, onFresh }) {
   return (
     <div className="dg-welcome" role="dialog" aria-label="Welcome to the Peak System sample">
       <h3>Peak System</h3>
@@ -30,6 +30,7 @@ function Welcome({ close, onTour, onLook }) {
       <Button variant="primary" onClick={() => { close(); onTour() }}>Take the tour ({TOUR.length} short steps)</Button>
       <div style={{ height: 8 }} />
       <Button variant="ghost" className="dim" onClick={() => { close(); onLook() }}>Look around on my own</Button>
+      <Button variant="ghost" className="dim" onClick={() => { close(); onFresh() }}>Build your own plan in a minute</Button>
     </div>
   )
 }
@@ -44,12 +45,28 @@ export default function DemoBar() {
   useEffect(() => {
     if (!DEMO || mode) return
     const sheet = useUI.getState().openSheet(close => (
-      <Welcome close={close} onTour={() => { set('open'); nav(TOUR[0]) }} onLook={() => set('open')} />
+      <Welcome close={close} onTour={() => { set('open'); nav(TOUR[0]) }} onLook={() => set('open')} onFresh={() => { set('open'); freshNow() }} />
     ), { kind: 'center' })
     return () => sheet.close()
   }, [mode])
 
   if (!DEMO) return null
+
+  const freshNow = () => {
+    try {
+      localStorage.removeItem('peak-system-v1')
+      localStorage.setItem(DEMO_KEY, '1')
+    } catch { /* nothing stored */ }
+    location.hash = '#/today'
+    location.reload()
+  }
+  // your own plan instead of the sample person's: the 60-second start, kept in this browser only
+  const fresh = () => confirmSheet({
+    title: 'Start fresh as yourself?',
+    message: 'The sample person is cleared and you answer three short questions to build your own plan. It stays in this browser; "Start the sample again" brings the sample back.',
+    confirmText: 'Start fresh',
+    onConfirm: freshNow,   // seeded already: the sample does not come back on its own
+  })
 
   const reset = () => confirmSheet({
     title: 'Start the sample again?',
@@ -96,7 +113,10 @@ export default function DemoBar() {
         <div className="dg-more">
           {page && <p>{page.what}</p>}
           {page && page.try && <p className="dg-try">Try: {page.try}</p>}
-          <button type="button" onClick={reset}>Start the sample again</button>
+          <div className="dg-acts">
+            <button type="button" onClick={fresh}>Start fresh as yourself</button>
+            <button type="button" onClick={reset}>Start the sample again</button>
+          </div>
         </div>
       )}
     </div>

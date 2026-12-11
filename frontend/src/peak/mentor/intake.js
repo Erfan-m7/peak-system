@@ -24,7 +24,8 @@ import {
   policyDefaults, POLICY_BOUNDS,
 } from '../engine/person.js'
 import { PLAN_BOUNDS } from '../engine/bounds.js'
-import { person, config, draftOf, engineStatus, setPerson, draft, draftFromApp, edit, replan } from '../engine/commands.js'
+import { person, config, draftOf, engineStatus, setPerson, draft, draftFromApp, edit, replan, goLive } from '../engine/commands.js'
+import { actSetup } from '../char.js'
 import { rehearse } from '../engine/tune.js'
 import { AREAS, known } from '../engine/areas/index.js'
 import { knowsRows } from '../engine/areas/page.js'
@@ -431,4 +432,49 @@ export function actSeed(opts) {
 export function paceNote() {
   const p = normProfile(person() || profileDefaults()), pol = policyDefaults(p.pace)
   return `On ${(PACES.find(x => x.id === p.pace) || PACES[1]).t.toLowerCase()}: ${pol.newPerWeek === 1 ? 'one new habit' : pol.newPerWeek + ' new habits'} a week to start.`
+}
+
+/* ---------- the 60-second start ---------- */
+
+// the areas of the day each goal works on first (the app's own eight; the engine adds the rest)
+const GOAL_AREAS = {lean: ['fuel', 'train'], muscle: ['train', 'fuel'], strength: ['train'], fitness: ['train'], mind: ['focus'], sleep: ['sleep'], mood: ['mood'], social: ['people'], career: ['focus']}
+// the life areas each goal switches on once the plan runs
+const GOAL_LIFE = {career: ['career', 'direction'], mind: ['learning'], social: ['people']}
+export const QUICK_BOUNDS = {goals: 3}
+
+/** Three answers, a running plan: what matters most (up to three goals, ranked), the shape of the
+    day (work hours, wake time) and the body numbers the food and training plans need. Everything
+    else takes the planner's defaults and can be changed later on Profile. The plan is built,
+    forecast and started in one go; one the forecast blocks is left previewing on the Forecast tab.
+    → {ok: true, live: boolean} | {error, missing?} */
+export function actQuickStart({goals = [], work = {}, wake = '', body = {}} = {}) {
+  const ids = OBJECTIVES.map(o => o.id)
+  const objectives = [...new Set((Array.isArray(goals) ? goals : []).filter(g => ids.includes(g)))].slice(0, QUICK_BOUNDS.goals)
+  if (!objectives.length) return {error: 'Pick what matters most to you first.'}
+  const kind = ['fixed', 'flexible', 'none'].includes(work.kind) ? work.kind : 'fixed'
+  const patch = {
+    body: {age: +body.age, sex: body.sex, cm: +body.cm, kg: +body.kg},
+    objectives,
+    training: {daysPerWeek: objectives.some(o => ['lean', 'muscle', 'strength', 'fitness'].includes(o)) ? 3 : 2},
+    work: Object.assign({kind}, kind === 'fixed' && isTime(work.start) && isTime(work.end) ? {start: work.start, end: work.end, days: [1, 2, 3, 4, 5]} : {}),
+  }
+  if (isTime(wake)) patch.sleep = {wake}
+  const r = setPerson(patch)
+  if (r.error) return r
+  if (r.missing && r.missing.length) {
+    const T = {'body.age': 'age', 'body.sex': 'sex', 'body.cm': 'height', 'body.kg': 'weight'}
+    return {error: `Still needed: ${r.missing.map(m => T[m] || m).join(', ')}.`, missing: r.missing}
+  }
+  // the app's own setup, so Today, the check-ins and the areas of the day follow
+  const picks = [...new Set(objectives.flatMap(o => GOAL_AREAS[o] || []))].slice(0, 3)
+  const bedAt = isTime(wake) ? clock(wake, -8 * 60).hhmm : undefined
+  actSetup({picks: picks.length ? picks : ['sleep'], kg: patch.body.kg, cm: patch.body.cm, wake: isTime(wake) ? wake : undefined, bed: bedAt})
+  const d = draft()
+  if (d && d.error) return d
+  const h = rehearse()
+  if (h && h.error) return h
+  const g = goLive()
+  if (g && g.error) return {ok: true, live: false}
+  for (const o of objectives) for (const a of GOAL_LIFE[o] || []) edit(`areas.${a}.on`, true)
+  return {ok: true, live: true}
 }
