@@ -12,7 +12,7 @@ export const nav = to => _nav(to)
 export const ROUTES = {
   today: '/today',
   mentor: '/mentor', profile: '/mentor/profile', week: '/mentor/week',
-  system: '/system', you: '/system',
+  hub: '/system', system: '/system/progress', you: '/system/progress',
   gym: '/system/gym', workout: '/system/gym/workout',
   areas: '/system/areas', playbook: '/system/playbook', simulate: '/system/simulate', character: '/system/character',
   protocol: '/system/know', know: '/system/know/claims', verdicts: '/system/know/claims',
@@ -37,7 +37,7 @@ export const REDIRECTS = {
 const ROUTE_ID = {
   [ROUTES.today]: 'today',
   [ROUTES.mentor]: 'mentor', [ROUTES.profile]: 'mentor', [ROUTES.week]: 'week',
-  [ROUTES.system]: 'system', [ROUTES.gym]: 'gym', [ROUTES.workout]: 'gym',
+  [ROUTES.hub]: 'hub', [ROUTES.system]: 'system', [ROUTES.gym]: 'gym', [ROUTES.workout]: 'gym',
   [ROUTES.areas]: 'areas', [ROUTES.playbook]: 'playbook', [ROUTES.simulate]: 'simulate', [ROUTES.character]: 'character',
   [ROUTES.protocol]: 'protocol', [ROUTES.verdicts]: 'verdicts',
   [ROUTES.settings]: 'settings',
@@ -63,7 +63,7 @@ export function tabOf(pathname) {
   const under = base => p === base || p.startsWith(base + '/')
   if (p === ROUTES.today) return 'today'
   if (under(ROUTES.mentor)) return 'mentor'
-  if (under(ROUTES.system) || p.startsWith('/area/')) return 'system'
+  if (under(ROUTES.hub) || p.startsWith('/area/')) return 'system'
   return null
 }
 

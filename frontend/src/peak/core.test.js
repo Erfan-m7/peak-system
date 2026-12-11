@@ -60,7 +60,7 @@ describe('module surface', () => {
     expect(I(1, 'fix', 't', 'b', null)).toEqual({pri: 1, tone: 'fix', title: 't', body: 'b', act: null})
   })
   it('navs are data', () => {
-    expect(youNav('areas')).toEqual([{v: 'system', t: 'Overview', on: false}, {v: 'simulate', t: 'Simulate', on: false}, {v: 'character', t: 'Him', on: false}, {v: 'areas', t: 'Areas', on: true}])
+    expect(youNav('areas')).toEqual([{v: 'system', t: 'Progress', on: false}, {v: 'simulate', t: 'Rehearsal', on: false}, {v: 'character', t: 'Identity', on: false}, {v: 'areas', t: 'Areas', on: true}])
     expect(knowNav('protocol')).toEqual([{v: 'protocol', t: 'Protocol', on: true}, {v: 'verdicts', t: 'Claims', on: false}])
   })
 })

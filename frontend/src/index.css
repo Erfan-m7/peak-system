@@ -166,7 +166,7 @@ button,.chip,.tile,.item,.wday,.swatch,.hm-c,.lrow,.seg button,.stp button,.sld
 
 /* ---------------------------------------------------------------- layout -- */
 #app{
-  padding:calc(var(--sat) + 8px) var(--pad) calc(128px + var(--sab));
+  padding:calc(var(--sat) + 8px) var(--pad) calc(156px + var(--sab))   /* clear of the tab bar and the floating Mentor */;
   max-width:560px;margin:0 auto;
 }
 /* while the rest timer floats above the tab bar, keep its height scrollable-past
@@ -826,3 +826,15 @@ h4.sec{
 .dg-welcome p{margin:0 0 10px;line-height:1.5}
 .dg-welcome ul{margin:0 0 18px;padding-left:18px;line-height:1.5}
 .dg-welcome li{margin-bottom:6px}
+.mn-infov{font-size:20px;font-weight:600;margin:0 0 8px;color:var(--acc-text)}
+
+/* A fold: a titled card that opens to the detail a page keeps out of the way (the Mentor's More,
+   the rehearsal's details). */
+.fold{margin:24px 0 8px}
+.fold>summary{display:flex;flex-direction:column;gap:2px;padding:14px 16px;cursor:pointer;list-style:none;background:var(--surface);border-radius:var(--r-card)}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary b{font-size:17px;display:flex;align-items:center;gap:6px}
+.fold>summary b::after{content:'';width:7px;height:7px;border-right:2px solid var(--label-2);border-bottom:2px solid var(--label-2);transform:rotate(45deg);margin:-3px 0 0 6px;transition:transform .15s}
+.fold[open]>summary b::after{transform:rotate(-135deg);margin-top:3px}
+.fold[open]{padding-bottom:4px}
+

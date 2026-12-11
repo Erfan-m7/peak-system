@@ -321,13 +321,13 @@ describe('a failed turn', () => {
     const r = await mentorAsk('Tailor my plan.')
     const c = state.engine.changes[0]
     expect(c).toMatchObject({source: 'mentor', status: 'open'})
-    expect(r).toEqual({error: 'rate_limited', proposals: [c.id], text: 'Claude is busy for you right now. Try again in a minute. One proposal it filed before that is waiting below: only a proposal, yours to accept or decline.'})
+    expect(r).toEqual({error: 'rate_limited', proposals: [c.id], text: 'Claude is busy for you right now. Try again in a minute. One proposal it filed before that is waiting for you: only a proposal, yours to accept or decline.'})
     await claude(async T => {
       await T.propose_change({title: 'a', why: 'w', ops: [{path: 'sleep.wake', to: '07:00'}]})
       await T.propose_change({title: 'b', why: 'w', ops: [{path: 'food.water', to: 10}]})
       return 'not json at all'
     })
-    expect((await mentorAsk('More')).text).toBe('The Mentor’s answer could not be read. Nothing was changed. 2 proposals it filed before that are waiting below: only proposals, yours to accept or decline.')
+    expect((await mentorAsk('More')).text).toBe('The Mentor’s answer could not be read. Nothing was changed. 2 proposals it filed before that are waiting for you: only proposals, yours to accept or decline.')
     expect(state.mentor.chat).toEqual([])
   })
 })
@@ -413,7 +413,7 @@ describe('the ask box', () => {
     expect(m.turns[1]).toEqual({
       role: 'mentor', who: 'Mentor', cites: [], decided: '',
       blocks: [{k: 'p', t: 'Your bedtime slips at weekends.'}, {k: 'p', t: 'I have proposed one change:'}, {k: 'ul', items: ['In bed by 11 (2 things move)']}, {k: 'p', t: 'It is waiting for you: accept or decline it below.'}],
-      waiting: {n: 1, txt: '1 proposal waiting below', to: ASK_WAITING_ID},
+      waiting: {n: 1, txt: '1 proposal waiting for you', to: ASK_WAITING_ID},
     })
     accept(id)
     expect(askModel().turns[1]).toMatchObject({waiting: null, decided: 'Its proposal has been decided.'})

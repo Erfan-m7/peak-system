@@ -131,3 +131,13 @@ a.ar-row:active{background:var(--surface-2)}
 .ar-mission .btn{align-self:flex-start;margin-top:6px}
 /* choosing lead measures on an area page */
 .ar-kpick .lrow{gap:10px}
+
+/* a play card's one line, and its details folded under "Why this" */
+.ar-pline{margin:2px 0 8px}
+.ar-pmore>summary{cursor:pointer;color:var(--acc-text);font-weight:600;font-size:14px;padding:4px 0;list-style:none;display:inline-flex;align-items:center;gap:6px}
+.ar-pmore>summary::-webkit-details-marker{display:none}
+.ar-pmore>summary::after{content:'';width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-top:-3px}
+.ar-pmore[open]>summary::after{transform:rotate(-135deg);margin-top:3px}
+.ar-pmore[open]{margin-bottom:6px}
+.ar-pmore>.ar-pb{margin-top:6px}
+.ar-pmore>summary{color:var(--label-2);font-weight:500}

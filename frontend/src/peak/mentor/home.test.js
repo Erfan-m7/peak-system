@@ -94,7 +94,7 @@ describe('the Mentor’s home, by status', () => {
     // objects and lists with an editor on another page link to it
     expect(rows['train.program']).toMatchObject({kind: 'link', can: false, link: {v: 'gym', t: 'Gym', label: 'Change it on Gym'}})
     expect(rows['identity.rules'].link).toMatchObject({v: 'character', to: 'c-rule'})
-    expect(rows['identity.season'].link).toMatchObject({v: 'system', t: 'Overview'})
+    expect(rows['identity.season'].link).toMatchObject({v: 'system', t: 'Progress'})
     // and the ones whose path declares a form are edited here, with it
     for (const path of ['train.cardio', 'day.focus', 'day.read', 'areas.direction.goals', 'areas.direction.paths', 'areas.career.courses', 'areas.ai.tasks', 'areas.health.routines', 'areas.home.tasks', 'areas.home.admin', 'areas.comms.rehearse']) {
       expect(rows[path], path).toMatchObject({kind: 'form', can: true, link: null})

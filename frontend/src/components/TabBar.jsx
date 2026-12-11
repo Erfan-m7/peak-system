@@ -9,11 +9,14 @@ const SR = { position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, 
 
 const TABS = [
   { k: 'today', icon: 'checkCircle', label: 'Today' },
-  { k: 'mentor', icon: 'sparkles', label: 'Mentor' },
+  { k: 'mentor', icon: 'clipboard', label: 'Plan' },
   { k: 'system', icon: 'network', label: 'System' },
 ]
 
-// Three equal tabs: Today · Mentor · System (which tab a path belongs to: tabOf in lib/nav.js).
+// where each tab opens: System opens on its hub, not on one of its pages
+const ROOT = { today: ROUTES.today, mentor: ROUTES.mentor, system: ROUTES.hub }
+
+// Three equal tabs: Today · Plan · System (the Mentor itself is the floating button, MentorFab) (which tab a path belongs to: tabOf in lib/nav.js).
 //
 // A guided workout in progress (state.gym.active) adds an orange "Resume" pill at the end of the
 // bar on every page but the workout itself. It lives inside the bar, so it never covers the page.
@@ -33,7 +36,7 @@ export default function TabBar() {
     <>
       <nav id="tabbar" aria-label="Sections">
         {TABS.map(t => (
-          <button key={t.k} type="button" className={cur === t.k ? 'on' : ''} aria-current={cur === t.k ? 'page' : undefined} onClick={() => navigate(ROUTES[t.k])}>
+          <button key={t.k} type="button" className={cur === t.k ? 'on' : ''} aria-current={cur === t.k ? 'page' : undefined} onClick={() => navigate(ROOT[t.k])}>
             <Icon name={t.icon} /><span>{t.label}</span>
           </button>
         ))}

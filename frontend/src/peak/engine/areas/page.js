@@ -203,7 +203,7 @@ export const EDIT_AT = {
   'train.days': 'character', 'train.at': 'character', 'train.program': 'gym', 'train.split': 'gym',
   'identity.who': 'character', 'identity.rules': 'character', 'identity.wont': 'character', 'identity.season': 'system',
 }
-const EDIT_AT_T = {character: 'Him', gym: 'Gym', system: 'Overview'}
+const EDIT_AT_T = {character: 'Identity', gym: 'Gym', system: 'Progress'}
 // values the page edits in a section of their own
 const OWN_EDITOR = ['areas.direction.mission', 'areas.direction.kpis']
 

@@ -121,7 +121,7 @@ describe('areaPageModel: a core area', () => {
     expect(said.pop()).toBe('That is what it already is.')
     // values with an editor of their own link to it; a choice carries its options
     const t = areaPageModel('train').decided.rows
-    expect(t.find(x => x.path === 'train.days')).toMatchObject({kind: 'days', can: false, link: {v: 'character', t: 'Change it on Him'}})
+    expect(t.find(x => x.path === 'train.days')).toMatchObject({kind: 'days', can: false, link: {v: 'character', t: 'Change it on Identity'}})
     // cardio holds an object: its form edits it here
     expect(t.find(x => x.path === 'train.cardio')).toMatchObject({kind: 'form', can: true, link: null, action: {kind: 'open', label: 'Change'}})
     expect(t.find(x => x.path === 'train.goal')).toMatchObject({kind: 'choice', can: true, link: null})

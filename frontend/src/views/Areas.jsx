@@ -7,7 +7,6 @@ import Header from '../components/Header.jsx'
 import Icon from '../components/Icon.jsx'
 import { Ring } from '../components/peak/Vis.jsx'
 import { useArrive } from '../components/peak/Shared.jsx'
-import SysNav from '../components/peak/system/SysNav.jsx'
 import { Sec } from '../components/peak/system/Parts.jsx'
 import { usePeak } from '../peak/core.js'
 import { actProfile } from '../peak/char.js'
@@ -85,8 +84,7 @@ export default function Areas() {
   useArrive()
   const m = areasModel()
   return <>
-    <Header title="Areas" subtitle="Eighteen areas of a life. Work on a few at a time." />
-    <SysNav cur="areas" />
+    <Header title="Areas" subtitle="Eighteen areas of a life. Work on a few at a time." back={ROUTES.hub} backLabel="System" />
 
     <Sec title="Working on" note={<Link className="sy-link" to={ROUTES.playbook}>What to do first</Link>}>
       {m.working.length ? (

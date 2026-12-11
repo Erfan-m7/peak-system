@@ -134,7 +134,7 @@ export const SCORE_CLS = s => s >= 65 ? 'sg' : s >= 50 ? 'sf' : 'sl'
 
 // the System section switcher as data: [{v: view id for go(), t: label, on: is the current one}]
 export function sysNav(cur) {
-  return [['system', 'Overview'], ['simulate', 'Simulate'], ['character', 'Him'], ['areas', 'Areas']].map(([v, t]) => ({ v, t, on: cur === v }))
+  return [['system', 'Progress'], ['simulate', 'Rehearsal'], ['character', 'Identity'], ['areas', 'Areas']].map(([v, t]) => ({ v, t, on: cur === v }))
 }
 
 const dd = k => nice(k, { weekday: 'short' }).slice(0, 2)

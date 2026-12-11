@@ -10,7 +10,7 @@ describe('ROUTES', () => {
     expect(ROUTES).toEqual({
       today: '/today',
       mentor: '/mentor', profile: '/mentor/profile', week: '/mentor/week',
-      system: '/system', you: '/system',
+      hub: '/system', system: '/system/progress', you: '/system/progress',
       gym: '/system/gym', workout: '/system/gym/workout',
       areas: '/system/areas', playbook: '/system/playbook', simulate: '/system/simulate', character: '/system/character',
       protocol: '/system/know', know: '/system/know/claims', verdicts: '/system/know/claims',
@@ -40,7 +40,8 @@ describe('routeId', () => {
     expect(routeId('/mentor')).toBe('mentor')
     expect(routeId('/mentor/profile')).toBe('mentor')
     expect(routeId('/mentor/week')).toBe('week')
-    expect(routeId('/system')).toBe('system')
+    expect(routeId('/system')).toBe('hub')
+    expect(routeId('/system/progress')).toBe('system')
     expect(routeId('/system/gym')).toBe('gym')
     expect(routeId('/system/gym/workout')).toBe('gym')
     expect(routeId('/system/simulate')).toBe('simulate')
@@ -116,6 +117,8 @@ describe('go', () => {
     go('verdicts')
     expect(navigate).toHaveBeenCalledWith('/system/know/claims')
     go('you')
+    expect(navigate).toHaveBeenLastCalledWith('/system/progress')
+    go('hub')
     expect(navigate).toHaveBeenLastCalledWith('/system')
     go('week')
     expect(navigate).toHaveBeenLastCalledWith('/mentor/week')

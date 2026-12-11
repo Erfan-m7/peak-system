@@ -1,4 +1,5 @@
-// The ask box on the Mentor page: the conversation with the Mentor, which answers by calling the
+// The conversation with the Mentor, in the sheet the floating Mentor button opens on every page
+// (MentorFab.jsx); `onWaiting` takes the person to the changes it filed. The Mentor answers by calling the
 // engine. Everything it shows comes from askModel() and every control is an action in
 // peak/mentor/chat.js. The Mentor's words are text Claude wrote, after cleanReply(): they are
 // rendered as text nodes, never as markup. Without Claude this is one line and nothing else.
@@ -16,8 +17,9 @@ function Blocks({ blocks }) {
     : <p key={i}>{b.t}</p>))
 }
 
-function Turn({ t }) {
+function Turn({ t, onWaiting }) {
   const toWaiting = () => {
+    if (onWaiting) return onWaiting()
     const el = document.getElementById(t.waiting.to)
     if (!el) return
     el.scrollIntoView({ block: 'start', behavior: 'smooth' })
@@ -40,7 +42,7 @@ function Turn({ t }) {
   )
 }
 
-export default function Ask() {
+export default function Ask({ onWaiting }) {
   usePeak()
   const m = askModel()
   const box = useRef(null), log = useRef(null), seen = useRef(0)
@@ -55,7 +57,7 @@ export default function Ask() {
   if (!m.can && m.recorded) return (
     <Section title="Ask your Mentor" className="ak">
       <div className="ak-in" id="ask">
-        <ol className="ak-log" aria-label="Conversation, a recorded example" tabIndex={0}>{m.recorded.map((t, i) => <Turn key={i} t={t} />)}</ol>
+        <ol className="ak-log" aria-label="Conversation, a recorded example" tabIndex={0}>{m.recorded.map((t, i) => <Turn key={i} t={t} onWaiting={onWaiting} />)}</ol>
         <p className="small muted ak-note">{m.notice}</p>
       </div>
     </Section>
@@ -92,7 +94,7 @@ export default function Ask() {
               </button>
             )}
             <ol className="ak-log" ref={log} aria-label="Conversation" aria-live="polite" tabIndex={0}>
-              {m.turns.map((t, i) => <Turn key={m.earlier + i} t={t} />)}
+              {m.turns.map((t, i) => <Turn key={m.earlier + i} t={t} onWaiting={onWaiting} />)}
             </ol>
           </>
         )}

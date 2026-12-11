@@ -14,17 +14,17 @@ const read = () => { try { return localStorage.getItem(GUIDE_KEY) } catch { retu
 const write = v => { try { localStorage.setItem(GUIDE_KEY, v) } catch { /* not kept */ } }
 
 const TABS = [
-  ['Today', 'what to do right now, hour by hour.'],
-  ['Mentor', 'an AI coach that proposes changes; you accept or decline each one.'],
-  ['System', 'the engine underneath: life areas, a 12-week rehearsal, the gym and the evidence.'],
+  ['Today', 'what to do now.'],
+  ['Plan', 'what the Mentor set up for you.'],
+  ['System', 'the engine: areas, gym, rehearsal.'],
+  ['Green button', 'your Mentor, on every page.'],
 ]
 
 function Welcome({ close, onTour, onLook }) {
   return (
     <div className="dg-welcome" role="dialog" aria-label="Welcome to the Peak System sample">
-      <h3>Peak System, with sample data</h3>
-      <p>An app that plans your whole life (sleep, training, food, focus, learning, career) and coaches you through each day.</p>
-      <p className="muted">You are looking at a made-up 24-year-old who wants to get lean, think sharper and grow a career. It is the real app; only the person is invented.</p>
+      <h3>Peak System</h3>
+      <p>An app that plans your whole life and coaches you through each day. This is the real app with a made-up person: 24, wants to get lean, think sharper and grow a career.</p>
       <ul>{TABS.map(([t, d]) => <li key={t}><b>{t}</b>: {d}</li>)}</ul>
       <Button variant="primary" onClick={() => { close(); onTour() }}>Take the tour ({TOUR.length} short steps)</Button>
       <div style={{ height: 8 }} />

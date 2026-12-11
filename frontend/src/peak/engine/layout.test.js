@@ -146,8 +146,8 @@ describe('adjJoined and halves', () => {
 describe('the switchers', () => {
   it('lists System’s pages with the view each opens', () => {
     expect(sysNavModel('gym').map(x => [x.id, x.v, x.t, x.on])).toEqual([
-      ['overview', 'system', 'Overview', false], ['gym', 'gym', 'Gym', true], ['areas', 'areas', 'Areas', false], ['playbook', 'playbook', 'Playbook', false],
-      ['simulate', 'simulate', 'Rehearsal', false], ['character', 'character', 'Him', false], ['know', 'protocol', 'Know', false],
+      ['overview', 'system', 'Progress', false], ['gym', 'gym', 'Gym', true], ['areas', 'areas', 'Areas', false], ['playbook', 'playbook', 'Playbook', false],
+      ['simulate', 'simulate', 'Rehearsal', false], ['character', 'character', 'Identity', false], ['know', 'protocol', 'Evidence', false],
     ])
   })
   it('marks Know on both of its pages', () => {

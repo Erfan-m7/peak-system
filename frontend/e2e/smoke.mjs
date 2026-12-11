@@ -20,7 +20,7 @@ const AREAS = ['sleep', 'train', 'fuel', 'focus', 'mood', 'people', 'limits', 'l
 const ROUTES = [
   '/today',
   '/mentor', '/mentor/profile', '/mentor/week',
-  '/system', '/system/gym', '/system/gym/workout',
+  '/system', '/system/progress', '/system/gym', '/system/gym/workout',
   '/system/simulate', '/system/character', '/system/areas', '/system/playbook',
   ...AREAS.map(id => '/area/' + id),
   '/system/know', '/system/know/claims', '/settings',

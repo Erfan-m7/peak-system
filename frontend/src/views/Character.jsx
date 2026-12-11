@@ -2,11 +2,11 @@
 // and week, and the two lists he lives by. Everything shown comes from vCharModel().
 import { useState } from 'react'
 import Header from '../components/Header.jsx'
+import { ROUTES } from '../lib/nav.js'
 import Icon from '../components/Icon.jsx'
 import { Button, TextArea, Section, Row, SelectRow } from '../components/ui.jsx'
 import { Ring, Dots14 } from '../components/peak/Vis.jsx'
 import { useArrive } from '../components/peak/Shared.jsx'
-import SysNav from '../components/peak/system/SysNav.jsx'
 import { Sec } from '../components/peak/system/Parts.jsx'
 import { usePeak } from '../peak/core.js'
 import { vCharModel, actCedit, actWho, actCdel, actCadd, actClist, actTday, actCday } from '../peak/char.js'
@@ -229,8 +229,7 @@ export default function Character() {
   useArrive()
   const m = vCharModel()
   return <>
-    <Header title="Him" />
-    <SysNav cur="character" />
+    <Header title="Identity" subtitle="Who you are becoming, and the rules that get you there." back={ROUTES.hub} backLabel="System" />
 
     <div className="cols sy-cols">
       <div>

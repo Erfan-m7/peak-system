@@ -7,7 +7,7 @@ import { setPerson, draftFromApp, goLive, edit, propose } from './engine/command
 import { rehearse } from './engine/tune.js'
 
 const ASKED = 'Tailor my plan.'
-const REPLY = 'I read your plan and your last three weeks. One change is worth making now: raise your daily steps to 9,500. It costs about 15 minutes a day, needs no new habit, and supports the lean-out you ranked first.\n\n- It is waiting below. Nothing changes until you accept it.\n- Your bedtime drifts about 40 minutes late at weekends. I have left that for next week rather than start two things at once.'
+const REPLY = 'I read your plan and your last three weeks. One change is worth making now: raise your daily steps to 9,500. It costs about 15 minutes a day, needs no new habit, and supports the lean-out you ranked first.\n\n- It is waiting for you on the Plan page. Nothing changes until you accept it.\n- Your bedtime drifts about 40 minutes late at weekends. I have left that for next week rather than start two things at once.'
 
 export function seedSample() {
   replaceState(Object.assign(threeWeeks(), {prefs: {theme: 'dark', accent: 'lime', body: 'male'}}))

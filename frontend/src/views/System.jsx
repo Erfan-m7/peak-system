@@ -11,7 +11,6 @@ import Setup from '../components/peak/Setup.jsx'
 import { Facts } from '../components/peak/Vis.jsx'
 import { GoalBar, useArrive } from '../components/peak/Shared.jsx'
 import { LinkMap, LinkRows } from '../components/peak/Links.jsx'
-import SysNav from '../components/peak/system/SysNav.jsx'
 import Arrange from '../components/peak/mentor/Arrange.jsx'
 import { Sec, DayBars, Radar, ScoreLine } from '../components/peak/system/Parts.jsx'
 import { usePeak, hm } from '../peak/core.js'
@@ -242,8 +241,7 @@ export default function System() {
   const [left, right] = halves(systemModules())
 
   return <>
-    <Header title="System" subtitle="Your last 7 days" />
-    <SysNav cur="system" />
+    <Header title="Progress" subtitle="How the last 7 days went." back={ROUTES.hub} backLabel="System" />
 
     <div className="cols sy-cols">
       <div>{left.map(section)}</div>

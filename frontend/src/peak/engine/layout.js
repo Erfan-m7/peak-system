@@ -41,13 +41,13 @@ export const SYSTEM_MODULES = {
 }
 // v = the view id go() opens; on = the view ids (ui.route) the page is current for
 export const SYSTEM_PAGES = {
-  overview: {t: 'Overview', locked: true, v: 'system', on: ['system']},
+  overview: {t: 'Progress', locked: true, v: 'system', on: ['system']},
   gym: {t: 'Gym', v: 'gym', on: ['gym']},
   areas: {t: 'Areas', v: 'areas', on: ['areas']},
   playbook: {t: 'Playbook', v: 'playbook', on: ['playbook']},
   simulate: {t: 'Rehearsal', v: 'simulate', on: ['simulate']},
-  character: {t: 'Him', v: 'character', on: ['character']},
-  know: {t: 'Know', v: 'protocol', on: ['protocol', 'verdicts']},
+  character: {t: 'Identity', v: 'character', on: ['character']},
+  know: {t: 'Evidence', v: 'protocol', on: ['protocol', 'verdicts']},
 }
 // the Mentor tab's own pages: fixed, not part of state.layout
 export const MENTOR_PAGES = {

@@ -5,6 +5,7 @@
 // insight always lands on the tab the view opens with.
 import { useState } from 'react'
 import Header from '../components/Header.jsx'
+import { ROUTES } from '../lib/nav.js'
 import { Button, Segmented } from '../components/ui.jsx'
 import { StrengthChart } from '../components/peak/Vis.jsx'
 import { useArrive } from '../components/peak/Shared.jsx'
@@ -13,7 +14,6 @@ import ProgramCard, { PickRows } from '../components/peak/gym/ProgramCard.jsx'
 import LiftLog from '../components/peak/gym/LiftLog.jsx'
 import ForYou from '../components/peak/gym/ForYou.jsx'
 import History from '../components/peak/gym/History.jsx'
-import SysNav from '../components/peak/system/SysNav.jsx'
 import Library from './Library.jsx'
 import { usePeak, key } from '../peak/core.js'
 import { gymTodayModel } from '../peak/gym.js'
@@ -60,8 +60,7 @@ export default function Gym() {
   useArrive()
   const [tab, setTab] = useState('today')
   return <>
-    <Header title="Gym" />
-    <SysNav cur="gym" />
+    <Header title="Gym" back={ROUTES.hub} backLabel="System" />
     <div className="gy-tabs"><Segmented options={TABS} value={tab} onChange={setTab} /></div>
     {tab === 'today' && (
       <div className="cols gy-cols">

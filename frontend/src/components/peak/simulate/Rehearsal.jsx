@@ -134,6 +134,19 @@ function Projections({ m }) {
           {m.energy && <p className="small sm-en">{m.energy}</p>}
         </div>
       )}
+      <p className="sect-f">{m.note}</p>
+    </section>
+  )
+}
+
+// What sits under the projections: early wins, what adds up, goals as arithmetic, the KPIs, the
+// areas' own figures and a sleep trade. Folded with the rest of the workings.
+function Breakdown({ m }) {
+  const any = m.firstBenefits.length || m.returns.length || m.gaps.length || m.kpis.length || m.figures.length || m.trade
+  if (!any) return null
+  return (
+    <section className="sect sm-sec" id="breakdown">
+      <SecHead title="Where the change comes from" />
       {(m.firstBenefits.length > 0 || m.returns.length > 0) && (
         <div className="card sm-ret">
           {m.firstBenefits.length > 0 && (
@@ -180,7 +193,6 @@ function Projections({ m }) {
           {m.trade.own.map((c, i) => <p className="pk-tiny" key={'o' + i}>{c}</p>)}
         </div>
       )}
-      <p className="sect-f">{m.note}</p>
     </section>
   )
 }
@@ -280,16 +292,29 @@ export default function Rehearsal({ m, review }) {
       <div className="cols sm-cols">
         <div>
           <Ready m={m} />
-          {review && review.live && <Drift r={review} />}
-          <WeekStrip m={m} />
-          <Budget m={m} />
+          <Flags m={m} />
         </div>
         <div>
           <Projections m={m} />
-          <Flags m={m} />
-          <Tuning m={m} />
         </div>
       </div>
+      <details className="fold" id="workings">
+        <summary>
+          <b>How it got there</b>
+          <span className="pk-tiny">{review && review.live ? 'Last week against the rehearsal, ' : ''}the first week hour by hour, hours a week, where the change comes from, what the engine adjusted</span>
+        </summary>
+        <div className="cols sm-cols">
+          <div>
+            {review && review.live && <Drift r={review} />}
+            <WeekStrip m={m} />
+            <Budget m={m} />
+          </div>
+          <div>
+            <Breakdown m={m} />
+            <Tuning m={m} />
+          </div>
+        </div>
+      </details>
     </div>
   )
 }

@@ -4,7 +4,6 @@
 // The model is peak/engine/playbook.js playbookModel().
 import { Link } from 'react-router-dom'
 import Header from '../components/Header.jsx'
-import SysNav from '../components/peak/system/SysNav.jsx'
 import { Sec } from '../components/peak/system/Parts.jsx'
 import { PlayCard } from '../components/peak/system/AreaParts.jsx'
 import { useArrive } from '../components/peak/Shared.jsx'
@@ -33,8 +32,7 @@ export default function Playbook() {
     </Sec>
   ))
   return <>
-    <Header title="Playbook" subtitle="Cheapest, soonest and longest-lasting first." />
-    <SysNav cur="playbook" />
+    <Header title="Playbook" subtitle="Habits and techniques, best return first." back={ROUTES.hub} backLabel="System" />
 
     {m.mission && (
       <section className="card ar-mission" aria-label="Your mission">

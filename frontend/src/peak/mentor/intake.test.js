@@ -38,6 +38,15 @@ describe('intakeModel', () => {
     expect(m.sections.map(s => s.id)).toEqual(INTAKE_SECTIONS.map(s => s.id))
     expect(m.sections.flatMap(s => s.rows).map(r => r.id)).toEqual(INTAKE_FIELD_IDS)
   })
+  it('sums up each part in a line of its answers, for when it is folded', () => {
+    expect(intakeModel().sections.find(s => s.id === 'you').summary).toBe('')
+    actAnswer('body.age', 24)
+    actAnswer('body.cm', 180)
+    actAnswer('work.days', [1, 2, 3, 4, 5])
+    const m = intakeModel(), sum = id => m.sections.find(s => s.id === id).summary
+    expect(sum('you')).toBe('24 years · 180 cm')
+    expect(sum('week')).toContain('Mon, Tue, Wed +2')
+  })
   it('starts blank for a new person: what is missing, and a Build button that waits', () => {
     const m = intakeModel()
     expect(m).toMatchObject({status: 'default', live: false, known: false, seed: null})

@@ -11,7 +11,9 @@ describe('demo guide', () => {
     expect(pageFor(ROUTES.profile).title).toBe('Profile')
     expect(pageFor(ROUTES.verdicts).title).toBe('Claims')
     expect(pageFor('/area/career').title).toBe('Area')
-    expect(pageFor(ROUTES.system).title).toBe('System')
+    expect(pageFor(ROUTES.system).title).toBe('Progress')
+    expect(pageFor(ROUTES.hub).title).toBe('System')
+    expect(pageFor(ROUTES.mentor).title).toBe('Plan')
   })
   it('places pages in the tour', () => {
     expect(tourStep(ROUTES.today)).toBe(0)

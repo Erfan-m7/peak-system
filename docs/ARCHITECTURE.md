@@ -81,29 +81,42 @@ The app uses a `HashRouter`. Paths are declared once, in `ROUTES` in `frontend/s
 | Route | View | Tab | View id (`ui.route`) |
 | --- | --- | --- | --- |
 | `/today` | `Today.jsx`; until `state.setup` it shows `Setup.jsx`: "Set up with your Mentor" and the quick-start form | Today | `today` |
-| `/mentor` | `Mentor.jsx`: Mentor home | Mentor | `mentor` |
-| `/mentor/profile` | `MentorProfile.jsx`: the intake (loaded lazily) | Mentor | `mentor` |
-| `/mentor/week` | `Week.jsx` | Mentor | `week` |
-| `/system` | `System.jsx`: overview | System | `system` |
+| `/mentor` | `Mentor.jsx`: the Plan page (what waits for a decision, the plan as tiles, More) | Plan | `mentor` |
+| `/mentor/profile` | `MentorProfile.jsx`: the intake (loaded lazily) | Plan | `mentor` |
+| `/mentor/week` | `Week.jsx` | Plan | `week` |
+| `/system` | `SystemHub.jsx`: one tile per System page with its number now (`peak/hub.js`) | System | `hub` |
+| `/system/progress` | `System.jsx`: Progress (the overview) | System | `system` |
 | `/system/gym` | `Gym.jsx`: Today, For you, Library, History | System | `gym` |
 | `/system/gym/workout` | `Workout.jsx`: the guided workout | System | `gym` |
 | `/system/areas` | `Areas.jsx`: the eighteen areas in six groups | System | `areas` |
 | `/area/:id` | `Area.jsx`; any of the eighteen area ids | System | the area id |
 | `/system/playbook` | `Playbook.jsx` | System | `playbook` |
 | `/system/simulate` | `Simulate.jsx`, titled Rehearsal: the rehearsal (or the running plan simulated from today), then the quick model and the AI twin | System | `simulate` |
-| `/system/character` | `Character.jsx`: "Him" | System | `character` |
-| `/system/know` | `Protocol.jsx` | System | `protocol` |
+| `/system/character` | `Character.jsx`: Identity | System | `character` |
+| `/system/know` | `Protocol.jsx`: Evidence | System | `protocol` |
 | `/system/know/claims` | `Claims.jsx` | System | `verdicts` |
 | `/settings` | `Settings.jsx` | none | `settings` |
 
-- **Tabs.** `components/TabBar.jsx` shows three equal tabs: Today, Mentor and System.
-  `tabOf(pathname)` in `nav.js` decides which is current: `/mentor/*` is Mentor, `/system/*` and
-  `/area/*` are System. Settings is reached from the gear in the page header
-  (`components/Header.jsx`).
-- **Pages inside a tab.** The Mentor's pages (Plan, Week, Profile) are `MENTOR_PAGES` in
+- **Tabs.** `components/TabBar.jsx` shows three equal tabs: Today, Plan and System.
+  `tabOf(pathname)` in `nav.js` decides which is current: `/mentor/*` is Plan, `/system/*` and
+  `/area/*` are System. The System tab opens on its hub (`ROUTES.hub`). Settings is reached from
+  the gear in the page header (`components/Header.jsx`).
+- **The Mentor.** `components/peak/mentor/MentorFab.jsx` is a round button above the tab bar on
+  every page (not during a guided workout or in Settings). It opens the conversation
+  (`Ask.jsx`) in a sheet over the page; a badge counts the changes waiting for a decision, and
+  the sheet links to them on the Plan page. `fabModel()` and `pageTitle()` are in
+  `peak/mentor/chat.js`; `mentorMessage()` tells Claude which page the person is on.
+- **Pages inside a tab.** The Plan tab's pages (Plan, Week, Profile) are `MENTOR_PAGES` in
   `peak/engine/layout.js`, shown by `components/peak/mentor/MentorNav.jsx`. System's pages
-  (Overview, Gym, Areas, Playbook, Rehearsal, Him, Know) are `SYSTEM_PAGES` there; their order and
-  which are hidden is `state.layout.nav`, shown by `components/peak/system/SysNav.jsx`.
+  (Progress, Gym, Areas, Playbook, Rehearsal, Identity, Evidence) are `SYSTEM_PAGES` there; their
+  order and which are hidden is `state.layout.nav`, shown as the hub's tiles (`views/SystemHub.jsx`,
+  `peak/hub.js`). Each System page has a back link to the hub in its header.
+- **Folds.** Detail a page keeps out of the way sits in a `.fold` (a titled `<details>` card):
+  the Plan page's More (identity, areas, engine settings, layout, forms, history), the
+  rehearsal's workings, and each part of the Profile once a plan runs (its answers summed up in
+  the title line, `summary` in `intakeModel()`). `useArrive()` opens every fold around the
+  element it jumps to. Plan rows and area value rows are one line each; why a value is set that
+  way is in the sheet a tap opens.
 - **Redirects.** `REDIRECTS` in `nav.js` maps the paths from before the three tabs (`/week`,
   `/gym`, `/gym/workout`, `/know`, `/know/claims`) to their new places; the shell renders a
   `<Navigate replace>` for each. Anything else unknown redirects to `/today`.
@@ -813,7 +826,7 @@ There is no merge: two devices editing offline at the same time resolve to which
 | `components/peak/Vis.jsx` | `PIcon`, `Ring`, `Fact`, `Facts`, `Tile`, `ARow`, `BedChart`, `StrengthChart`, `Dots14`, `IfThen`, `RangeBar`, `FlowMap`, `Days14` |
 | `components/peak/Shared.jsx` | `runAct`, `useArrive`, `flash`, `InsRow`, `Bars`, `Spark`, `AreaChart`, `GoalBar`, `CiRow` |
 | `components/peak/Rich.jsx` | `<Rich html>` for engine markup |
-| `components/peak/ChipNav.jsx` | the row of chips that switches between a tab's pages (used by `SysNav`, `MentorNav`) |
+| `components/peak/ChipNav.jsx` | the row of chips that switches between the Plan tab's pages (used by `MentorNav`) |
 | `components/peak/` (cross-slice) | `Setup`, `ReviewCard`, `LogForms` (`LogCard`, `SleepForm`, `WeightForm`, `LiftQuick`, `Pills`), `TargetList`, `WaterStrip`, `ExpCard`, `CalRow`, `Links` (`LinkMap`, `LinkRows`, `DrinkChain`), `Twin` (`TwinSection`), `Skin` (`SkinSection`), `People` (`PplSection`, `PplAISection`) |
 | `components/peak/system/AreaParts.jsx` | the parts of an area page (what the engine knows, what has been decided, its week, plays, KPIs, limits) and `PlayCard` |
 | `components/peak/FormEditor.jsx` | `FormEditor` and `openForm(path, {adding})`: the editor of any declared form; `DayChips`, `DaysSheet` |

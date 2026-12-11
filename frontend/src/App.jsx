@@ -12,6 +12,7 @@ import { twinInit } from './peak/twin.js'
 import { initLlm, initVoice } from './peak/log.js'
 import Icon from './components/Icon.jsx'
 import TabBar from './components/TabBar.jsx'
+import MentorFab from './components/peak/mentor/MentorFab.jsx'
 import DemoBar from './components/DemoBar.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import Modals from './components/Modals.jsx'
@@ -22,6 +23,7 @@ import Today from './views/Today.jsx'
 import Mentor from './views/Mentor.jsx'
 import Week from './views/Week.jsx'
 import System from './views/System.jsx'
+import SystemHub from './views/SystemHub.jsx'
 import Simulate from './views/Simulate.jsx'
 import Character from './views/Character.jsx'
 import Areas from './views/Areas.jsx'
@@ -105,6 +107,7 @@ function Shell() {
                 <Route path={ROUTES.mentor} element={<Mentor />} />
                 <Route path={ROUTES.profile} element={<MentorProfile />} />
                 <Route path={ROUTES.week} element={<Week />} />
+                <Route path={ROUTES.hub} element={<SystemHub />} />
                 <Route path={ROUTES.system} element={<System />} />
                 <Route path={ROUTES.gym} element={<Gym />} />
                 <Route path={ROUTES.workout} element={<Workout />} />
@@ -126,6 +129,7 @@ function Shell() {
           )}
         </ErrorBoundary>
       </main>
+      {authed && <MentorFab />}
       <TabBar />
       <RestTimer />
       <Modals />

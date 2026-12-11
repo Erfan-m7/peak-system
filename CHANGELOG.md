@@ -11,6 +11,18 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
 - `npm run pack:media` packs the exercise stills into sprite sheets for hosts that limit the
   number of files; builds with `VITE_MEDIA_PACK=1` cut the stills out in the browser.
 - An exercise animation that fails to load falls back to its still.
+- The Mentor is a round button above the tab bar on every page; it opens the conversation over
+  the page and tells Claude which page you are on. A badge counts changes waiting for you.
+- The middle tab is now Plan: what waits for a decision, then the plan as four tiles (Food,
+  Sleep, Training, Your day). Identity, area values, engine settings, layout and history are
+  folded under More.
+- The System tab opens on a hub with one tile per page and its number now; each page has a back
+  link instead of the row of chips. Overview is now Progress (`/system/progress`), Him is
+  Identity and Know is Evidence.
+- Quieter pages: plan and area rows are one line each, with why a value is set that way in the
+  sheet a tap opens; play cards show one line and fold the evidence under "Why this"; the
+  rehearsal leads with its outcome and folds its workings; a finished Profile is a list of its
+  parts, each summed up in a line of your answers.
 
 ## 0.2.0 — The engine
 

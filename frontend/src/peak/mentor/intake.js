@@ -131,6 +131,22 @@ function fieldRow(id, p, missing) {
   return row
 }
 
+// A row's answer in a few words, for the line under a folded part of the profile; '' when
+// unanswered or when the answer is free text.
+function answerTxt(row) {
+  const v = row.value
+  if (v === null || v === '' || (Array.isArray(v) && !v.length)) return ''
+  const t = id => { const o = (row.options || []).find(x => x.id === id); return o ? o.t : String(id) }
+  if (row.kind === 'text') return ''
+  if (row.kind === 'number') { const n = String(Math.round(v * 10) / 10); return row.unit ? `${n} ${row.unit}` : n }
+  if (row.kind === 'time') return isTime(v) ? at12(v) : ''
+  if (row.kind === 'at') return row.custom ? row.customTxt : t(v)
+  if (Array.isArray(v)) return v.length > 3 ? `${v.slice(0, 3).map(t).join(', ')} +${v.length - 3}` : v.map(t).join(', ')
+  return t(v)
+}
+const SUMMARY_MAX = 4
+const summaryOf = rows => rows.map(answerTxt).filter(Boolean).slice(0, SUMMARY_MAX).join(' · ')
+
 /* ---------- the mission and the goals ---------- */
 
 const liveNow = () => (engineStatus() === 'live' ? config() : null)
@@ -187,7 +203,7 @@ function areaCards(p) {
 /** Everything the intake page shows.
     → {status, live, known: answers were saved before,
        seed: {show, line} | null             "Start from what the app already knows"
-       sections: [{id, t, sub, rows: [row]}]  the single-answer fields
+       sections: [{id, t, sub, summary, rows: [row]}]  the single-answer fields; summary: the answers in a line
          row = {id, t, kind, value, required, optional, missing, hint?, note?, options?, min?, max?, step?, unit?, whole?, maxLen?, long?, custom?, customTxt?}
        mission: {text, set, maxLen, where: 'answers' | 'plan', hint, note},
        want: {objectives: {picked: [ids, ranked], max, options: [{id, t, sub, rank: 1.. | 0}], missing},
@@ -200,7 +216,10 @@ export function intakeModel() {
   const who = person(), p = normProfile(who || profileDefaults()), miss = profileMissing(p), cfg = liveNow(), status = engineStatus()
   const live = !!cfg, d = draftOf()
   const missing = PROFILE_REQUIRED.filter(r => miss.includes(r.id))
-  const sections = INTAKE_SECTIONS.map(s => ({id: s.id, t: s.t, sub: s.sub, rows: INTAKE_FIELD_IDS.filter(id => FIELDS[id].sec === s.id).map(id => fieldRow(id, p, miss))}))
+  const sections = INTAKE_SECTIONS.map(s => {
+    const rows = INTAKE_FIELD_IDS.filter(id => FIELDS[id].sec === s.id).map(id => fieldRow(id, p, miss))
+    return {id: s.id, t: s.t, sub: s.sub, summary: summaryOf(rows), rows}
+  })
   const footer = live
     ? {kind: 'replan', label: 'Re-plan', can: !missing.length, line: 'Changed an answer? Re-plan files what differs as proposals. Nothing moves until you accept.'}
     : {

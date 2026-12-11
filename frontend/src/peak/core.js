@@ -369,7 +369,7 @@ export const GROUPS = [['Body', ['sleep', 'train', 'fuel', 'looks']], ['Mind', [
 
 // Section switchers as data: [{v: view id for go(), t: label, on: is the current one}]
 export function youNav(cur) {
-  return [['system', 'Overview'], ['simulate', 'Simulate'], ['character', 'Him'], ['areas', 'Areas']].map(([v, t]) => ({v, t, on: cur === v}))
+  return [['system', 'Progress'], ['simulate', 'Rehearsal'], ['character', 'Identity'], ['areas', 'Areas']].map(([v, t]) => ({v, t, on: cur === v}))
 }
 export function knowNav(cur) {
   return [['protocol', 'Protocol'], ['verdicts', 'Claims']].map(([v, t]) => ({v, t, on: cur === v}))

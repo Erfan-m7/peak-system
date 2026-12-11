@@ -22,16 +22,18 @@ import '../styles/peak.css'
 import '../styles/mentor.css'
 
 // A titled card of the page. `sub` is one line under the title.
-function Part({ id, title, sub, children }) {
+// One part of the profile, as a fold: open while the profile is being set up, folded once a plan
+// runs, so a finished profile reads as a short list of what it covers.
+function Part({ id, title, sub, open, children }) {
   const hid = useId()
   return (
-    <section className="mn-part" id={id} aria-labelledby={hid}>
-      <header className="mn-parth">
-        <h2 id={hid}>{title}</h2>
-        {sub && <p>{sub}</p>}
-      </header>
+    <details className="fold mn-part" id={id} open={open}>
+      <summary aria-labelledby={hid}>
+        <b id={hid}>{title}</b>
+        {sub && <span className="pk-tiny">{sub}</span>}
+      </summary>
       <div className="card mn-partb">{children}</div>
-    </section>
+    </details>
   )
 }
 
@@ -87,10 +89,16 @@ export default function MentorProfile() {
   const [err, setErr] = useState('')
   const stretchHint = useId()
   const sec = id => m.sections.find(s => s.id === id)
+  // every part open until a plan is running; then the profile is a list of what it covers
+  const setup = m.footer.kind !== 'replan'
+  const ranked = m.want.objectives.options.filter(o => o.rank).sort((a, b) => a.rank - b.rank).map(o => o.t)
+  const wantLine = [...ranked, ...m.want.identities.options.filter(o => o.on).map(o => o.t)].join(' · ')
+  const goalCount = m.goals.rows.filter(g => g.text).length
+  const goalsLine = goalCount ? `${goalCount} ${goalCount === 1 ? 'goal' : 'goals'}` : ''
   const part = id => {
     const s = sec(id)
     return (
-      <Part id={'p-' + s.id} title={s.t} sub={s.sub}>
+      <Part id={'p-' + s.id} title={s.t} sub={setup ? s.sub : s.summary || s.sub} open={setup}>
         {s.rows.map(r => <Field key={r.id} r={r} save={actAnswer} />)}
       </Part>
     )
@@ -127,11 +135,11 @@ export default function MentorProfile() {
         <div>
           {part('you')}
 
-          <Part id="mission" title="Mission" sub={m.mission.note}>
+          <Part id="mission" title="Mission" sub={setup ? m.mission.note : m.mission.text || m.mission.note} open={setup}>
             <OwnText id="mission-text" label="What you want, in one sentence" value={m.mission.text} maxLen={m.mission.maxLen} long hint={m.mission.hint} save={actMission} />
           </Part>
 
-          <Part id="want" title="What you want" sub="Up to three objectives, ranked, and the kind of person you are becoming.">
+          <Part id="want" title="What you want" sub={setup || !wantLine ? 'Up to three objectives, ranked, and the kind of person you are becoming.' : wantLine} open={setup}>
             <RankPick label="Objectives" o={m.want.objectives} toggle={actObjectiveToggle} move={actObjectiveMove} missing={m.want.objectives.missing} />
             <MultiPick label="Identities" o={m.want.identities} toggle={actIdentityToggle} hint="Up to three. They shape your rules and the sentence about who you are becoming." />
             <div className="mn-q">
@@ -139,7 +147,7 @@ export default function MentorProfile() {
             </div>
           </Part>
 
-          <Part id="goals" title="Goals" sub={m.goals.note}>
+          <Part id="goals" title="Goals" sub={setup || !goalsLine ? m.goals.note : goalsLine} open={setup}>
             {m.goals.rows.map(g => <Goal key={g.i} g={g} maxLen={m.goals.maxLen} hintId={stretchHint} />)}
             <p className="mn-qhint mn-stretch" id={stretchHint}>{m.goals.stretchHint}</p>
           </Part>
@@ -155,16 +163,16 @@ export default function MentorProfile() {
         </div>
       </div>
 
-      <section className="mn-part" id="areas" aria-labelledby="mn-areas-h">
-        <header className="mn-parth">
-          <h2 id="mn-areas-h">Areas beyond the basics</h2>
-          <p>{m.areasNote}</p>
-        </header>
+      <details className="fold mn-part" id="areas" open={setup}>
+        <summary aria-labelledby="mn-areas-h">
+          <b id="mn-areas-h">Areas beyond the basics</b>
+          <span className="pk-tiny">{m.areasNote}</span>
+        </summary>
         <div className="cols mn-areas">
           <div>{m.areas.filter((_, i) => i % 2 === 0).map(a => <AreaCard key={a.id} a={a} />)}</div>
           <div>{m.areas.filter((_, i) => i % 2 === 1).map(a => <AreaCard key={a.id} a={a} />)}</div>
         </div>
-      </section>
+      </details>
 
       <div className="mn-foot" role="region" aria-label={m.footer.label}>
         <div className="mn-foott">

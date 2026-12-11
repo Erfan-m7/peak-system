@@ -5,7 +5,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { imgSrc } from './media-src.js'
 
-export const PACKED = import.meta.env.VITE_MEDIA_PACK === '1'
+export const PACKED = (import.meta.env || {}).VITE_MEDIA_PACK === '1'
 const BASE = 'img-pack/'
 
 const urls = new Map()      // still name -> blob: URL

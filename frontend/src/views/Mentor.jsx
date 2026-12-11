@@ -1,17 +1,18 @@
-// Mentor home: the interface to the engine. Top to bottom: the mission and the engine's state,
-// the conversation (components/peak/mentor/Ask.jsx), the proposals waiting for a decision, the
-// plan by section (editable while it runs), the history, and the ways on. With nothing started,
+// The Plan tab (the Mentor's home; the conversation itself is the floating MentorFab): the interface to the engine. Top to bottom: the mission and the engine's state,
+// the proposals waiting for a decision, the conversation (components/peak/mentor/Ask.jsx), and
+// the plan a person reads (food, sleep, training, the day). Under More, folded: identity, each
+// area's values, the engine's own settings, the layout, the forms and the history. With nothing started,
 // a first screen instead: what the Mentor is, Set up, and "Start from what the app already knows".
 // Everything shown is mentorHomeModel() (peak/mentor/home.js); every button is an engine command.
 import { Link } from 'react-router-dom'
 import Header from '../components/Header.jsx'
 import MentorNav from '../components/peak/mentor/MentorNav.jsx'
-import Ask from '../components/peak/mentor/Ask.jsx'
 import Proposal from '../components/peak/mentor/Proposal.jsx'
-import PlanList from '../components/peak/mentor/PlanList.jsx'
+import PlanList, { CORE, PlanTiles } from '../components/peak/mentor/PlanList.jsx'
 import { openForm } from '../components/peak/FormEditor.jsx'
 import { useArrive } from '../components/peak/Shared.jsx'
 import { Button, Row } from '../components/ui.jsx'
+import Icon from '../components/Icon.jsx'
 import { usePeak } from '../peak/store.js'
 import { mentorHomeModel, actRevert, actFirstSeed } from '../peak/mentor/home.js'
 import { ROUTES, go } from '../lib/nav.js'
@@ -68,13 +69,12 @@ function Forms({ list }) {
   if (!list.length) return null
   return (
     <section className="sect" id="forms" aria-labelledby="mn-forms-h">
-      <h2 className="mn-h" id="mn-forms-h">Plan it yourself</h2>
+      <h2 className="mn-h" id="mn-forms-h">Plan something specific</h2>
       <div className="sect-b">
         {list.map(f => (f.can
           ? <Row key={f.path} icon={f.area} title={f.t} subtitle={f.sub} accessory="chevron" onClick={() => openForm(f.path, { adding: f.adding })} />
           : <Row key={f.path} icon={f.area} title={f.t} subtitle={f.sub} />))}
       </div>
-      <p className="sect-f">The same things the conversation can file, as forms. Each is checked by the engine the same way.</p>
     </section>
   )
 }
@@ -96,10 +96,13 @@ function History({ h }) {
           <div className="sect-b">{h.rest.map(row)}</div>
         </details>
       )}
-      <p className="sect-f">Every change to your plan, whoever proposed it. An accepted one can be reverted while no later change has moved the same value.</p>
+      <p className="sect-f">Every change to your plan. An accepted one can be reverted while no later change has moved the same value.</p>
     </section>
   )
 }
+
+// the same as tapping the floating button
+const openMentor = () => { const b = document.querySelector('.mf'); if (b) b.click() }
 
 export default function Mentor() {
   usePeak()
@@ -107,39 +110,44 @@ export default function Mentor() {
   const m = mentorHomeModel()
   return (
     <>
-      <Header title="Mentor" subtitle="Tell it who you are. See what it decided. Change it." />
+      <Header title="Plan" subtitle="What your Mentor set up, and what is waiting for your decision." />
       <MentorNav cur="mentor" />
 
       {m.first ? <First f={m.first} /> : <Top m={m} />}
 
-      <Ask />
-
-      <Forms list={m.forms} />
-
-      {(m.open.length > 0 || m.live) && (
+      {m.open.length > 0 && (
         <section className="sect" id="waiting" aria-labelledby="mn-wait-h">
-          <h2 className="mn-h" id="mn-wait-h">Waiting for you{m.open.length ? ` (${m.open.length})` : ''}</h2>
-          {m.open.length > 0 && <p className="mn-hsub">Nothing here has changed your plan. Each one moves only when you accept it, and an accepted one can be reverted.</p>}
-          {m.open.length > 0
-            ? <div className="mn-props">{m.open.map(c => <Proposal key={c.id} c={c} />)}</div>
-            : <p className="pk-note">{m.openNote}</p>}
+          <h2 className="mn-h" id="mn-wait-h">Waiting for you ({m.open.length})</h2>
+          <div className="mn-props">{m.open.map(c => <Proposal key={c.id} c={c} />)}</div>
         </section>
       )}
 
       {m.plan && (
         <section id="plan" aria-labelledby="mn-plan-h">
           <h2 className="mn-h" id="mn-plan-h">{m.plan.live ? 'Your plan' : 'The plan being rehearsed'}</h2>
-          <PlanList plan={m.plan} />
+          <p className="pk-note">{m.plan.note}</p>
+          <PlanTiles plan={m.plan} only={CORE} />
         </section>
       )}
 
-      <History h={m.history} />
+      {!m.first && (
+        <button type="button" className="mn-askhint" onClick={openMentor}>
+          <Icon name="sparkles" />
+          <span><b>Questions about your plan?</b> Ask your Mentor from any page with the round button.</span>
+        </button>
+      )}
 
-      <section className="sect" aria-label="More">
-        <div className="sect-b">
-          {m.links.map(l => <Row key={l.v} title={l.t} subtitle={l.sub} accessory="chevron" onClick={() => go(l.v)} />)}
-        </div>
-      </section>
+      {(m.plan || m.forms.length > 0 || m.history.rows.length > 0) && (
+        <details className="fold" id="more">
+          <summary>
+            <b>More</b>
+            <span className="pk-tiny">Identity, areas, engine settings, layout, history</span>
+          </summary>
+          {m.plan && <PlanList plan={m.plan} only={m.plan.sections.map(x => x.id).filter(id => !CORE.includes(id))} note={false} />}
+          <Forms list={m.forms} />
+          <History h={m.history} />
+        </details>
+      )}
     </>
   )
 }

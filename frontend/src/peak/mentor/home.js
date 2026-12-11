@@ -236,9 +236,9 @@ export const POLICY_T = {
 // A value whose path declares a form (engine/forms.js) is edited right here with it.
 const OWNER = {
   'train.program': {v: 'gym', to: 'program', t: 'Gym'},
-  'identity.rules': {v: 'character', to: 'c-rule', t: 'Him'},
-  'identity.wont': {v: 'character', to: 'c-wont', t: 'Him'},
-  'identity.season': {v: 'system', t: 'Overview'},
+  'identity.rules': {v: 'character', to: 'c-rule', t: 'Identity'},
+  'identity.wont': {v: 'character', to: 'c-wont', t: 'Identity'},
+  'identity.season': {v: 'system', t: 'Progress'},
   'areas.direction.kpis': {v: 'direction', to: 'kpis', t: 'Direction'},
 }
 const ARRANGE = {'layout.today': ['today'], 'layout.system': ['system', 'nav'], 'layout.nav': ['system', 'nav'], 'layout.hidden': ['today', 'system', 'nav']}
@@ -301,7 +301,7 @@ function planModel(live) {
   })
   return {
     which: m.which, live, built: m.built, sections,
-    note: live ? 'Tap a value to change it. Each change is checked first and kept in your history, where it can be reverted.' : 'This is the plan being rehearsed. It can be changed once it is running; until then, change your answers and build it again.',
+    note: live ? 'Tap a value to see why it is set that way, or to change it.' : 'The plan being rehearsed. To change it, change your answers and build it again.',
   }
 }
 const SECTION_NOTE = {
