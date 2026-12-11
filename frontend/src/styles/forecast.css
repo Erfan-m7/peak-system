@@ -49,3 +49,23 @@
 .fc-cmp b{color:var(--acc-text)}
 .fc-cmp li.same b{color:var(--label)}
 .fc-warn{color:var(--orange,#ff9f0a)}
+
+/* Ask the forecast */
+.fc-ask{margin:0 0 14px}
+.fc-askh{font-size:20px;font-weight:700;letter-spacing:-.02em;margin:0 0 8px}
+.fc-askf{display:flex;gap:8px;align-items:stretch}
+.fc-askf input.field{flex:1 1 auto;width:auto;min-width:0}
+.fc-askf .btn{flex:0 0 auto;width:auto;padding-left:18px;padding-right:18px}
+.fc-askx{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.fc-askx .chip{font-size:13px}
+.fc-ans{margin:0 0 18px;border:1px solid var(--acc-soft)}
+.fc-ansq{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
+.fc-ansq b{font-size:16px;line-height:1.35}
+.fc-read{margin:0 0 10px;color:var(--label)}
+.fc-read span{display:inline-block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--acc-text);margin-right:6px}
+.fc-ansh{font-size:19px;line-height:1.25;font-weight:700;margin:6px 0 4px}
+.fc-cmph{font-size:11px!important;text-transform:uppercase;letter-spacing:.04em;color:var(--label-2);padding:4px 0!important}
+.fc-mini{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-direction:column;gap:4px}
+.fc-mini li{display:grid;grid-template-columns:70px 1fr auto;gap:8px;font-size:13px}
+.fc-mini li span{color:var(--label-2)}
+.fc-notes{margin:6px 0 4px;padding-left:18px;font-size:13px;line-height:1.4;color:var(--label-2)}

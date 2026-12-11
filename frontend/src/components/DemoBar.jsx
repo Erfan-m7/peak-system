@@ -16,7 +16,7 @@ const write = v => { try { localStorage.setItem(GUIDE_KEY, v) } catch { /* not k
 const TABS = [
   ['Today', 'what to do now.'],
   ['Plan', 'what the Mentor set up for you.'],
-  ['Forecast', 'where your plan takes you.'],
+  ['Forecast', 'where your plan takes you. Ask it what if.'],
   ['System', 'the engine: areas, gym, progress.'],
   ['Green button', 'your Mentor, on every page.'],
 ]

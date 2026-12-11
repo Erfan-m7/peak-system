@@ -5,6 +5,7 @@
 //   rehearse({weeks, now})                     → the command: tune the draft and store the result
 //   rehearsalModel(which)                      → the plan's simulation, as the Forecast page's workings show it
 //   forecastModel({follow})                    → the Forecast page: where the plan lands, at a share kept
+//   scenarioModel(scenario)                    → a question to the Forecast, simulated beside the plan
 //   simulateChange(id | {ops})                 → a change's before and after, stored on an open one
 //
 // How a round goes. The simulation's flags are taken in order (what blocks first, then the
@@ -40,6 +41,7 @@ import { SPLIT_FOR, SPLITS, PLAN_BOUNDS } from './plan.js'
 import { areaOrder } from './schedule.js'
 import { draftOf, config, person, setDraftSim, goLiveBlock, setChangeSim } from './commands.js'
 import { simulate, changeSim, trainSlot, isGoalPath, SIM_RULES, NOTE } from './simulate.js'
+import { cleanScenario, scenarioOps, describeScenario, asksAnything, SCENARIO_BOUNDS } from './scenario.js'
 import { observed, modelNow, learn } from './calibrate.js'
 
 export const TUNE_ROUNDS = 8
@@ -350,53 +352,31 @@ export const TRY_CHANGES = [
   {id: 'bed-earlier', t: 'Bed 30 minutes earlier', ops: c => [{path: 'sleep.bed', to: shift(c.sleep.bed, -30)}]},
   {id: 'more-steps', t: '2,000 more steps a day', ops: c => [{path: 'train.steps', to: (fin(c.train.steps) ? c.train.steps : 8000) + 2000}]},
 ]
+
 const followCache = new Map()
-// the same definition simulated at a what-if follow-through, once per saved state and share
-function followSim(which, cfg, follow, now, tag = '') {
-  const k = `${which}|${state.updated}|${follow}|${tag}`
+// a definition simulated at a share kept and a horizon, once per saved state
+function followSim(which, cfg, follow, now, tag = '', weeks = SIM_RULES.weeks) {
+  const k = `${which}|${state.updated}|${follow}|${weeks}|${tag}`
   if (followCache.has(k)) return followCache.get(k)
-  if (followCache.size > 16) followCache.clear()
-  const sim = simulate(cfg, person(), modelNow(), Object.assign({weeks: SIM_RULES.weeks, follow}, observed({now})))
+  if (followCache.size > 24) followCache.clear()
+  const sim = simulate(cfg, person(), modelNow(), Object.assign({weeks, follow}, observed({now})))
   followCache.set(k, sim)
   return sim
 }
 
 const pct = v => `${Math.round(v * 100)}%`
 const dayTxt = k => nice(k, {day: 'numeric', month: 'long'})
-
-/** Everything the Forecast page shows: where the plan (the draft being previewed, or the running
-    one) lands in 12 weeks at a share of it kept, the person's likely share by default. `follow`
-    picks another share (0.3 to 1). null with no plan at all.
-    → {which, simulated, rehearsal: rehearsalModel(which) for the workings,
-       follow: {v, likely, choices: [{v, txt, likely}]}, until: 'D Month', weeks,
-       headline, outcomes: [{id, label, txt, delta, deltaTxt, nowTxt, good}],
-       timeline: [{w, t, date, kg, kgTxt, wins: [text]}], chart, readiness, flags, canStart, blocked,
-       tries: [{id, t, on}], tried: {id, t, refused, rows: [{id, label, fromTxt, toTxt, same}], warn, ops, canApply} | null}
-    `tryId` simulates one of TRY_CHANGES beside the forecast. */
+const ORDER = ['weight', 'strength', 'energy', 'sleep', 'mood']
+const mid = o => (o.lo + o.hi) / 2
 // an outcome's middle, as the person reads it
-const midTxt = o => {
-  const m = (o.lo + o.hi) / 2
-  return o.id === 'strength' ? `${sgn(o.lo)}${Math.abs(o.lo)} to ${sgn(o.hi)}${Math.abs(o.hi)}%` : o.id === 'sleep' ? hm(m) : o.id === 'weight' ? `${m.toFixed(1)} kg` : `${m.toFixed(1)} of 5`
-}
+const midTxt = o => (o.id === 'strength' ? `${sgn(o.lo)}${Math.abs(o.lo)} to ${sgn(o.hi)}${Math.abs(o.hi)}%` : o.id === 'sleep' ? hm(mid(o)) : o.id === 'weight' ? `${mid(o).toFixed(1)} kg` : `${mid(o).toFixed(1)} of 5`)
 
-export function forecastModel({follow = null, tryId = null, now = new Date()} = {}) {
-  const d = draftOf(), which = d ? 'draft' : config() ? 'live' : null
-  if (!which) return null
-  const rehearsal = rehearsalModel(which, {now})
-  if (!rehearsal || !rehearsal.simulated) return {which, simulated: false, rehearsal}
-  const cfg = which === 'draft' ? d.config : config()
-  const base = which === 'draft' ? d.sim : liveSim(cfg, now)
-  const likely = base.adherence && fin(base.adherence.kept) ? Math.round(base.adherence.kept * 20) / 20 : 0.8
-  const v = fin(follow) ? Math.max(SIM_RULES.adherence.lo, Math.min(1, follow)) : likely
-  // always simulated at the share shown, the likely one included, so the forecast and a change
-  // tried beside it are worked out the same way
-  const sim = followSim(which, cfg, v, now)
+// what a simulation says, the way the page shows it: the outcomes with how far each moves, the
+// weeks with the weight range and what arrives in each, and the answer in one sentence
+function readSim(sim, now) {
   const weeks = sim.weeks, from = sim.from || key(now), until = key(addDays(fromKey(from), weeks * 7))
   const outs = Object.fromEntries((sim.outcomes || []).filter(o => !o.area).map(o => [o.id, o]))
   const proj = Object.fromEntries((sim.outcomes || []).filter(o => !o.area).map(o => [o.id, projection(o, sim)]))
-  const mid = o => (o.lo + o.hi) / 2
-  // each outcome with how far it moves from now, the way a person reads it
-  const ORDER = ['weight', 'strength', 'energy', 'sleep', 'mood']
   const outcomes = ORDER.filter(id => outs[id]).map(id => {
     const o = outs[id], p = proj[id]
     const delta = id === 'strength' ? mid(o) : mid(o) - o.now
@@ -406,23 +386,57 @@ export function forecastModel({follow = null, tryId = null, now = new Date()} = 
       : `${sgn(delta)}${Math.abs(delta).toFixed(1)} of 5`
     return {id, label: p.label, txt: p.txt, nowTxt: id === 'strength' ? 'against today' : p.sub, delta: Math.round(delta * 100) / 100, deltaTxt}
   })
-  // week by week: the weight path and the first benefits, at weeks 1, 2, 4, 8 and the horizon
   const W = sim.series && sim.series.weight ? sim.series.weight : []
   const wins = sim.firstBenefits || []
-  const stops = [1, 2, 4, 8, weeks].filter((w, i, a) => w <= weeks && a.indexOf(w) === i)
+  const stops = [1, 2, 4, 8, 12, 26].filter(w => w < weeks).concat(weeks).filter((w, i, a) => a.indexOf(w) === i).slice(-6)
   const timeline = stops.map((w, i) => {
     const prev = i ? stops[i - 1] : 0, pt = W[w]
-    const here = wins.filter(b => b.day > prev * 7 && b.day <= w * 7).map(b => b.t)
-    return {w, t: w === weeks ? `Week ${w}` : `Week ${w}`, date: dayTxt(key(addDays(fromKey(from), w * 7))), kg: pt ? pt.v : null,
-      kgTxt: pt ? `${pt.lo.toFixed(1)} to ${pt.hi.toFixed(1)} kg` : '', wins: here.slice(0, 4)}
+    return {w, t: `Week ${w}`, date: dayTxt(key(addDays(fromKey(from), w * 7))), kg: pt ? pt.v : null,
+      kgTxt: pt ? `${pt.lo.toFixed(1)} to ${pt.hi.toFixed(1)} kg` : '', wins: wins.filter(b => b.day > prev * 7 && b.day <= w * 7).map(b => b.t).slice(0, 4)}
   })
-  const wt = outs.weight, st = outs.strength
-  const parts = []
+  const wt = outs.weight, st = outs.strength, parts = []
   if (wt) parts.push(`about ${mid(wt).toFixed(1)} kg (${sgn(mid(wt) - wt.now)}${Math.abs(mid(wt) - wt.now).toFixed(1)})`)
   if (st && st.hi > 0) parts.push(`${st.lo}–${st.hi}% stronger`)
   if (outs.energy && mid(outs.energy) - outs.energy.now >= 0.1) parts.push('more energy')
   const headline = parts.length ? `By ${dayTxt(until)}: ${parts.join(', ')}.` : `By ${dayTxt(until)}, the plan holds its course.`
-  // a change to try, simulated at the same share kept
+  return {outs, proj, outcomes, timeline, headline, until: dayTxt(until), weeks}
+}
+
+// two simulations side by side: [{id, label, fromTxt, toTxt, same}]
+const compare = (a, b) => ORDER.filter(id => a.outs[id] && b.outs[id]).map(id => ({id, label: a.proj[id].label, fromTxt: midTxt(a.outs[id]), toTxt: midTxt(b.outs[id]), same: midTxt(a.outs[id]) === midTxt(b.outs[id])}))
+const newFlags = (a, b) => (b.flags || []).filter(f => f.level !== 'note' && !(a.flags || []).some(x => x.id === f.id)).map(f => f.text)
+const STILL_TXT = 'None of these numbers move with this change: the plan already has most of its benefit.'
+
+// the plan the page forecasts: the draft being previewed, else the running one
+function forecastBase(now) {
+  const d = draftOf(), which = d ? 'draft' : config() ? 'live' : null
+  if (!which) return null
+  const cfg = which === 'draft' ? d.config : config()
+  const base = which === 'draft' ? d.sim : liveSim(cfg, now)
+  const likely = base && base.adherence && fin(base.adherence.kept) ? Math.round(base.adherence.kept * 20) / 20 : 0.8
+  return {which, cfg, base, likely}
+}
+
+/** Everything the Forecast page shows: where the plan (the draft being previewed, or the running
+    one) lands in 12 weeks at a share of it kept, the person's likely share by default. `follow`
+    picks another share (0.3 to 1). null with no plan at all.
+    → {which, simulated, rehearsal: rehearsalModel(which) for the workings,
+       follow: {v, likely, choices: [{v, txt, likely}]}, until: 'D Month', weeks,
+       headline, outcomes: [{id, label, txt, delta, deltaTxt, nowTxt}],
+       timeline: [{w, t, date, kg, kgTxt, wins: [text]}], chart, readiness, flags, canStart, blocked,
+       tries: [{id, t, on}], tried: {id, t, refused, rows: [{id, label, fromTxt, toTxt, same}], still, stillTxt, warn, ops, canApply} | null}
+    `tryId` simulates one of TRY_CHANGES beside the forecast. */
+export function forecastModel({follow = null, tryId = null, now = new Date()} = {}) {
+  const B = forecastBase(now)
+  if (!B) return null
+  const {which, cfg, likely} = B
+  const rehearsal = rehearsalModel(which, {now})
+  if (!rehearsal || !rehearsal.simulated) return {which, simulated: false, rehearsal}
+  const v = fin(follow) ? Math.max(SIM_RULES.adherence.lo, Math.min(1, follow)) : likely
+  // always simulated at the share shown, the likely one included, so the forecast and a change
+  // tried beside it are worked out the same way
+  const sim = followSim(which, cfg, v, now)
+  const R = readSim(sim, now)
   let tried = null
   const T = TRY_CHANGES.find(x => x.id === tryId)
   if (T) {
@@ -430,19 +444,47 @@ export function forecastModel({follow = null, tryId = null, now = new Date()} = 
     if (!r.changes.length) tried = {id: T.id, t: T.t, refused: (r.dropped[0] && r.dropped[0].why) || 'Not possible with this plan.', rows: []}
     else {
       const s2 = followSim(which, r.config, v, now, T.id)
-      const o2 = Object.fromEntries((s2.outcomes || []).filter(o => !o.area).map(o => [o.id, o]))
-      const rows = ORDER.filter(id => outs[id] && o2[id]).map(id => ({id, label: proj[id].label, fromTxt: midTxt(outs[id]), toTxt: midTxt(o2[id]), same: midTxt(outs[id]) === midTxt(o2[id])}))
-      const flagsNew = (s2.flags || []).filter(f => f.level !== 'note' && !(sim.flags || []).some(x => x.id === f.id)).map(f => f.text)
-      const still = rows.every(x => x.same)
-      tried = {id: T.id, t: T.t, refused: '', rows, still, stillTxt: still ? 'None of these numbers move with this change: the plan already has most of its benefit.' : '', warn: flagsNew.slice(0, 2), ops: r.changes, canApply: which === 'live'}
+      const rows = compare(R, readSim(s2, now)), still = rows.every(x => x.same)
+      tried = {id: T.id, t: T.t, refused: '', rows, still, stillTxt: still ? STILL_TXT : '', warn: newFlags(sim, s2).slice(0, 2), ops: r.changes, canApply: which === 'live'}
     }
   }
   return {
-    which, simulated: true, rehearsal, weeks, until: dayTxt(until),
+    which, simulated: true, rehearsal, weeks: R.weeks, until: R.until,
     follow: {v, likely, choices: [...new Set(FOLLOW_CHOICES.concat(likely))].sort((a, b) => a - b).map(c => ({v: c, txt: pct(c), likely: c === likely}))},
-    headline, sub: `If ${pct(v)} of the plan is kept${v === likely ? ', your likely share' : ''}. Estimates, not promises.`,
-    outcomes, timeline, chart: weightChart(sim),
+    headline: R.headline, sub: `If ${pct(v)} of the plan is kept${v === likely ? ', your likely share' : ''}. Estimates, not promises.`,
+    outcomes: R.outcomes, timeline: R.timeline, chart: weightChart(sim),
     readiness: rehearsal.readiness, flags: rehearsal.flags, canStart: rehearsal.canStart, blocked: rehearsal.blocked,
     tries: TRY_CHANGES.map(x => ({id: x.id, t: x.t, on: x.id === tryId})), tried,
   }
+}
+
+/** A question to the Forecast, read into a scenario (engine/scenario.js), simulated on the
+    person's data beside the plan as it is, at the scenario's share kept (else the likely one) and
+    horizon (else 12 weeks). null with no plan.
+    → {which, read, unsafe, notes, refused: [text], unsupported: [text], nothing,
+       headline, sub, rows: [{id, label, fromTxt, toTxt, same}], still, timeline, chart, warn,
+       ops, canApply, weeks, follow} */
+export function scenarioModel(raw, {now = new Date()} = {}) {
+  const B = forecastBase(now)
+  if (!B || !B.base || !Array.isArray(B.base.week1)) return null
+  const sc = cleanScenario(raw), {which, cfg, likely} = B
+  const notes = []
+  if (sc.weeksAsked && sc.weeksAsked > SCENARIO_BOUNDS.weeksMax) notes.push('Forecasts stop at 26 weeks: further out, a straight line overstates what a body does.')
+  const out = {which, read: describeScenario(sc), unsafe: sc.unsafe, notes, refused: [], unsupported: sc.unsupported, nothing: false, rows: [], timeline: [], chart: null, warn: [], ops: [], canApply: false}
+  if (sc.unsafe) return out
+  if (!asksAnything(sc)) return Object.assign(out, {nothing: true})
+  const {ops, notes: opNotes} = scenarioOps(cfg, sc)
+  notes.push(...opNotes)
+  const r = checkChanges(ops, cfg, person())
+  out.refused = r.dropped.map(x => `${labelOf(x.path)}: ${x.why}`)
+  const weeks = sc.weeks === null ? SIM_RULES.weeks : sc.weeks, v = sc.follow === null ? likely : sc.follow
+  const a = followSim(which, cfg, likely, now, '', weeks)
+  const b = r.changes.length || v !== likely ? followSim(which, r.config, v, now, 'q:' + JSON.stringify(r.changes), weeks) : a
+  const A = readSim(a, now), Bq = readSim(b, now)
+  const rows = compare(A, Bq)
+  return Object.assign(out, {
+    headline: Bq.headline, sub: `If ${pct(v)} of the plan is kept${v === likely ? ', your likely share' : ''}, ${weeks} ${weeks === 1 ? 'week' : 'weeks'} ahead. Compared with your plan as it is, at your likely share. Estimates, not promises.`,
+    rows, still: rows.every(x => x.same), timeline: Bq.timeline, chart: weightChart(b), warn: newFlags(a, b).slice(0, 2),
+    ops: r.changes, canApply: which === 'live' && r.changes.length > 0, weeks, follow: v,
+  })
 }

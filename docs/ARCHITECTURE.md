@@ -91,7 +91,7 @@ The app uses a `HashRouter`. Paths are declared once, in `ROUTES` in `frontend/s
 | `/system/areas` | `Areas.jsx`: the eighteen areas in six groups | System | `areas` |
 | `/area/:id` | `Area.jsx`; any of the eighteen area ids | System | the area id |
 | `/system/playbook` | `Playbook.jsx` | System | `playbook` |
-| `/forecast` | `Forecast.jsx`: where the plan lands in 12 weeks at a share kept, week by week, Try a change, and the workings folded (`components/peak/simulate/Workings.jsx`); with no plan, the quick model and the AI twin. `/system/simulate` redirects here | Forecast | `simulate` |
+| `/forecast` | `Forecast.jsx`: Ask the forecast (a question read into a scenario and simulated beside the plan), where the plan lands in 12 weeks at a share kept, week by week, Try a change, and the workings folded (`components/peak/simulate/Workings.jsx`); with no plan, the quick model and the AI twin. `/system/simulate` redirects here | Forecast | `simulate` |
 | `/system/character` | `Character.jsx`: Identity | System | `character` |
 | `/system/know` | `Protocol.jsx`: Evidence | System | `protocol` |
 | `/system/know/claims` | `Claims.jsx` | System | `verdicts` |
@@ -277,7 +277,8 @@ live: propose ──► accept / decline;  accepted ──► revert;  edit = pr
 | `project.js` | `projection(config, person)` (pure) and `project()`, which writes it onto the projected fields. |
 | `layout.js` | Layout as data: `TODAY_MODULES`, `SYSTEM_MODULES`, `SYSTEM_PAGES`, `MENTOR_PAGES`, `DEFAULT_LAYOUT`, `normLayout`, `layoutFor(person)`, and the "Arrange this page" actions (engine edits while live). |
 | `simulate.js` | `simulate(config, person, model, opts)` (pure), `changeSim`, `readinessOf`, `isGoalPath`, `kpisOf`, `SIM_RULES`. |
-| `tune.js` | Rehearsal: `tuneStep`, `tune` (pure), the `rehearse()` command, `simulateChange`, `rehearsalModel`; `REMEDIES`, `TUNE_ROUNDS`. The Forecast tab: `forecastModel({follow, tryId})` simulates the definition at a share of the plan kept (`simulate()`'s `opts.follow`: every step at that rate, calories hit on that share of days), the likely share being the person's own; `TRY_CHANGES` are ops on the definition simulated beside it at the same share. `FOLLOW_CHOICES`. |
+| `tune.js` | Rehearsal: `tuneStep`, `tune` (pure), the `rehearse()` command, `simulateChange`, `rehearsalModel`; `REMEDIES`, `TUNE_ROUNDS`. The Forecast tab: `forecastModel({follow, tryId})` simulates the definition at a share of the plan kept (`simulate()`'s `opts.follow`: every step at that rate, calories hit on that share of days), the likely share being the person's own; `TRY_CHANGES` are ops on the definition simulated beside it at the same share. `FOLLOW_CHOICES`. `scenarioModel(scenario)` simulates a question to the Forecast beside the plan as it is. |
+| `scenario.js` | A question to the Forecast as a scenario: `{changes: {kcal, kcalDelta, protein, steps, stepsDelta, bed, wake, sleepHours, trainDays, minutes}, follow, weeks (to 26), unsupported, unsafe}`. `readQuestion` (the app's own reader, regular expressions over the common phrasings), `scenarioPrompt` and `cleanScenario` (Claude's reading, fast tier, through `peak/forecast.js`), `scenarioOps` (the changes as ops for the schema's check), `describeScenario`. Claude only ever reads the question; the numbers are always the engine's. |
 | `calibrate.js` | Learning from the logs: `calibration`, `calibrate`, the `learn()` command, `observed`, `calibrationModel`, `CALIBRATE`. |
 | `review.js` | The weekly engine review: `weeklyRules`, `driftOf`, `tradeReview`, `tradeExtension`, the `review()` command, `reviewModel`, `actEngineReview`. |
 | `playbook.js` | `playScore`, `playbook`, `startPlay`, `stopPlay`, `waitingCost`, `playbookModel`, `areaPlaysModel`. |

@@ -27,6 +27,13 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
   share, with "Make this part of my plan". `simulate()` takes `opts.follow`. The research-only
   what-if model, whose numbers ignored the plan, now shows only before a plan exists. The
   rehearsal's wording is forecast and preview throughout.
+- **Ask the forecast**: a question box at the top of the Forecast tab. A question in your own
+  words is read into a scenario (calories, protein, steps, sleep and bedtime, training days,
+  session length, how much of the plan is kept, how far ahead, up to 26 weeks) and simulated on
+  your data beside the plan as it is, with what the plan's limits refuse and what the forecast
+  cannot model said plainly, and "Make this part of my plan". Claude reads the question where it
+  is available (fast tier); the app's own reader (`engine/scenario.js`) handles the common
+  phrasings without it, and when Claude fails. Claude never supplies a number.
 - Quieter pages: plan and area rows are one line each, with why a value is set that way in the
   sheet a tap opens; play cards show one line and fold the evidence under "Why this"; the
   rehearsal leads with its outcome and folds its workings; a finished Profile is a list of its

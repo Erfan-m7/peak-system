@@ -26,7 +26,7 @@ export { AREAS, GROUPS, AREA_IDS as ENGINE_AREA_IDS, CORE_IDS, area, areasIn, re
 export { PLAN_BOUNDS, buildPlan, energy, kcalFloor } from './plan.js'
 export { weeklyRules, reviewRules, review, reviewModel, driftOf, tradeReview, tradeExtension, actEngineReview } from './review.js'
 export { simulate, changeSim, readinessOf, priorAdherence, plannedSteps, leversOf, playsInPlace, trainSlot, baseOf, SIM_RULES } from './simulate.js'
-export { tune, tuneStep, rehearse, rehearsalModel, forecastModel, FOLLOW_CHOICES, TRY_CHANGES, simulateChange, REMEDIES, TUNE_ROUNDS } from './tune.js'
+export { tune, tuneStep, rehearse, rehearsalModel, forecastModel, scenarioModel, FOLLOW_CHOICES, TRY_CHANGES, simulateChange, REMEDIES, TUNE_ROUNDS } from './tune.js'
 export { calibrate, calibration, learn, calibrationModel, observed, CALIBRATE } from './calibrate.js'
 export { buildProgram, sessionDays, splitFor } from './program.js'
 export { layoutFor, normLayout, todayModules, systemModules, systemPages } from './layout.js'

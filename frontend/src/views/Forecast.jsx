@@ -1,26 +1,94 @@
-// The Forecast tab: where the plan takes the person in 12 weeks. Top to bottom: the answer in one
+// The Forecast tab: where the plan takes the person in 12 weeks. At the top, a box to ask it
+// anything ("what if I eat 1,800 kcal and train five days for six months?"): the question is read
+// into a scenario and simulated on their data beside the plan (peak/forecast.js, scenarioModel).
+// Then: the answer in one
 // sentence with the share of the plan kept that it assumes (tap another share and every number
 // moves), the outcomes with how far each moves, the weight path, the weeks with what shows up in
 // each, what to watch, then "Try a change" (a change to the plan itself, simulated beside the
 // forecast, that can be made part of the plan in a tap) and, folded, how the forecast works. The
 // draft being previewed gets Start. The model is engine/tune.js forecastModel() through
 // peak/forecast.js; with no plan there are the research quick model and the AI twin instead.
+import { useState } from 'react'
 import Header from '../components/Header.jsx'
 import Icon from '../components/Icon.jsx'
 import Setup from '../components/peak/Setup.jsx'
 import { TwinSection } from '../components/peak/Twin.jsx'
 import { useArrive } from '../components/peak/Shared.jsx'
-import { Button } from '../components/ui.jsx'
+import { Button, TextField } from '../components/ui.jsx'
 import QuickModel from '../components/peak/simulate/QuickModel.jsx'
 import SimChart from '../components/peak/simulate/SimChart.jsx'
 import { start, again, WeekStrip, Budget, Breakdown, Flags, Tuning, Drift } from '../components/peak/simulate/Workings.jsx'
-import { usePeak } from '../peak/store.js'
+import { usePeak, ui } from '../peak/store.js'
 import { vSimModel } from '../peak/sim.js'
 import { reviewModel } from '../peak/engine/index.js'
-import { vForecastModel, actFollow, actTry, actTryApply } from '../peak/forecast.js'
+import { vForecastModel, actFollow, actTry, actTryApply, vAskModel, actAskForecast, actAskClear, actAskApply, askByClaude, FORECAST_EXAMPLES } from '../peak/forecast.js'
 import { go } from '../lib/nav.js'
 import '../styles/simulate.css'
 import '../styles/forecast.css'
+
+// Ask the forecast: a question in your own words, and what the engine makes of it
+function Ask() {
+  const [q, setQ] = useState('')
+  const busy = !!ui.fcBusy
+  const asked = ui.fcAsked && ui.fcAsked.length ? ui.fcAsked : FORECAST_EXAMPLES
+  const go = text => { const t = (text ?? q).trim(); if (t) { setQ(t); actAskForecast(t) } }
+  return (
+    <section className="fc-ask" aria-labelledby="fc-ask-h">
+      <h2 className="fc-askh" id="fc-ask-h">Ask the forecast</h2>
+      <form className="fc-askf" onSubmit={e => { e.preventDefault(); go() }}>
+        <TextField id="fc-q" value={q} maxLength={300} onChange={e => setQ(e.target.value)} placeholder="What if I…" aria-label="Your question" enterKeyHint="go" />
+        <Button variant="primary" type="submit" disabled={busy || !q.trim()}>{busy ? 'Working…' : 'Forecast'}</Button>
+      </form>
+      <div className="fc-askx" role="group" aria-label={ui.fcAsked && ui.fcAsked.length ? 'Asked before' : 'Examples'}>
+        {asked.map(x => <button key={x} type="button" className="chip nocap" disabled={busy} onClick={() => go(x)}>{x}</button>)}
+      </div>
+      <p className="pk-tiny">On your own data and plan. {askByClaude() ? 'Claude reads the question; the engine works out every number.' : 'The app reads the question (calories, steps, sleep, training days, how much you keep, how far ahead); the engine works out every number.'}</p>
+    </section>
+  )
+}
+
+function Answer({ a }) {
+  return (
+    <section className="card fc-ans" aria-live="polite" aria-labelledby="fc-ans-h">
+      <div className="fc-ansq">
+        <span className="pk-tiny">You asked</span>
+        <b id="fc-ans-h">“{a.q}”</b>
+      </div>
+      {a.read && <p className="small fc-read"><span>Read as</span> {a.read}</p>}
+      {a.note && <p className="pk-tiny">{a.note}</p>}
+      {a.unsafe ? <p className="small fc-warn">{a.unsafe}</p>
+        : a.nothing ? <p className="small">Nothing in that is something the forecast can model. Try calories, steps, sleep or bedtime, training days, how much of the plan you keep, or how far ahead.</p>
+        : (
+          <>
+            <h3 className="fc-ansh">{a.headline}</h3>
+            <p className="fc-sub">{a.sub}</p>
+            {a.still ? <p className="small">None of these numbers move against your plan as it is.</p> : (
+              <ul className="fc-cmp">
+                <li className="fc-cmph"><span /><span>Your plan</span><span /><span>This</span></li>
+                {a.rows.map(r => (
+                  <li key={r.id} className={r.same ? 'same' : ''}>
+                    <span>{r.label}</span><span className="fc-from">{r.fromTxt}</span><Icon name="arrowRight" /><b>{r.toTxt}</b>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {a.timeline.length > 0 && (
+              <ol className="fc-mini">
+                {a.timeline.map(t => <li key={t.w}><b>{t.t}</b><span>{t.date}</span><span>{t.kgTxt}</span></li>)}
+              </ol>
+            )}
+          </>
+        )}
+      {[...a.refused, ...a.notes, ...a.unsupported, ...(a.warn || [])].length > 0 && (
+        <ul className="fc-notes">{[...a.refused, ...a.notes, ...a.unsupported, ...(a.warn || [])].map(t => <li key={t}>{t}</li>)}</ul>
+      )}
+      <div className="fc-start">
+        {a.canApply && <Button variant="primary" size="sm" onClick={() => actAskApply(a)}>Make this part of my plan</Button>}
+        <Button variant="plain" size="sm" onClick={actAskClear}>Clear</Button>
+      </div>
+    </section>
+  )
+}
 
 // the answer, the share it assumes, and Start for a plan being previewed
 function Hero({ f }) {
@@ -176,10 +244,13 @@ export default function Forecast() {
   }
 
   const r = f.rehearsal, review = f.which === 'live' ? reviewModel() : null
+  const ask = vAskModel()
   const watch = f.flags.block.length + f.flags.warn.length > 0
   return (
     <>
-      <Header title="Forecast" subtitle="Where your plan takes you in 12 weeks." />
+      <Header title="Forecast" subtitle="Where your plan takes you, and what if." />
+      <Ask />
+      {ask && <Answer a={ask} />}
       <Hero f={f} />
 
       <div className="cols sm-cols">
