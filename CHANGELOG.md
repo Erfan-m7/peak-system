@@ -3,6 +3,15 @@
 Peak System is a fork of openGym. For openGym's own history (up to v1.2.3 at the point of the
 fork), see the changelog in the [upstream repository](https://github.com/DuarteSantos8/openGym).
 
+## Unreleased
+
+- A sample build (`npm run build:demo`): the app with no server, as a guest, on a made-up
+  person, for sharing a preview. AI calls are off and the Mentor shows a recorded conversation.
+  A guide explains each page and walks through a short tour; "Start again" restores the sample.
+- `npm run pack:media` packs the exercise stills into sprite sheets for hosts that limit the
+  number of files; builds with `VITE_MEDIA_PACK=1` cut the stills out in the browser.
+- An exercise animation that fails to load falls back to its still.
+
 ## 0.2.0 — The engine
 
 The app is now built around an engine that holds one plan per person, rehearses it in simulation

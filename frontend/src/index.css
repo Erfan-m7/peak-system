@@ -803,3 +803,26 @@ h4.sec{
   .exmedia img{height:380px}
   .hm-wrap{display:flex;flex-direction:column;align-items:center}
 }
+
+/* the demo build's notice (components/DemoBar.jsx) */
+.demobar{padding:10px max(16px,env(safe-area-inset-left)) 6px;font-size:14px;line-height:1.4;
+  background:var(--acc-soft);color:var(--label)}
+.demobar>*{max-width:680px;margin-left:auto;margin-right:auto}
+.demobar p{margin:2px auto 4px}
+.demobar b{font-weight:600}
+.demobar button{background:none;border:0;padding:6px 4px;min-height:36px;color:var(--acc-text);font:inherit;font-weight:600;cursor:pointer}
+.demobar.folded{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 14px;padding-bottom:4px;font-size:13px;text-align:center}
+.demobar.folded>*{margin:0}
+.dg-head{display:flex;align-items:center;gap:8px}
+.dg-head b{font-size:16px}
+.dg-step{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--acc);color:var(--on-acc,#000);white-space:nowrap}
+.dg-head .dg-fold{margin-left:auto;color:var(--label-2,inherit);font-weight:500}
+.dg-try{color:var(--label-2,inherit)}
+.dg-nav{display:flex;flex-wrap:wrap;gap:0 16px;align-items:center}
+.dg-nav .dg-next{margin-left:auto}
+.dg-nav button:last-child:not(.dg-next){color:var(--label-2,inherit);font-weight:500}
+.dg-welcome{padding:4px 2px}
+.dg-welcome h3{margin-bottom:8px}
+.dg-welcome p{margin:0 0 10px;line-height:1.5}
+.dg-welcome ul{margin:0 0 18px;padding-left:18px;line-height:1.5}
+.dg-welcome li{margin-bottom:6px}

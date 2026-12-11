@@ -22,6 +22,7 @@ import { engineStatus } from '../engine/commands.js'
 import { ENGINE_BOUNDS, normMentor } from '../engine/person.js'
 import { SURVIVORSHIP } from '../engine/areas/direction.js'
 import { engineTools, toolsBrief, PROPOSALS_PER_TURN } from '../engine/tools.js'
+import { DEMO } from '../../lib/demo.js'
 
 /** Sizes. `shown` is how many turns the ask box shows before "Show earlier". */
 export const ASK_BOUNDS = {you: 1500, reply: 3000, chat: ENGINE_BOUNDS.chat, history: 8, historyText: 1200, cites: 5, shown: 6}
@@ -184,6 +185,7 @@ export const ASK_BUSY = {
 const THINKING = 'Thinking…', THINKING_WEB = 'Thinking, and checking the web where it helps…'
 
 export const ASK_NEEDS_CLAUDE = 'Your Mentor’s conversation needs Claude: sign in on a server with a Claude key. Everything else here works without it.'
+export const ASK_DEMO = 'A recorded example. In the app this is a live conversation with Claude, which reads your plan and logs and can only propose changes.'
 export const ASK_UNREADABLE = 'The Mentor’s answer could not be read. Nothing was changed.'
 /** A sentence for each way a turn can fail (the codes lib/ai.js throws; twin.js has the shared ones). */
 export const ASK_ERR = Object.assign({}, TWIN_ERR, {
@@ -344,23 +346,28 @@ const statusOf = id => { const c = (isObj(state.engine) && Array.isArray(state.e
                 waiting: {n, txt, to} | null, decided: sentence | ''}],
        earlier: n turns not shown, canShowEarlier, showingAll,
        presets: [{id, t}], q, max, hint, busy, busyTxt, err, canSend, canClear} */
+// one stored turn as the ask box shows it
+function turnOf(c) {
+  const ids = arr(c.changes), open = ids.filter(id => statusOf(id) === 'open').length
+  return {
+    role: c.role, who: c.role === 'you' ? 'You' : 'Mentor', blocks: blocksOf(c.text),
+    // links are made only from https addresses, whatever the stored turn holds
+    cites: c.role === 'mentor' ? arr(c.cites).filter(x => isObj(x) && httpsUrl(x.url)).map(x => ({url: httpsUrl(x.url), title: oneLine(x.title, 120) || httpsUrl(x.url)})) : [],
+    waiting: open ? {n: open, txt: `${open} ${open === 1 ? 'proposal' : 'proposals'} waiting below`, to: ASK_WAITING_ID} : null,
+    decided: !open && ids.length ? `${ids.length === 1 ? 'Its proposal has' : `Its ${ids.length} proposals have`} been decided.` : '',
+  }
+}
+
 export function askModel() {
-  if (!SAMPLE) return {can: false, notice: ASK_NEEDS_CLAUDE}
   const chat = isObj(state.mentor) && Array.isArray(state.mentor.chat) ? state.mentor.chat : [], all = !!ui.askAll
+  // the demo build has no Claude: it shows the conversation it was seeded with, read-only
+  if (!SAMPLE && DEMO && chat.length) return {can: false, notice: ASK_DEMO, recorded: chat.slice(-ASK_BOUNDS.shown).map(turnOf)}
+  if (!SAMPLE) return {can: false, notice: ASK_NEEDS_CLAUDE}
   const shown = all ? chat : chat.slice(-ASK_BOUNDS.shown), live = engineStatus() === 'live', busy = !!ui.askBusy, q = typeof ui.askQ === 'string' ? ui.askQ : ''
   return {
     can: true, live,
     note: live ? '' : 'No plan is running yet, so your Mentor can answer and explain but cannot propose changes. Build and start a plan first.',
-    turns: shown.map(c => {
-      const ids = arr(c.changes), open = ids.filter(id => statusOf(id) === 'open').length
-      return {
-        role: c.role, who: c.role === 'you' ? 'You' : 'Mentor', blocks: blocksOf(c.text),
-        // links are made only from https addresses, whatever the stored turn holds
-        cites: c.role === 'mentor' ? arr(c.cites).filter(x => isObj(x) && httpsUrl(x.url)).map(x => ({url: httpsUrl(x.url), title: oneLine(x.title, 120) || httpsUrl(x.url)})) : [],
-        waiting: open ? {n: open, txt: `${open} ${open === 1 ? 'proposal' : 'proposals'} waiting below`, to: ASK_WAITING_ID} : null,
-        decided: !open && ids.length ? `${ids.length === 1 ? 'Its proposal has' : `Its ${ids.length} proposals have`} been decided.` : '',
-      }
-    }),
+    turns: shown.map(turnOf),
     earlier: chat.length - shown.length, canShowEarlier: chat.length > ASK_BOUNDS.shown, showingAll: all,
     presets: ASK_PRESETS.map(p => ({id: p.id, t: p.t})),
     q, max: ASK_BOUNDS.you, hint: ui.askHint || '',

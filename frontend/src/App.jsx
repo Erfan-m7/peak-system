@@ -12,6 +12,7 @@ import { twinInit } from './peak/twin.js'
 import { initLlm, initVoice } from './peak/log.js'
 import Icon from './components/Icon.jsx'
 import TabBar from './components/TabBar.jsx'
+import DemoBar from './components/DemoBar.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import Modals from './components/Modals.jsx'
 import Toast from './components/Toast.jsx'
@@ -92,6 +93,7 @@ function Shell() {
     <>
       {/* keyed on the route: a view that throws is contained, and switching tabs
           re-mounts the boundary, so the tab bar is always a way out */}
+      <DemoBar />
       <main id="app" className="vfade" key={loc.pathname}>
         <ErrorBoundary>
           {!authed ? <Login /> : (

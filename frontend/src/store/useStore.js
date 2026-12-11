@@ -3,6 +3,7 @@
 // (peak/store.js); this module only moves it.
 import { create } from 'zustand'
 import { api } from '../lib/api.js'
+import { DEMO, DEMO_KEY } from '../lib/demo.js'
 import { state, exportState, replaceState, resetState, onSave, setToast } from '../peak/store.js'
 import { useUI } from './useUI.js'
 
@@ -12,7 +13,7 @@ const DIRTY = 'peak_dirty'     // set when a push failed: local holds changes th
 const PUSH_DELAY = 1500
 
 const readUser = () => { try { return JSON.parse(localStorage.getItem(USER)) || null } catch { return null } }
-const isDirty = () => localStorage.getItem(DIRTY) === '1'
+const isDirty = () => { try { return localStorage.getItem(DIRTY) === '1' } catch { return false } }
 
 // The engine calls toast(msg, {undo}) without knowing about React.
 setToast((msg, opts) => useUI.getState().toast(msg, opts))
@@ -54,10 +55,12 @@ export const useStore = create((set, get) => {
     // GET /api/config: { name, inviteOnly, ai }. null until boot() has asked (or when offline).
     config: null,
 
-    isGuest: () => localStorage.getItem(GUEST) === '1',
+    isGuest: () => { try { return DEMO || localStorage.getItem(GUEST) === '1' } catch { return DEMO } },
     setGuest(v) {
-      if (v) localStorage.setItem(GUEST, '1')
-      else localStorage.removeItem(GUEST)
+      try {
+        if (v) localStorage.setItem(GUEST, '1')
+        else localStorage.removeItem(GUEST)
+      } catch { /* storage refused: guest for this load only */ }
       set({})     // isGuest() reads localStorage; this makes subscribers look again
     },
 
@@ -112,6 +115,19 @@ export const useStore = create((set, get) => {
 
     // Ask the server what it can do and who we are, then pull.
     async boot() {
+      // The demo build has no server: a guest on the sample person, seeded once per browser.
+      if (DEMO) {
+        let seeded = false
+        try { seeded = localStorage.getItem(DEMO_KEY) === '1' } catch { /* storage refused: seed every load */ }
+        if (!seeded) {
+          const { seedSample } = await import('../peak/demo.js')
+          seedSample()
+          try { localStorage.setItem(DEMO_KEY, '1') } catch { /* nothing to remember it in */ }
+        }
+        get().setGuest(true)
+        set({ config: { name: 'Peak System', inviteOnly: false, ai: false }, ready: true })
+        return
+      }
       try { set({ config: await api('/api/config') }) } catch { /* offline: assume nothing extra */ }
       try {
         const me = await api('/api/me')

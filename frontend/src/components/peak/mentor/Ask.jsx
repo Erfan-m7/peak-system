@@ -52,6 +52,14 @@ export default function Ask() {
     seen.current = count
   }, [count])
 
+  if (!m.can && m.recorded) return (
+    <Section title="Ask your Mentor" className="ak">
+      <div className="ak-in" id="ask">
+        <ol className="ak-log" aria-label="Conversation, a recorded example" tabIndex={0}>{m.recorded.map((t, i) => <Turn key={i} t={t} />)}</ol>
+        <p className="small muted ak-note">{m.notice}</p>
+      </div>
+    </Section>
+  )
   if (!m.can) return <p className="ak-none small muted" id="ask">{m.notice}</p>
 
   const preset = async id => {
