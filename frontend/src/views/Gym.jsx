@@ -5,7 +5,7 @@
 // insight always lands on the tab the view opens with.
 import { useState } from 'react'
 import Header from '../components/Header.jsx'
-import { ROUTES } from '../lib/nav.js'
+import { areaPath } from '../lib/nav.js'
 import { Button, Segmented } from '../components/ui.jsx'
 import { StrengthChart } from '../components/peak/Vis.jsx'
 import { useArrive } from '../components/peak/Shared.jsx'
@@ -60,7 +60,7 @@ export default function Gym() {
   useArrive()
   const [tab, setTab] = useState('today')
   return <>
-    <Header title="Gym" back={ROUTES.mentor} backLabel="Plan" />
+    <Header title="Gym" back={areaPath('train')} backLabel="Training" />
     <div className="gy-tabs"><Segmented options={TABS} value={tab} onChange={setTab} /></div>
     {tab === 'today' && (
       <div className="cols gy-cols">

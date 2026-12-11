@@ -76,7 +76,7 @@ function AreaCard({ a }) {
           <ValueRow key={r.id} title={r.t} sub={r.wide ? r.valueTxt : r.hint} r={r} clearable={r.answered} save={v => actKnow(a.id, r.id, v)} />
         ))}
       </div>
-      {a.limits && <p className="mn-limits"><b>Where the engine stops.</b> {a.limits}</p>}
+      {a.limits && <p className="mn-limits"><b>Where the plan stops.</b> {a.limits}</p>}
     </details>
   )
 }
@@ -120,7 +120,7 @@ export default function MentorProfile() {
 
   return (
     <>
-      <Header title="Your answers" back={ROUTES.mentor} backLabel="Plan" />
+      <Header title="Your answers" back={ROUTES.mentor} backLabel="Coach" />
 
       {m.seed && (
         <section className="card mn-seed" aria-label="Start from what the app already knows">

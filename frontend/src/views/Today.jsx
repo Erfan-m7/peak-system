@@ -19,7 +19,7 @@ import Arrange from '../components/peak/mentor/Arrange.jsx'
 import { usePeak, ui, touch, key, nums } from '../peak/core.js'
 import { vRunModel, runKey, actTick, actRough } from '../peak/run.js'
 import { todayModules, adjJoined, TODAY_MODULES } from '../peak/engine/layout.js'
-import { go } from '../lib/nav.js'
+import { go, ROUTES } from '../lib/nav.js'
 import '../styles/today.css'
 
 const typing = () => {
@@ -30,7 +30,7 @@ const typing = () => {
 /* The live day. */
 // Your three for today: the steps that carry the day for your goals, a tap to tick each, and the
 // rough-day switch that folds everything else away without counting against you.
-function Three({ m }) {
+export function Three({ m }) {
   if (!m.three || !m.three.length) return null
   const all = m.three.every(x => x.done)
   return (
@@ -106,7 +106,7 @@ function RunDay({ n, today }) {
 
   return (
     <>
-      <Header title="Today" subtitle={sub}>
+      <Header title="Your day" subtitle={sub} back={ROUTES.home} backLabel="Home">
         <span className="td-score" role="img" aria-label={h.aria}>
           <Ring p={h.ring.p} c={h.ring.c} size={56}><b>{h.done}<small>/{h.total}</small></b></Ring>
         </span>

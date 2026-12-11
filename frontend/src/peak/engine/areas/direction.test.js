@@ -65,14 +65,14 @@ describe('direction: the mission, the goals, the KPIs', () => {
   it('KPIs are chosen by id from what the areas offer: unknown ids are dropped, five at most', () => {
     const ids = kpiRegistry().map(k => k.id)
     for (const id of ['learning-study', 'career-shots', 'ai-task', 'money-budget', 'comms-wrote', 'health-care']) expect(ids).toContain(id)
-    expect(kpiRegistry().find(k => k.id === 'career-shots')).toEqual({id: 'career-shots', t: 'Shot taken', unit: 'shot', area: 'career'})
+    expect(kpiRegistry().find(k => k.id === 'career-shots')).toEqual({id: 'career-shots', t: 'Application sent', unit: 'application', area: 'career'})
     expect(check('kpis', ['career-shots', 'nope', 'career-shots', 'learning-study'])).toEqual({ok: true, value: ['career-shots', 'learning-study']})
     expect(check('kpis', [])).toEqual({ok: true, value: []})
     expect(check('kpis', ['learning-study', 'learning-recall', 'comms-wrote', 'ai-task', 'career-shots', 'money-budget'])).toEqual({ok: false, why: '5 KPIs at most: the tracker is meant to be read at a glance.'})
     expect(check('kpis', ['a', 'b', 'c', 'd', 'e', 'f', 'g'])).toEqual({ok: true, value: []})        // none known: nothing left, nothing refused
     expect(check('kpis', [5]).ok).toBe(false)
     expect(check('kpis', 'career-shots').ok).toBe(false)
-    expect(PATHS['areas.direction.kpis'].fmt(['career-shots', 'learning-study'])).toBe('Shot taken, Study block done')
+    expect(PATHS['areas.direction.kpis'].fmt(['career-shots', 'learning-study'])).toBe('Application sent, Study block done')
     expect(PATHS['areas.direction.kpis'].options().map(o => o.id)).toEqual(ids)
   })
   it('a reverse-engineered path is stored, bounded; the caveat about survivorship is fixed wording', () => {
@@ -163,9 +163,9 @@ describe('direction: simulate reports only what can be computed, and never lower
   it('a goal past its date is noted, not changed; a KPI of an area that is off has nothing to count', () => {
     expect(sim(on(RICH, {goals: [{t: 'Run a 10 k', by: '2026-11-01'}]}), RICH).flags).toEqual([{level: 'note', path: 'areas.direction.goals', text: '“Run a 10 k” was due on 1 November 2026. Give it a new date or close it. The engine does not lower it.'}])
     const c = on(RICH, {kpis: ['learning-study', 'career-shots']})
-    expect(sim(c, RICH).flags).toEqual([{level: 'note', path: 'areas.direction.kpis', text: '“Study block done” and “Shot taken” belong to areas that are off, so there is nothing to count. Turn the area on, or pick another KPI.', fix: [{path: 'areas.direction.kpis', to: []}]}])
+    expect(sim(c, RICH).flags).toEqual([{level: 'note', path: 'areas.direction.kpis', text: '“Study block done” and “Application sent” belong to areas that are off, so there is nothing to count. Turn the area on, or pick another KPI.', fix: [{path: 'areas.direction.kpis', to: []}]}])
     const some = sim(turn(c, ['learning']), RICH)
-    expect(some.flags[0]).toMatchObject({text: '“Shot taken” belongs to an area that is off, so there is nothing to count. Turn the area on, or pick another KPI.', fix: [{path: 'areas.direction.kpis', to: ['learning-study']}]})
+    expect(some.flags[0]).toMatchObject({text: '“Application sent” belongs to an area that is off, so there is nothing to count. Turn the area on, or pick another KPI.', fix: [{path: 'areas.direction.kpis', to: ['learning-study']}]})
     expect(some.outcomes.find(o => o.id === 'direction.kpis').value).toBe(2)
     expect(sim(turn(c, ['learning', 'career']), RICH).flags).toEqual([])
   })

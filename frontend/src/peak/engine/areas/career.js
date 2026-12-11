@@ -137,7 +137,7 @@ function simulate(def, ctx) {
   }
   // shots: the count, and nothing about how many land
   if (mine.shots > 0) {
-    outcomes.push({id: 'career.shots', label: 'Shots a week', value: mine.shots, unit: 'attempts'})
+    outcomes.push({id: 'career.shots', label: 'Applications a week', value: mine.shots, unit: 'attempts'})
     outcomes.push({id: 'career.shotsYear', label: 'Attempts in a year at this rate', value: mine.shots * 52, unit: 'attempts',
       text: `${mine.shots} a week is ${mine.shots * 52} attempts in a year. Most will miss; nothing is assumed about how many land, and a no is counted like any other.`})
     if (weeks) series.shots = Array.from({length: weeks}, (_, i) => mine.shots * (i + 1))
@@ -253,14 +253,14 @@ function shotsRule(mine, logs, e) {
   if (last === 0 && before === 0 && n > 1) {
     const to = Math.max(1, Math.round(n / 2))
     return {
-      title: `${plural(to, 'shot')} a week, not ${n}`,
+      title: `${plural(to, 'application')} a week, not ${n}`,
       why: `You logged no shots in the last 2 weeks against ${n} a week planned. One you send beats ${n} you plan. Only the count is looked at: a no would have counted.`,
       ops: [{path: 'areas.career.shots', to}],
     }
   }
   if (last >= n && before >= n && n < B.shots.hi) {
     return {
-      title: `${plural(n + 1, 'shot')} a week, not ${n}`,
+      title: `${plural(n + 1, 'application')} a week, not ${n}`,
       why: `You logged ${last} and ${before} shots in the last two weeks against ${n} a week planned. One more a week keeps it a stretch. Only the count is looked at, never what came back.`,
       ops: [{path: 'areas.career.shots', to: n + 1}],
     }
@@ -330,8 +330,8 @@ registerArea({
     goalDays: {label: 'Goal days', hint: 'days of the week, 0 = Sunday, at least one; the goal hours are split evenly over them', fmt: v => (Array.isArray(v) ? v.map(d => DAY_NAMES[d].slice(0, 3)).join(', ') : ''), check: v => dows(v, {min: 1})},
     reviewDay: {label: 'Weekly review day', hint: '0 (Sunday) to 6, or null for none', fmt: v => (v === null ? 'None' : DAY_NAMES[v]), check: v => dow(v, {none: true}), options: dayOptions({none: true})},
     shots: {
-      label: 'Shots a week', hint: '0 to 20 attempts a week (an application, a cold email, a pitch, asking); 0 plans none. Attempts are counted, never results',
-      fmt: v => (v ? `${plural(v, 'shot')} a week` : 'None'), check: v => num(v, B.shots, 'shots a week'),
+      label: 'Applications a week', hint: '0 to 20 a week: a job application, a cold email, a pitch or an ask each count as one; 0 plans none. Attempts are counted, never results',
+      fmt: v => (v ? `${plural(v, 'application')} a week` : 'None'), check: v => num(v, B.shots, 'shots a week'),
       why: 'A starting number for your pace. Most shots miss, which is why the count is what is tracked.',
     },
     courses: {
@@ -361,7 +361,7 @@ registerArea({
       if (m > 0) out.push({id: `course${i + 1}`, kind: 'read', t: c.name, at: null, minutes: m})
     })
     const shots = isOn(def, 'career') ? shotsOn(def, mine.shots, dowN) : 0
-    if (shots > 0) out.push({id: 'shot', kind: 'step', t: 'Take a shot', at: null, minutes: shots * B.shotMinutes})
+    if (shots > 0) out.push({id: 'shot', kind: 'step', t: 'Send an application', at: null, minutes: shots * B.shotMinutes})
     return out
   },
   steps(def, day, ctx) {
@@ -383,7 +383,7 @@ registerArea({
     const shots = shotsOn(def, mine.shots, d)
     if (shots > 0) {
       out.push({
-        id: 'career-shot', at: w ? shift(w.start, 150) : afterWake(def, day, ctx, 240), label: shots === 1 ? 'Take a shot' : `Take ${shots} shots`,
+        id: 'career-shot', at: w ? shift(w.start, 150) : afterWake(def, day, ctx, 240), label: shots === 1 ? 'Send an application' : `Send ${shots} applications`,
         do: `${shots === 1 ? 'One' : shots} today: an application, a cold email, a pitch, or asking. Keep it short and send it. A no still counts.`,
         why: 'Attempts that cost little and occasionally pay a great deal. Most miss, which is why the count is tracked and never the result.',
       })
@@ -398,7 +398,7 @@ registerArea({
   },
   fields: ['prio', 'workend', 'shots'],
   fieldDefs: {
-    shots: {t: 'Shots taken', step: 1, unit: 'shot'},
+    shots: {t: 'Applications sent', step: 1, unit: 'application'},
     prio: {t: 'This week’s priority', o: [[0, 'Not touched'], [1, 'Moved'], [2, 'Done']]},
     workend: {t: 'Stopped work', o: [[3, 'On time'], [2, 'Under 1 h over'], [1, '1 to 2 h over'], [0, 'Over 2 h over']]},
   },
@@ -409,7 +409,7 @@ registerArea({
   // lead measures: what the person controls today. A day counts when a shot was taken (the week's
   // count against areas.career.shots is review's and simulate's); not offered when none are planned
   kpis: [
-    {id: 'career-shots', t: 'Shot taken', unit: 'shot', from: {field: 'shots'}, target: def => (read(def).shots > 0 ? 1 : null)},
+    {id: 'career-shots', t: 'Application sent', unit: 'application', from: {field: 'shots'}, target: def => (read(def).shots > 0 ? 1 : null)},
     {id: 'career-stop', t: 'Stopped work on time', unit: '', from: {field: 'workend'}, target: def => (workDays(def).length ? 3 : null)},
   ],
   simulate,

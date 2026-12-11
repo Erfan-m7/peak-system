@@ -14,11 +14,9 @@ const read = () => { try { return localStorage.getItem(GUIDE_KEY) } catch { retu
 const write = v => { try { localStorage.setItem(GUIDE_KEY, v) } catch { /* not kept */ } }
 
 const TABS = [
-  ['Today', 'what to do now.'],
-  ['Plan', 'who you are becoming, and the plan.'],
-  ['Forecast', 'where your plan takes you. Ask it what if.'],
+  ['Home', 'your day, and each part of your life with what moves it.'],
+  ['Coach', 'ask anything, what-ifs included, and say yes or no to changes.'],
   ['Progress', 'how it is going.'],
-  ['Round button', 'your Mentor, on every page.'],
 ]
 
 function Welcome({ close, onTour, onLook, onFresh }) {

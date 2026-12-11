@@ -1,7 +1,5 @@
-// The Forecast tab: where the plan takes the person in 12 weeks. At the top, a box to ask it
-// anything ("what if I eat 1,800 kcal and train five days for six months?"): the question is read
-// into a scenario and simulated on their data beside the plan (peak/forecast.js, scenarioModel).
-// Then: the answer in one
+// The Forecast, under Coach: where the plan takes the person in 12 weeks. What-if questions are
+// asked on Coach (views/Coach.jsx), which shows them with this page's Answer. Here: the answer in one
 // sentence with the share of the plan kept that it assumes (tap another share and every number
 // moves), the outcomes with how far each moves, the weight path, the weeks with what shows up in
 // each, what to watch, then "Try a change" (a change to the plan itself, simulated beside the
@@ -14,39 +12,19 @@ import Icon from '../components/Icon.jsx'
 import Setup from '../components/peak/Setup.jsx'
 import { TwinSection } from '../components/peak/Twin.jsx'
 import { useArrive } from '../components/peak/Shared.jsx'
-import { Button, TextField } from '../components/ui.jsx'
+import { Button } from '../components/ui.jsx'
 import QuickModel from '../components/peak/simulate/QuickModel.jsx'
 import SimChart from '../components/peak/simulate/SimChart.jsx'
 import { start, again, WeekStrip, Budget, Breakdown, Flags, Tuning, Drift } from '../components/peak/simulate/Workings.jsx'
-import { usePeak, ui } from '../peak/store.js'
+import { usePeak } from '../peak/store.js'
 import { vSimModel } from '../peak/sim.js'
 import { reviewModel } from '../peak/engine/index.js'
-import { vForecastModel, actFollow, actTry, actTryApply, vAskModel, actAskForecast, actAskClear, actAskApply, askByClaude, forecastExamples } from '../peak/forecast.js'
-import { go } from '../lib/nav.js'
+import { vForecastModel, actFollow, actTry, actTryApply, actAskClear, actAskApply } from '../peak/forecast.js'
+import { go, ROUTES } from '../lib/nav.js'
 import '../styles/simulate.css'
 import '../styles/forecast.css'
 
-// Ask the forecast: a question in your own words, and what the engine makes of it
-function Ask() {
-  const [q, setQ] = useState('')
-  const busy = !!ui.fcBusy
-  const asked = (ui.fcAsked && ui.fcAsked.length ? ui.fcAsked : forecastExamples()).slice(0, 3)
-  const go = text => { const t = (text ?? q).trim(); if (t) { setQ(t); actAskForecast(t) } }
-  return (
-    <section className="fc-ask" aria-labelledby="fc-ask-h">
-      <h2 className="fc-askh" id="fc-ask-h">Ask the forecast</h2>
-      <form className="fc-askf" onSubmit={e => { e.preventDefault(); go() }}>
-        <TextField id="fc-q" value={q} maxLength={300} onChange={e => setQ(e.target.value)} placeholder="What if I…" aria-label="Your question" enterKeyHint="go" title={askByClaude() ? 'Claude reads the question; the engine works out every number.' : 'Read by the app; the engine works out every number.'} />
-        <Button variant="primary" type="submit" disabled={busy || !q.trim()}>{busy ? 'Working…' : 'Forecast'}</Button>
-      </form>
-      <div className="fc-askx" role="group" aria-label={ui.fcAsked && ui.fcAsked.length ? 'Asked before' : 'Examples'}>
-        {asked.map(x => <button key={x} type="button" className="chip nocap" disabled={busy} onClick={() => go(x)}>{x}</button>)}
-      </div>
-    </section>
-  )
-}
-
-function Answer({ a }) {
+export function Answer({ a }) {
   return (
     <section className="card fc-ans" aria-live="polite" aria-labelledby="fc-ans-h">
       <div className="fc-ansq">
@@ -60,7 +38,7 @@ function Answer({ a }) {
         : (
           <>
             <h3 className="fc-ansh">{a.headline}</h3>
-            <p className="fc-sub">{a.sub}</p>
+            <p className="fc-sub">{Math.round(a.follow * 100)}% of the plan kept, {a.weeks} weeks ahead. Estimates, not promises.</p>
             {a.still ? <p className="small">None of these numbers move against your plan as it is.</p> : <Moves rows={a.rows} />}
             {a.timeline.length > 0 && (
               <ol className="fc-mini">
@@ -242,13 +220,13 @@ export default function Forecast() {
   const f = vForecastModel()
   const m = state.setup ? vSimModel() : null
   if (!f && !m) return <Setup />
-  if (!f) return <><Header title="Forecast" /><NoPlan m={m} /></>
+  if (!f) return <><Header title="Forecast" back={ROUTES.mentor} backLabel="Coach" /><NoPlan m={m} /></>
 
   if (!f.simulated) {
     const r = f.rehearsal || {}
     return (
       <>
-        <Header title="Forecast" />
+        <Header title="Forecast" back={ROUTES.mentor} backLabel="Coach" />
         <section className="fc-hero" aria-label="Forecast">
           <span className="fc-eyebrow">Not forecast yet</span>
           <h2 className="fc-head">{r.stale ? 'Your answers changed since this plan was built.' : 'The engine runs your plan forward 12 weeks, fixes what does not fit, and shows you where it lands.'}</h2>
@@ -264,13 +242,10 @@ export default function Forecast() {
   }
 
   const r = f.rehearsal, review = f.which === 'live' ? reviewModel() : null
-  const ask = vAskModel()
   const watch = f.flags.block.length + f.flags.warn.length > 0
   return (
     <>
-      <Header title="Forecast" />
-      <Ask />
-      {ask && <Answer a={ask} />}
+      <Header title="Forecast" back={ROUTES.mentor} backLabel="Coach" />
       <Hero f={f} />
 
       <div className="cols sm-cols">

@@ -5,6 +5,31 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
 
 ## Unreleased
 
+- **Three tabs, Domains first (review round 2).** Home, Coach and Progress.
+  - **Home** follows the clock: a one-line morning outlook (last night's sleep, a steady, push or
+    recover day, best focus time); in working hours energy, the next focus block and how long
+    caffeine is still fine; in the evening a ten-second check-in (energy and mood, two taps).
+    Then **Your life**: six to eight domains, the goals' first, each with a status word and which
+    other domain pulls it down or helps it, from the person's own logs. Then a change waiting
+    from the coach, and your three for today with Rough day. The whole day is a tap away (Your
+    day, `/today`); all domains at `/domains`.
+  - **A domain's page** opens with its status and why, **What's moving this** (two or three links
+    counted plainly from the logs: "A late night → lower energy that day: 9 of 9 times", each
+    opening that domain), **Not checked** (what it depends on that is not logged, with a one-tap
+    log for today), and one advice line citing the person's data and the guide's source. Food
+    adds what a diet most often misses: fibre, magnesium, vitamin D, omega-3 and creatine.
+    Training opens the Gym (`/gym`). The area's own page is folded below. Model: `peak/domains.js`.
+  - **Coach** is a tab: one box to ask anything; a what-if is forecast from the logs beside the
+    plan and answered there. Then the changes waiting for a yes, where the plan leads in one
+    line (opening the forecast, `/coach/forecast`), the conversation, and the plan with what it is
+    built from (`/coach/plan`, `/coach/ideas`, `/coach/identity`, `/coach/evidence`,
+    `/coach/answers`). The Forecast and Plan tabs are gone; old paths redirect.
+  - **No floating button, an opaque tab bar**: the Mentor button is gone (Coach is the tab, with
+    a dot while a change waits), and page text no longer shows through the bar.
+  - **Plainer words**: "career shots" are applications, "lead measures" are daily numbers, the
+    season is this quarter, the playbook is ideas to try, "the engine" is the plan in headings;
+    the forecast headline names two things, not three; the mission headline is smaller.
+
 - **Used as a new person would, and fixed what got in the way:**
   - The sample person now has a believable week: most of the plan's steps ticked, some
     skipped, weekends looser. So the career shots, focus and study blocks they ranked first show

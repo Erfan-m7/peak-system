@@ -11,6 +11,7 @@ import { SleepForm, WeightForm } from '../components/peak/LogForms.jsx'
 import { PplSection } from '../components/peak/People.jsx'
 import { SkinSection } from '../components/peak/Skin.jsx'
 import { Sec } from '../components/peak/system/Parts.jsx'
+import DomainHead from '../components/peak/DomainHead.jsx'
 import { AreaGeneric, AreaSwitch, Mission } from '../components/peak/system/AreaParts.jsx'
 import { usePeak, ui, toast, AREA, fill } from '../peak/core.js'
 import { actAreaOn, actAreaOff } from '../peak/lib.js'
@@ -18,6 +19,7 @@ import { actWaist } from '../peak/log.js'
 import { actGedit, actSetGoal, actPedit, actPlan, actWaistOpen } from '../peak/system.js'
 import { areaPageModel } from '../peak/engine/areas/page.js'
 import { ROUTES } from '../lib/nav.js'
+import { domainName } from '../peak/domains.js'
 import '../styles/system.css'
 import '../styles/areas.css'
 
@@ -284,10 +286,16 @@ export default function Area() {
   const pm = areaPageModel(id)
   if (!pm) return <Navigate to={ROUTES.areas} replace />
   const a = pm.core && Object.hasOwn(AREA, id) ? AREA[id] : null
+  // the domain's head first: status, what moves it, what is not checked, advice. Everything the
+  // area page has always held is one tap below it.
   return <>
-    <Header title={pm.t} subtitle={pm.sub} back={ROUTES.areas} backLabel="All areas" />
-    <Mission m={pm} />
-    {a && pm.legacy ? <CorePage a={a} pm={pm} /> : <AreaSwitch m={pm} />}
-    <AreaGeneric m={pm} />
+    <Header title={domainName(id)} subtitle={pm.sub} back={ROUTES.home} backLabel="Home" />
+    <DomainHead id={id} />
+    <details className="fold dm-more" id="more">
+      <summary><b>Your plan for {domainName(id).toLowerCase()}</b><span className="pk-tiny">Goal, today’s steps, what is set and why, the evidence</span></summary>
+      <Mission m={pm} />
+      {a && pm.legacy ? <CorePage a={a} pm={pm} /> : <AreaSwitch m={pm} />}
+      <AreaGeneric m={pm} />
+    </details>
   </>
 }

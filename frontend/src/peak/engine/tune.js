@@ -355,7 +355,7 @@ export const TRY_CHANGES = [
     const r = c.day && c.day.read
     return [{path: 'day.read', to: r ? {at: shift(r.at, -15), minutes: r.minutes + 15} : {at: shift(c.sleep.bed, -60), minutes: 15}}]
   }},
-  {id: 'more-shots', group: 'career', t: '2 more career shots a week', ops: c => careerOps(c, 'shots', 2)},
+  {id: 'more-shots', group: 'career', t: '2 more applications a week', ops: c => careerOps(c, 'shots', 2)},
   {id: 'goal-hours', group: 'career', t: '3 more hours a week on your goal', ops: c => careerOps(c, 'goalHours', 3)},
   {id: 'bed-earlier', group: 'sleep', t: 'Bed 30 minutes earlier', ops: c => [{path: 'sleep.bed', to: shift(c.sleep.bed, -30)}]},
   {id: 'eat-less', group: 'body', t: 'Eat 200 kcal less a day', ops: c => [{path: 'food.kcal', to: c.food.kcal - 200}]},
@@ -412,7 +412,7 @@ function lifeReturns(sim) {
   if (focus.length) add('deepwork', 'focus', 'Deep work', focus.reduce((a, r) => a + r.atHorizon, 0), 'hours', focus.reduce((a, r) => a + r.perWeek, 0))
   const study = R.filter(r => (r.area === 'learning' || r.id === 'read') && r.unit === 'hours')
   if (study.length) add('study', 'learning', study.some(r => r.id !== 'read') ? 'Study and reading' : 'Reading', study.reduce((a, r) => a + r.atHorizon, 0), 'hours', study.reduce((a, r) => a + r.perWeek, 0))
-  for (const r of R.filter(x => x.id === 'career-shots' || (x.area === 'career' && x.unit !== 'hours'))) add(r.id, 'career', 'Career shots taken', r.atHorizon, r.unit, r.perWeek)
+  for (const r of R.filter(x => x.id === 'career-shots' || (x.area === 'career' && x.unit !== 'hours'))) add(r.id, 'career', 'Applications sent', r.atHorizon, r.unit, r.perWeek)
   for (const r of R.filter(x => x.area === 'career' && x.unit === 'hours')) add(r.id, 'career', 'Hours on your career goal', r.atHorizon, 'hours', r.perWeek)
   for (const r of R.filter(x => x.area === 'ai' && x.unit === 'hours')) add(r.id, 'ai', 'Building with AI', r.atHorizon, 'hours', r.perWeek)
   for (const r of R.filter(x => x.area && !['focus', 'learning', 'career', 'ai', 'train', 'sleep'].includes(x.area) && x.id !== 'read' && x.id !== 'trade')) add(r.id, 'other', r.t, r.atHorizon, r.unit, r.perWeek)
@@ -431,7 +431,7 @@ function headPart(item, outs) {
   if (item.id === 'sleep') return `${hm(mid(outs.sleep))} of sleep a night`
   if (item.id === 'deepwork') return `${hrs(item.mid)} of deep work`
   if (item.id === 'study') return `${hrs(item.mid)} of ${item.label === 'Reading' ? 'reading' : 'study'}`
-  if (item.group === 'career' && !/hours/.test(item.txt)) return `${Math.round(item.mid)} career shots`
+  if (item.group === 'career' && !/hours/.test(item.txt)) return `${Math.round(item.mid)} applications`
   if (item.group === 'ai') return `${hrs(item.mid)} building with AI`
   return ''
 }
@@ -471,11 +471,11 @@ function readSim(sim, now) {
     .concat(lifeReturns(sim).map(x => Object.assign({nowTxt: ''}, x)))
   const order = groupOrder()
   const groups = order.map(g => ({id: g, t: GROUP_T[g], items: items.filter(x => x.group === g)})).filter(g => g.items.length)
-  // the headline: the lead of each of the first groups, three at most
+  // the headline: the lead of each of the first two groups, so it stays one line
   const parts = []
   for (const g of groups) {
     for (const it of g.items) { const t = headPart(it, outs); if (t) { parts.push(t); break } }
-    if (parts.length === 3) break
+    if (parts.length === 2) break
   }
   const last = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0]
   const headline = parts.length ? `By ${dayTxt(until)}: ${last}.` : `By ${dayTxt(until)}, the plan holds its course.`

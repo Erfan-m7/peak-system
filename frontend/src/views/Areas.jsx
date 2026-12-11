@@ -84,7 +84,7 @@ export default function Areas() {
   useArrive()
   const m = areasModel()
   return <>
-    <Header title="Areas" back={ROUTES.mentor} backLabel="Plan" />
+    <Header title="All domains" back={ROUTES.home} backLabel="Home" />
 
     <Sec title="Working on" note={<Link className="sy-link" to={ROUTES.playbook}>What to do first</Link>}>
       {m.working.length ? (

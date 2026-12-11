@@ -29,7 +29,7 @@ export const TODAY_MODULES = {
 }
 export const SYSTEM_MODULES = {
   score: {t: 'System score', locked: true},
-  season: {t: 'Current season'},
+  season: {t: 'This quarter'},
   domains: {t: 'Scores by area'},
   experiments: {t: 'Links and experiments'},
   rhythm: {t: 'Energy rhythm'},

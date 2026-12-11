@@ -17,7 +17,7 @@ function Blocks({ blocks }) {
     : <p key={i}>{b.t}</p>))
 }
 
-function Turn({ t, onWaiting }) {
+export function Turn({ t, onWaiting }) {
   const toWaiting = () => {
     if (onWaiting) return onWaiting()
     const el = document.getElementById(t.waiting.to)

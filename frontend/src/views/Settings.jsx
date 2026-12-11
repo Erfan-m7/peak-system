@@ -60,7 +60,7 @@ export default function Settings() {
   const setPref = (k, v) => { state.prefs = { ...state.prefs, [k]: v }; save() }
   const setTime = k => e => { if (TIME.test(e.target.value)) setProfile(k, e.target.value) }
 
-  const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate(ROUTES.today))
+  const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate(ROUTES.home))
 
   const doExport = () => downloadText(`peak-system-backup-${todayISO()}.json`, JSON.stringify(exportState(), null, 2))
 
@@ -100,7 +100,7 @@ export default function Settings() {
     message: 'Deletes your setup, logs, lifts and plans on this device' + (user ? ' and in your profile' : '') + '. This cannot be undone.',
     confirmText: 'Reset everything',
     danger: true,
-    onConfirm: () => { resetState(); save(); toast('Everything was reset'); navigate(ROUTES.today) },
+    onConfirm: () => { resetState(); save(); toast('Everything was reset'); navigate(ROUTES.home) },
   })
 
   // the engine: its state in one line, and the way to stop following a plan

@@ -1,13 +1,10 @@
-// The Plan tab: who you are becoming and the plan, and the way into everything it is made of.
-// Top to bottom: the mission and who you are becoming, the changes waiting for a decision, the
-// plan as tiles (each opens its part: an area's page, or the Gym), what to start next from the
-// playbook, and one list into the rest (all areas, the playbook, identity, the evidence, your
-// answers). Folded at the end: the engine's own settings, the layout, the forms and the history.
+// Your plan, under Coach: the mission and who you are becoming, the plan as tiles (each opens
+// its domain, or the Gym), what to start next, and folded at the end the plan's own settings,
+// the layout, the forms and the history. The changes waiting for a decision are on Coach.
 // With nothing started, a first screen instead. Everything shown is mentorHomeModel()
 // (peak/mentor/home.js); every button is an engine command.
 import { Link } from 'react-router-dom'
 import Header from '../components/Header.jsx'
-import Proposal from '../components/peak/mentor/Proposal.jsx'
 import PlanList, { PlanTiles } from '../components/peak/mentor/PlanList.jsx'
 import { openForm } from '../components/peak/FormEditor.jsx'
 import { useArrive } from '../components/peak/Shared.jsx'
@@ -19,7 +16,7 @@ import { actStartPlay } from '../peak/engine/playbook.js'
 import '../styles/mentor.css'
 
 // Nothing started yet: what this is, and the two ways in.
-function First({ f }) {
+export function First({ f }) {
   const seed = () => { const r = actFirstSeed(); if (r.go) go(r.go) }
   return (
     <section className="card mn-first" aria-labelledby="mn-first-h">
@@ -114,22 +111,15 @@ export default function Mentor() {
   const m = mentorHomeModel()
   return (
     <>
-      <Header title="Plan" />
+      <Header title="Your plan" back={ROUTES.mentor} backLabel="Coach" />
 
       {m.first ? <First f={m.first} /> : <Top m={m} />}
-
-      {m.open.length > 0 && (
-        <section className="sect" id="waiting" aria-labelledby="mn-wait-h">
-          <h2 className="mn-h" id="mn-wait-h">Waiting for you ({m.open.length})</h2>
-          <div className="mn-props">{m.open.map(c => <Proposal key={c.id} c={c} />)}</div>
-        </section>
-      )}
 
       {m.plan && (
         <section className="sect" id="plan" aria-labelledby="mn-plan-h">
           <h2 className="mn-h" id="mn-plan-h">{m.plan.live ? 'Your plan' : 'The plan being previewed'}</h2>
           <PlanTiles tiles={m.tiles} />
-          <Link className="sy-link mn-allareas" to={ROUTES.areas}>Add or remove life areas ›</Link>
+          <Link className="sy-link mn-allareas" to={ROUTES.areas}>All domains ›</Link>
         </section>
       )}
 
@@ -148,22 +138,6 @@ export default function Mentor() {
             ))}
           </div>
         </section>
-      )}
-
-      {!m.first && (
-        <nav className="sect" aria-labelledby="mn-in-h">
-          <h2 className="mn-h" id="mn-in-h">Everything in your plan</h2>
-          <div className="sect-b">
-            {[
-              ['areas', 'compass', 'Life areas', 'Every part of your life the plan can cover'],
-              ['gym', 'dumbbell', 'Gym', 'Your program and 1,300 exercise demos'],
-              ['playbook', 'book', 'Playbook', 'Habits and techniques, best return first'],
-              ['character', 'personCircle', 'Identity', 'Who you are becoming, and your rules'],
-              ['protocol', 'shield', 'Evidence', 'Why the plan looks the way it does'],
-              ['profile', 'person', 'Your answers', 'What the plan is built from'],
-            ].map(([v, icon, t, sub]) => <Row key={v} icon={icon} title={t} subtitle={sub} accessory="chevron" onClick={() => go(v)} />)}
-          </div>
-        </nav>
       )}
 
       {(m.plan || m.forms.length > 0 || m.history.rows.length > 0) && (

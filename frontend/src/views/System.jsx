@@ -48,8 +48,8 @@ function SeasonCard({ season }) {
     actSeason({ name: f.get('name'), p0: f.get('p0'), p1: f.get('p1'), p2: f.get('p2') })
   }
   return (
-    <section className="card sy-season" aria-label="Current season">
-      <span className="pk-tiny">Current season</span>
+    <section className="card sy-season" aria-label="This quarter">
+      <span className="pk-tiny">This quarter</span>
       {season.editing ? (
         <form className="sy-form" onSubmit={submit}>
           <TextField id="sn" name="name" maxLength={40} defaultValue={season.form.name} aria-label="Season name" autoFocus />

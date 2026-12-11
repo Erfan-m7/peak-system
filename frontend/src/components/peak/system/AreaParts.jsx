@@ -26,7 +26,7 @@ export function AreaSwitch({ m }) {
       <div className="ar-swrow">
         <span className="ar-swicon"><Icon name={m.id} /></span>
         <div className="ar-swtxt">
-          <b>{!m.built ? 'Not built yet' : m.on ? 'The engine is working on this' : 'Off'}</b>
+          <b>{!m.built ? 'Not built yet' : m.on ? 'In your plan' : 'Off'}</b>
           <span className="small muted">
             {m.switch.why || (m.on ? 'Its steps are on Today and its questions are in your check-in.' : 'Off, its time still counts in your week. It is just not coached.')}
           </span>
@@ -202,7 +202,7 @@ function Phone({ m }) {
 function Knows({ m }) {
   if (!m.knows.rows.length) return null
   return (
-    <Sec title="What the engine knows">
+    <Sec title="What the plan knows about you">
       <div className="sect-b">
         {m.knows.rows.map(r => (
           <ValueRow key={r.id} title={r.t} sub={r.wide ? r.valueTxt : r.hint} r={r} clearable={!m.core && r.answered}
@@ -370,7 +370,7 @@ export function PlayCard({ c, showArea, tag }) {
 function Plays({ m }) {
   if (!m.plays.length) return null
   return (
-    <Sec title="Plays" note={<Link className="sy-link" to={ROUTES.playbook}>The playbook</Link>}>
+    <Sec title="Plays" note={<Link className="sy-link" to={ROUTES.playbook}>Ideas to try</Link>}>
       <div className="ar-plays">
         {m.plays.map(c => <PlayCard key={c.id} c={c} tag={c.bucketT} />)}
       </div>
@@ -383,7 +383,7 @@ function Kpis({ m }) {
   const k = m.kpis
   if (!k || !k.rows.length) return null
   return (
-    <Sec title={k.all ? 'KPI tracker' : 'Lead measures'} id="kpis" note={k.off ? null : `${k.count} of ${k.max} tracked`}>
+    <Sec title={k.all ? 'Your daily numbers' : 'Daily numbers'} id="kpis" note={k.off ? null : `${k.count} of ${k.max} tracked`}>
       <ul className="sect-b ar-ward ar-kpick">
         {k.rows.map(r => (
           <li className="lrow" key={r.id}>
@@ -425,7 +425,7 @@ export function Mission({ m }) {
 function Limits({ m }) {
   if (!m.limits) return null
   return (
-    <Sec title="Where the engine stops">
+    <Sec title="Where the plan stops">
       <p className="pk-note ar-limits">{m.limits}</p>
     </Sec>
   )

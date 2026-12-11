@@ -80,46 +80,50 @@ The app uses a `HashRouter`. Paths are declared once, in `ROUTES` in `frontend/s
 
 | Route | View | Tab | View id (`ui.route`) |
 | --- | --- | --- | --- |
-| `/today` | `Today.jsx`; until `state.setup` it shows `Setup.jsx`: "Set up with your Mentor" and the quick-start form | Today | `today` |
-| `/plan` | `Mentor.jsx`: the Plan page (mission and who you are becoming, what waits for a decision, the plan as tiles, Worth starting next, Everything in your plan, Settings and history folded) | Plan | `mentor` |
-| `/plan/profile` | `MentorProfile.jsx`: Your answers, the intake (loaded lazily) | Plan | `mentor` |
-| `/plan/areas` | `Areas.jsx`: the eighteen areas in six groups | Plan | `areas` |
-| `/area/:id` | `Area.jsx`; any of the eighteen area ids | Plan | the area id |
-| `/plan/gym` | `Gym.jsx`: Today, For you, Library, History | Plan | `gym` |
-| `/plan/gym/workout` | `Workout.jsx`: the guided workout | Plan | `gym` |
-| `/plan/playbook` | `Playbook.jsx` | Plan | `playbook` |
-| `/plan/identity` | `Character.jsx`: Identity | Plan | `character` |
-| `/plan/evidence` | `Protocol.jsx`: Evidence | Plan | `protocol` |
-| `/plan/evidence/claims` | `Claims.jsx` | Plan | `verdicts` |
-| `/forecast` | `Forecast.jsx`: Ask the forecast (a question read into a scenario and simulated beside the plan), where the plan lands in 12 weeks at a share kept, week by week, Try a change, and the workings folded (`components/peak/simulate/Workings.jsx`); with no plan, the quick model and the AI twin | Forecast | `simulate` |
+| `/home` | `Home.jsx`: the time-of-day strip, the domains (`peak/domains.js` `homeDomains`), a change waiting from the coach, your three; until `state.setup` it shows `Setup.jsx` | Home | `home` |
+| `/today` | `Today.jsx`: Your day, the timeline and the cards of the day | Home | `today` |
+| `/domains` | `Areas.jsx`: All domains, the eighteen areas in six groups | Home | `areas` |
+| `/area/:id` | `Area.jsx`: a domain. `DomainHead.jsx` first (`domainHead`: status, what's moving this, not checked, advice, food gaps), the area's page folded below | Home | the area id |
+| `/gym` | `Gym.jsx`: Today, For you, Library, History (back to Training) | Home | `gym` |
+| `/gym/workout` | `Workout.jsx`: the guided workout | Home | `gym` |
+| `/coach` | `Coach.jsx`: one ask box (a what-if goes to the forecast's scenario reader, anything else to the conversation), the forecast `Answer`, the changes waiting (`#waiting`), where the plan leads, the conversation, the way into the plan | Coach | `mentor` |
+| `/coach/plan` | `Mentor.jsx`: Your plan (mission, who you are becoming, tiles, next plays, settings and history) | Coach | `plan` |
+| `/coach/forecast` | `Forecast.jsx`: where the plan lands in 12 weeks at a share kept, week by week, Try a change, the workings folded; with no plan, the quick model and the AI twin | Coach | `simulate` |
+| `/coach/answers` | `MentorProfile.jsx`: the intake (loaded lazily) | Coach | `mentor` |
+| `/coach/ideas` | `Playbook.jsx`: Ideas to try | Coach | `playbook` |
+| `/coach/identity` | `Character.jsx`: Who you are becoming | Coach | `character` |
+| `/coach/evidence` | `Protocol.jsx`: Why the plan looks this way | Coach | `protocol` |
+| `/coach/evidence/claims` | `Claims.jsx` | Coach | `verdicts` |
 | `/progress` | `Week.jsx`: This week | Progress | `week` |
 | `/progress/overall` | `System.jsx`: Overall | Progress | `system` |
 | `/settings` | `Settings.jsx` | none | `settings` |
 
-- **Tabs.** `components/TabBar.jsx` shows four equal tabs, one question each: Today (what do I
-  do now?), Plan (what am I doing and why?), Forecast (where does it lead?) and Progress (how is
-  it going?). `tabOf(pathname)` in `nav.js` decides which is current: `/plan/*` and `/area/*` are
-  Plan, `/forecast` is Forecast, `/progress/*` is Progress. Settings is reached from the gear in
-  the page header (`components/Header.jsx`).
-- **The Mentor.** `components/peak/mentor/MentorFab.jsx` is a round button above the tab bar on
-  every page (not during a guided workout or in Settings). It opens the conversation
-  (`Ask.jsx`) in a sheet over the page; a badge marks the changes waiting for a decision, and
-  the sheet links to them on the Plan page. `fabModel()` and `pageTitle()` are in
-  `peak/mentor/chat.js`; `mentorMessage()` tells Claude which page the person is on.
-- **Pages inside a tab.** Plan is the one home for the plan: the Plan page links to every page
-  under it (Life areas, Gym, Playbook, Identity, Evidence, Your answers), its tiles open an area
-  or the Gym, and each of those pages has a back link to Plan (an area page goes back to All
-  areas). Progress has two views, This week and Overall, switched by
-  `components/peak/ProgressNav.jsx`. There is no hub and no row of chips.
+- **Tabs.** `components/TabBar.jsx` shows three equal tabs: Home, Coach and Progress, on an
+  opaque bar; `#app` keeps enough padding below to scroll clear of it, and nothing floats over
+  the page. `tabOf(pathname)` in `nav.js` decides which is current: `/home`, `/today`,
+  `/domains`, `/gym/*` and `/area/*` are Home, `/coach/*` is Coach, `/progress/*` is Progress.
+  Coach carries a dot while a change waits (`fabModel().open` in `peak/mentor/chat.js`).
+  Settings is reached from the gear in the page header (`components/Header.jsx`).
+- **Home and the domains.** `views/Home.jsx` follows the clock (`phaseOf`: morning before 11,
+  working hours to 5 pm, evening after). `peak/domains.js` holds the domain model: which domains
+  Home lists (the goals' first, then those worked on, then the core six; eight at most), a
+  status word from the Progress scores or, for the newer areas, the tracked numbers, what moves
+  each one (plain counts over eight weeks: the lever's bad side came 3 times or more, the
+  outcome was low on 60% of those days or more and on 20 points more than on the good days),
+  the check-in fields it depends on that are not logged, the advice line (the guide's cited
+  point, else the area's next play) and, for Food, `foodGaps`.
+- **Pages inside a tab.** Each page under a tab has a back link to the page above it: a domain
+  and All domains to Home, the Gym to Training, the pages under Coach to Coach. Progress has two
+  views, This week and Overall, switched by `components/peak/ProgressNav.jsx`.
 - **Folds.** Detail a page keeps out of the way sits in a `.fold` (a titled `<details>` card):
   the Plan page's More (identity, areas, engine settings, layout, forms, history), the
   rehearsal's workings, and each part of the Profile once a plan runs (its answers summed up in
   the title line, `summary` in `intakeModel()`). `useArrive()` opens every fold around the
   element it jumps to. Plan rows and area value rows are one line each; why a value is set that
   way is in the sheet a tap opens.
-- **Redirects.** `REDIRECTS` in `nav.js` maps the paths from before the four tabs (`/week`,
-  `/gym`, `/know`, every `/mentor/…` and `/system/…` path) to their new places; the shell renders a
-  `<Navigate replace>` for each. Anything else unknown redirects to `/today`.
+- **Redirects.** `REDIRECTS` in `nav.js` maps the paths from before the three tabs (`/week`,
+  `/know`, `/forecast`, every `/mentor/…`, `/system/…` and `/plan/…` path) to their new places; the shell renders a
+  `<Navigate replace>` for each. Anything else unknown redirects to `/home`.
 - **View ids.** The engine was ported from a prototype that named its views with ids, and engine
   code still navigates by id. `go(view, to)` maps an id to a route (`ROUTES`; an id not listed
   is an area id, `/area/<id>`) and remembers an element id to scroll to; `routeId(pathname)` goes
@@ -947,9 +951,9 @@ user changes.
 2. Add `views/<Name>.jsx`: `usePeak()`, read the model, render with the shared components.
    Put slice-specific CSS in `styles/<slice>.css`.
 3. Add its path to `ROUTES` and its view id to `ROUTE_ID` in `lib/nav.js`, and the `<Route>` in
-   `App.jsx`. A path under `/plan` or `/progress` belongs to that tab (`tabOf`). To list a Plan page,
-   add a row to Everything in your plan in `views/Mentor.jsx` and give the page a back link to
-   Plan. If it replaces an old path, add the old one to `REDIRECTS`.
+   `App.jsx`. A path under `/coach` or `/progress` belongs to that tab (`tabOf`); add a Home path to the
+   list in `tabOf`. To list a Coach page, add a row to Your plan in `views/Coach.jsx` and give
+   the page a back link to Coach. If it replaces an old path, add the old one to `REDIRECTS`.
 4. If it needs the exercise dataset, load it through the Gym chunk or with `import()`.
 5. Add the route to `ROUTES` in `e2e/smoke.mjs` (and a moved path to `MOVED`).
 
@@ -1085,7 +1089,7 @@ Browser checks use `e2e/kit.mjs`:
 ```js
 import { open, go, done } from './kit.mjs'
 const { page, errors, close } = await open({
-  port: 5173, route: '/plan/evidence/claims', seed: '3weeks',   // 'fresh' | '3weeks' | a state object
+  port: 5173, route: '/coach/evidence/claims', seed: '3weeks',   // 'fresh' | '3weeks' | a state object
   scheme: 'light', at: '08:30', dayOffset: 0,                  // theme; freeze the clock (and shift the day)
   width: 390, height: 844,                                     // viewport
   signedIn: true, aiReply: { verdict: 'Partly' },              // stub the API and Claude's answer

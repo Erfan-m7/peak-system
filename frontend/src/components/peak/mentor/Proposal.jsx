@@ -105,7 +105,7 @@ function Trade({ t }) {
           </ul>
         </div>
       </div>
-      <p className="mn-limits"><b>Where the engine stops.</b> {t.floorTxt} {t.limits}</p>
+      <p className="mn-limits"><b>Where the plan stops.</b> {t.floorTxt} {t.limits}</p>
     </div>
   )
 }
@@ -145,7 +145,7 @@ function Course({ x }) {
         </div>
       ))}
       {x.removed.length > 0 && <p className="small">Takes off your list: {x.removed.join(', ')}.</p>}
-      <p className="mn-limits"><b>Where the engine stops.</b> {x.limits} {x.promise}</p>
+      <p className="mn-limits"><b>Where the plan stops.</b> {x.limits} {x.promise}</p>
     </div>
   )
 }
@@ -167,7 +167,7 @@ export default function Proposal({ c }) {
           <summary>Details</summary>
           <p className="pk-tiny">{[c.sourceTxt, c.whenTxt].filter(Boolean).join(' · ')}</p>
           {c.sim && !c.sim.quiet && c.sim.note && <p className="pk-tiny">{c.sim.note}</p>}
-          {c.limits && <p className="mn-limits"><b>Where the engine stops.</b> {c.limits}</p>}
+          {c.limits && <p className="mn-limits"><b>Where the plan stops.</b> {c.limits}</p>}
         </details>
       )}
       {need && (

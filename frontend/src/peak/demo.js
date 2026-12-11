@@ -11,7 +11,7 @@ import { setPerson, draftFromApp, goLive, edit, propose } from './engine/command
 import { rehearse } from './engine/tune.js'
 
 const ASKED = 'Tailor my plan.'
-const REPLY = 'I read your plan and your last three weeks. One change is worth making now: three career shots a week instead of two. An application, a pitch or a cold email takes about 20 minutes, and over a year that is 52 more chances at the work you ranked first.\n\n- It is waiting for you on the Plan page. Nothing changes until you accept it.\n- Your bedtime drifts about 40 minutes late at weekends. I have left that for next week rather than start two things at once.'
+const REPLY = 'I read your plan and your last three weeks. One change is worth making now: three applications a week instead of two. An application, a pitch or a cold email takes about 20 minutes, and over a year that is 52 more chances at the work you ranked first.\n\n- It is waiting for your yes, here on Coach. Nothing changes until you accept it.\n- Your bedtime drifts about 40 minutes late at weekends. I have left that for next week rather than start two things at once.'
 
 export function seedSample() {
   replaceState(Object.assign(threeWeeks(), {prefs: {theme: 'light', accent: 'sky', body: 'male'}}))
@@ -31,7 +31,7 @@ export function seedSample() {
     {t: 'A role on a product team I admire', by: '2027-06-30', stretch: false},
     {t: 'Ship a side project people pay for', by: '2027-03-31', stretch: true},
   ])
-  const id = propose({source: 'mentor', title: 'Three career shots a week', why: 'About 20 minutes each, and 52 more chances a year at the work you ranked first.', ops: [{path: 'areas.career.shots', to: 3}]})
+  const id = propose({source: 'mentor', title: 'Three applications a week', why: 'About 20 minutes each, and 52 more chances a year at the work you ranked first.', ops: [{path: 'areas.career.shots', to: 3}]})
   quiet(keptWeek)
   const at = Date.now()
   state.mentor = {chat: [{role: 'you', text: ASKED, at: at - 60000}, {role: 'mentor', text: REPLY, at, changes: id ? [id] : []}]}
@@ -57,5 +57,7 @@ function keptWeek() {
       if (how) doStep(k, it.id, how)
     })
   }
+  // last night, once the morning has started: the outlook on Home reads it
+  if (!state.sleep[today] && nowM >= 7 * 60 + 15) state.sleep[today] = {b: '23:20', w: '07:05'}
   ui.undo = null
 }

@@ -5,7 +5,7 @@
 //
 // Options
 //   port       dev or preview server port (default 5173)
-//   route      hash route to open, e.g. '/plan/gym'
+//   route      hash route to open, e.g. '/gym'
 //   seed       'fresh' (default) | '3weeks' | a state object to store as-is
 //   scheme     'dark' (default) | 'light'  → state.prefs.theme
 //   at         'HH:MM' freezes the clock at that local time today
@@ -90,8 +90,8 @@ export async function open(o = {}) {
       localStorage.setItem('peak-system-v1', JSON.stringify({ prefs: { theme: scheme, accent: 'lime', body: 'male' } }))
     }
   }, { seed, scheme: o.scheme || null, signedIn: !!o.signedIn })
-  await page.goto(base + '#' + (o.route || '/today'))
-  await settle(page, o.route || '/today')
+  await page.goto(base + '#' + (o.route || '/home'))
+  await settle(page, o.route || '/home')
   return { page, errors, close: () => ctx.close() }
 }
 

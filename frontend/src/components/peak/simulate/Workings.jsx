@@ -15,7 +15,7 @@ export function start() {
   const r = goLive()
   if (r.error) return toast(r.error)
   toast('Plan started')
-  go('today')
+  go('home')
 }
 export function again() {
   const r = rehearse()
