@@ -88,7 +88,8 @@ export function scenarioOps(cfg, sc) {
   // the rest of a life: reading, career, the areas worked on
   if (fin(c.readMinutes)) {
     const day = cfg.day || {}, bed = isTime(sleep.bed) ? sleep.bed : '23:00'
-    const at = day.read && isTime(day.read.at) ? day.read.at : hhmm(toMin(bed) - 30 - c.readMinutes)
+    // more (or less) time keeps the block's end where it was, so it still ends before the phone goes down
+    const at = day.read && isTime(day.read.at) && fin(day.read.minutes) ? hhmm(toMin(day.read.at) + day.read.minutes - c.readMinutes) : hhmm(toMin(bed) - 30 - c.readMinutes)
     ops.push({path: 'day.read', to: {at, minutes: c.readMinutes}})
   }
   const careerOn = (fin(c.shots) || fin(c.goalHours)) && !(cfg.areas && cfg.areas.career && cfg.areas.career.on)
@@ -112,7 +113,7 @@ export function describeScenario(sc) {
   if (c.wake) parts.push(`up at ${at12(c.wake)}`)
   if (fin(c.trainDays)) parts.push(`training ${c.trainDays} ${c.trainDays === 1 ? 'day' : 'days'} a week`)
   if (fin(c.minutes)) parts.push(`${c.minutes}-minute sessions`)
-  if (fin(c.readMinutes)) parts.push(`reading ${c.readMinutes} minutes a day`)
+  if (fin(c.readMinutes)) parts.push(`study and reading ${c.readMinutes >= 60 && c.readMinutes % 30 === 0 ? (c.readMinutes / 60) + (c.readMinutes === 60 ? ' hour' : ' hours') : c.readMinutes + ' minutes'} a day`)
   if (fin(c.shots)) parts.push(`${c.shots} career ${c.shots === 1 ? 'shot' : 'shots'} a week`)
   if (fin(c.goalHours)) parts.push(`${c.goalHours} hours a week on your goal`)
   if (c.areasOn) parts.push(`working on ${c.areasOn.map(id => AREA_T[id] || id).join(' and ')}`)
@@ -196,7 +197,9 @@ export function readQuestion(text) {
   if (/\b(?:stop|quit|skip|no)\s+(?:the\s+)?(?:gym|training|lifting|working out)\b/.test(q)) sc.unsupported.push('Stopping training altogether: a plan trains at least 2 days a week.')
   if ((m = q.match(new RegExp(`${NUM}\\s*(?:-|\\s)?\\s*(?:min|minutes?)\\s*(?:sessions?|workouts?|training)`)))) c.minutes = num(m[1])
   // reading, career, areas
-  if ((m = q.match(new RegExp(`read(?:ing)?\\s*(?:for\\s*)?(?:an?\\s*)?${NUM}?\\s*(min|minutes?|hours?|hrs?|h)\\b`))) && /read/.test(q)) {
+  // study and reading are one time in the plan: "read an hour a day", "study 2 hours a day", "45 minutes of reading"
+  if ((m = q.match(new RegExp(`(?:read(?:ing)?|stud(?:y|ying)|learn(?:ing)?)\\s*(?:for\\s*)?(?:an?\\s*)?${NUM}?\\s*(min|minutes?|hours?|hrs?|h)\\b`)))
+    || (m = q.match(new RegExp(`${NUM}\\s*(min|minutes?|hours?|hrs?|h)\\s*(?:a day\\s*)?(?:of\\s*)?(?:reading|study|studying|learning)\\b`)))) {
     const n = m[1] ? num(m[1]) : 1
     c.readMinutes = /^h/.test(m[2]) ? n * 60 : n
   }

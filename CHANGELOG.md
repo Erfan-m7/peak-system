@@ -5,6 +5,27 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
 
 ## Unreleased
 
+- **Used as a new person would, and fixed what got in the way:**
+  - The sample person now has a believable week: most of the plan's steps ticked, some
+    skipped, weekends looser. So the career shots, focus and study blocks they ranked first show
+    real streaks instead of "Nothing logged" (the sample is reseeded for every viewer).
+  - Your numbers on Today read "5 in a row" instead of an unexplained "5/13", and a number not
+    logged yet reads "Not yet · aim for 1 shot".
+  - Today's header no longer says "11 still due" beside a ring that counts your three.
+  - Plan: before a mission is written, the head of the page shows your goals ("Sharper mind and
+    better sleep.") with "Write your mission ›", instead of a paragraph of instructions. Tile
+    values are plain text, not link blue, and values that are not set are left out.
+  - Ask the forecast reads study time ("study 2 hours a day", "30 minutes of study") as the
+    plan's study and reading time, and a longer reading block keeps its end time, so it is no
+    longer refused for running past phone-down.
+  - Since you started says "Same" for a change that rounds to nothing, instead of a red "−0.0".
+  - The sample person works on Sleep, which their plan already sets.
+  - Wording that assumed a man ("His day", "His rules", "What he won’t do", "He needs 7 to 9")
+    now speaks to you.
+  - Smaller fixes: the sleep trade row on the Sleep page stacks instead of squeezing its text,
+    More for today has one chevron, an asked question no longer runs off the screen, seeding the
+    sample shows no toast.
+
 - **One home for everything: four tabs, each answering one question.** Today (what do I do
   now?), Plan (what am I doing and why?), Forecast (where does it lead?) and Progress (how is it
   going?). The System tab and its hub are gone:

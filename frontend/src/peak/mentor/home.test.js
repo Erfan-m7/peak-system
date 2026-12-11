@@ -56,7 +56,7 @@ describe('the Mentor’s home, by status', () => {
     rehearse()
     const m = mentorHomeModel()
     expect(m.state).toMatchObject({line: 'Previewing. Readiness 97 of 100.', sub: 'Read the forecast, then start it there.', readiness: 97})
-    expect(m.mission).toEqual({text: 'Build tools people rely on', set: true, where: 'answers', prompt: expect.any(String)})
+    expect(m.mission).toEqual({text: 'Build tools people rely on', set: true, where: 'answers', prompt: expect.any(String), goals: 'Get lean.'})
     expect(m.first).toBeNull()
     expect(m.learned.lines[0]).toBe('The engine knows you from 21 days.')
     expect(m.plan).toMatchObject({which: 'draft', live: false})

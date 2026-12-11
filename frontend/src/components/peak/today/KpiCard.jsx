@@ -1,5 +1,5 @@
 // The KPI tracker on Today: up to five lead measures, each with today's value against its target
-// and how many of the last 14 days it was kept. Shown only while a plan is running and something is tracked.
+// and the run still going ("5 in a row") when there is one. Shown only while a plan is running and something is tracked.
 // The model is peak/engine/kpi.js kpiModel(); the run uses the same marks as the character lines
 // (Dots14 in ../Vis.jsx: kept, missed, not logged).
 import Icon from '../../Icon.jsx'
@@ -26,7 +26,7 @@ export default function KpiCard({ k }) {
                 <span className="ar-kt">{r.t}</span>
                 <span className="ar-kv">{r.valueTxt}</span>
               </span>
-              <span className="ar-krun" aria-label={r.runAria}>{r.runTxt}</span>
+              {r.runTxt && <span className="ar-krun" aria-label={r.runAria}>{r.runTxt}</span>}
             </li>
           ))}
         </ul>

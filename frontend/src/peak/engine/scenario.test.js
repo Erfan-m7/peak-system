@@ -110,7 +110,7 @@ describe('readQuestion: the rest of a life', () => {
     expect(ch('send 5 applications a week for 3 months')).toEqual({shots: 5})
     expect(ch('10 hours a week on my side project')).toEqual({goalHours: 10})
     expect(ch('what if I also work on my money and start volunteering')).toEqual({areasOn: ['money', 'community']})
-    expect(describeScenario(readQuestion('read 30 minutes and send 3 cold emails a week'))).toBe('reading 30 minutes a day · 3 career shots a week')
+    expect(describeScenario(readQuestion('read 30 minutes and send 3 cold emails a week'))).toBe('study and reading 30 minutes a day · 3 career shots a week')
   })
   it('turns them into ops on the plan, switching career on when it is off', () => {
     startEngine({trainingDays: 4})
@@ -123,5 +123,18 @@ describe('readQuestion: the rest of a life', () => {
     expect(m.refused).toEqual([])
     const shots = m.rows.find(r => r.group === 'career')
     expect(shots).toBeTruthy()
+  })
+})
+
+describe('readQuestion: study', () => {
+  it('reads study time as the plan’s study and reading time', () => {
+    const sc = readQuestion('What if I study 2 hours a day and send 5 applications a week for 6 months?')
+    expect(sc.changes).toEqual({readMinutes: 120, shots: 5})
+    expect(sc.weeks).toBe(26)
+    expect(readQuestion('30 minutes of study').changes).toEqual({readMinutes: 30})
+  })
+  it('keeps the reading block’s end when its length changes', () => {
+    const cfg = {sleep: {bed: '23:00', wake: '07:00'}, day: {read: {at: '21:30', minutes: 30}}}
+    expect(scenarioOps(cfg, {changes: {readMinutes: 120}}).ops).toEqual([{path: 'day.read', to: {at: '20:00', minutes: 120}}])
   })
 })

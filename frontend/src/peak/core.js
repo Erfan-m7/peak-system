@@ -461,7 +461,7 @@ export function coach(ids, e, n, home) {
   if (home) {
     // the character line he keeps least, unless one of his areas already covers it
     const w = weakest(e, n), cov = {wake: 'sleep', bed: 'sleep', sleep7: 'sleep', phone: 'sleep', caf: 'focus', out: 'focus', protein: 'fuel', veg: 'fuel', steps: 'train', social: 'people', drinks4: 'limits', dry: 'limits', vice: 'limits', sun: 'looks', skin: 'looks'}
-    if (w && w.p < .6 && !ids.includes(cov[w.r.m])) out.push(I(3, 'fix', `“${cfill(w.r.t, n).replace(/\.$/, '')}” held ${w.h.c} of ${w.h.n} days`, 'That is the line he keeps least. Make it smaller for now, or tie it to a cue you meet every day.', ['Open Character', {act: 'go', v: 'character', to: 'c-' + w.kind}]))
+    if (w && w.p < .6 && !ids.includes(cov[w.r.m])) out.push(I(3, 'fix', `“${cfill(w.r.t, n).replace(/\.$/, '')}” held ${w.h.c} of ${w.h.n} days`, 'That is the line you keep least. Make it smaller for now, or tie it to a cue you meet every day.', ['Open Character', {act: 'go', v: 'character', to: 'c-' + w.kind}]))
   }
   return out.sort((x, y) => x.pri - y.pri || TONE_ORDER[x.tone] - TONE_ORDER[y.tone])
 }

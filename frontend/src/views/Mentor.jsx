@@ -41,15 +41,17 @@ function Top({ m }) {
   const s = m.state
   return (
     <section className="mn-top" aria-label="Your mission">
-      <span className="mn-eyebrow">Your mission</span>
+      <span className="mn-eyebrow">{m.mission.set || !m.mission.goals ? 'Your mission' : 'Your goals'}</span>
       {m.mission.set
         ? <p className="mn-mission">{m.mission.text}</p>
-        : <p className="mn-mission empty">{m.mission.prompt}</p>}
+        : m.mission.goals
+          ? <p className="mn-mission">{m.mission.goals}</p>
+          : <p className="mn-mission empty">{m.mission.prompt}</p>}
       {m.who && <Link className="mn-who" to={ROUTES.character}><span>Who you are becoming</span> {m.who} ›</Link>}
       <p className="mn-topline">
         <span>{s.line}</span>
         <Link className="sy-link" to={ROUTES.profile}>Your answers ›</Link>
-        <button type="button" className="sy-link" onClick={() => go('profile', 'mission')}>{m.mission.set ? 'Change mission ›' : 'Write it ›'}</button>
+        <button type="button" className="sy-link" onClick={() => go('profile', 'mission')}>{m.mission.set ? 'Change mission ›' : 'Write your mission ›'}</button>
         {s.rehearsal && !m.live && <Link className="sy-link" to={ROUTES.simulate}>{s.stale ? 'See the forecast ›' : 'Open the forecast and start ›'}</Link>}
         {s.stale && <Link className="sy-link" to={ROUTES.profile}>Open your profile ›</Link>}
       </p>
@@ -124,7 +126,7 @@ export default function Mentor() {
       )}
 
       {m.plan && (
-        <section id="plan" aria-labelledby="mn-plan-h">
+        <section className="sect" id="plan" aria-labelledby="mn-plan-h">
           <h2 className="mn-h" id="mn-plan-h">{m.plan.live ? 'Your plan' : 'The plan being previewed'}</h2>
           <PlanTiles tiles={m.tiles} />
           <Link className="sy-link mn-allareas" to={ROUTES.areas}>Add or remove life areas ›</Link>

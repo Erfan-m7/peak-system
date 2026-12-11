@@ -223,9 +223,10 @@ export function sinceCardModel(e) {
     ['Drinks a week', d => L(d).drinks, v => (v * 7).toFixed(0), v => sign(v) + Math.abs(v * 7).toFixed(0), -1]
   ].map(([t, f, fmt, dfmt, good]) => {
     const a = m(first, f), b = m(last, f)
-    return a === null || b === null
-      ? null
-      : { t, a: fmt(a), b: fmt(b), d: dfmt(b - a), up: (b - a) * good > 0.0001, down: (b - a) * good < -0.0001 }
+    if (a === null || b === null) return null
+    // a change that rounds to nothing reads as "Same", in neither colour
+    const d = dfmt(b - a), same = !/[1-9]/.test(d)
+    return { t, a: fmt(a), b: fmt(b), d: same ? 'Same' : d, up: !same && (b - a) * good > 0, down: !same && (b - a) * good < 0 }
   }).filter(Boolean)
   const lifts = SLOTS.map(([id]) => {
     const h = liftHist(id).filter(r => r.kg)
@@ -234,11 +235,11 @@ export function sinceCardModel(e) {
     for (const r of h) (by[r.ex] = by[r.ex] || []).push(r)
     const best = Object.values(by).sort((p, q) => q.length - p.length)[0]
     if (best.length < 2) return null
-    const a = score(best[0]), b = score(best[best.length - 1])
+    const a = score(best[0]), b = score(best[best.length - 1]), pct = Math.round((b / a - 1) * 100)
     return {
       t: best[0].ex, a: Math.round(a) + ' kg', b: Math.round(b) + ' kg',
-      d: (b >= a ? '+' : '−') + Math.abs(Math.round((b / a - 1) * 100)) + '%',
-      up: b > a, down: b < a
+      d: pct ? (pct > 0 ? '+' : '−') + Math.abs(pct) + '%' : 'Same',
+      up: pct > 0, down: pct < 0
     }
   }).filter(Boolean)
   const kept = (state.exps || []).filter(x => x.kept).map(x => EXP[x.id].t)

@@ -284,6 +284,8 @@ let toastFn = null
 export function setToast(fn) { toastFn = fn }
 // opts.undo: () => void adds an Undo action
 export function toast(msg, opts) { if (toastFn) toastFn(msg, opts) }
+/** Run fn with toasts held back (seeding, imports). */
+export function quiet(fn) { const f = toastFn; toastFn = null; try { return fn() } finally { toastFn = f } }
 
 /* ---------- data helpers ---------- */
 export function L(k) { return state.log[k] || {} }

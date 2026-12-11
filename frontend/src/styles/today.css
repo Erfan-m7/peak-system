@@ -161,17 +161,17 @@ details[open]>summary .td-gchev{transform:rotate(180deg)}
 
 /* --------------------------------------------------------- close the day -- */
 .card.td-more{padding:0;overflow:hidden}
-.td-more>summary{
+.card.td-more>summary{
   list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;
   min-height:52px;padding:0 16px;font-size:16px;font-weight:500;letter-spacing:-.009em;
 }
-.td-more>summary::-webkit-details-marker{display:none}
-.td-more>summary::after{
+.card.td-more>summary::-webkit-details-marker{display:none}
+.card.td-more>summary::after{
   content:'';width:7px;height:7px;margin-top:-4px;flex:none;
   border-right:1.5px solid var(--label-2);border-bottom:1.5px solid var(--label-2);
   transform:rotate(45deg);transition:transform var(--fast);
 }
-.td-more[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+.card.td-more[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
 .td-moreb{border-top:var(--hair) solid var(--sep)}
 .td-taps{border-top:var(--hair) solid var(--sep)}
 .td-tapsw{padding:0 14px}

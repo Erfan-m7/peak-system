@@ -170,7 +170,7 @@ export function PlanTiles({ tiles }) {
           <span className="mn-tilei"><Icon name={t.icon} /></span>
           <b>{t.t}</b>
           {t.lines.map(l => (
-            <span key={l.label} className="mn-tilel"><span>{l.label}</span> {l.value}</span>
+            <span key={l.label || l.value} className={'mn-tilel' + (l.empty ? ' empty' : '')}>{l.label && <><span>{l.label}</span> </>}{l.value}</span>
           ))}
         </button>
       ))}

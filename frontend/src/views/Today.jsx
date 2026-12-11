@@ -67,11 +67,9 @@ function RunDay({ n, today }) {
         <>
           <span>{h.dayKind}</span>
           <button type="button" className={'pk-pill td-mode ' + h.mode.c} aria-expanded={modeWhy} onClick={() => setModeWhy(!modeWhy)}>{h.mode.t}</button>
-          {/* with the mode chip the line is full, so what is still due takes its own */}
-          {h.due && <span className="td-due">{h.due}</span>}
         </>
       ) : (
-        <span className="td-nw">{h.dayKind}{h.due && ' · ' + h.due}</span>
+        <span className="td-nw">{h.dayKind}</span>
       )}
     </span>
   )

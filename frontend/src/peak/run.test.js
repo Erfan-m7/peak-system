@@ -390,14 +390,14 @@ describe('curStepModel', () => {
     start(14, 0)
     expect(cur()).toMatchObject({
       mode: 'now', id: 'caf', eyebrow: 'Now · 2:00 pm', aria: 'Now: Last caffeine',
-      rule: { label: 'He won’t', text: 'caffeine after 2:00 pm', kept: 'kept 10 of 13 days' }
+      rule: { label: 'You won’t', text: 'caffeine after 2:00 pm', kept: 'kept 10 of 13 days' }
     })
   })
 
   it('asks how he feels in the morning until energy is logged', () => {
     start(7, 5)
     const m = cur()
-    expect(m).toMatchObject({ id: 'out', eyebrow: 'Next · in 5 min', rule: { label: 'His rule', text: 'Daylight every day', kept: '' } })
+    expect(m).toMatchObject({ id: 'out', eyebrow: 'Next · in 5 min', rule: { label: 'Your rule', text: 'Daylight every day', kept: '' } })
     expect(m.feel).toEqual([[1, 'Drained'], [2, 'Low'], [3, 'OK'], [4, 'Good'], [5, 'Sharp']])
     setL(K, 'energy', 4)
     expect(cur().feel).toBeNull()

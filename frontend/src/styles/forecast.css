@@ -57,7 +57,7 @@
 .fc-askf input.field{flex:1 1 auto;width:auto;min-width:0;border-radius:var(--r-pill);padding-left:20px;background:var(--surface)}
 .fc-askf .btn{flex:0 0 auto;width:auto;padding-left:18px;padding-right:18px}
 .fc-askx{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
-.fc-askx .chip{font-size:14px;color:var(--acc-text)}
+.fc-askx .chip{font-size:14px;color:var(--acc-text);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 .fc-ans{margin:0 0 40px}
 .fc-ansq{display:flex;flex-direction:column;gap:2px;margin-bottom:6px}
 .fc-ansq b{font-size:16px;line-height:1.35}

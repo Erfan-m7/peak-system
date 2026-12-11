@@ -154,7 +154,7 @@ describe('kpiModel: a day against its target, and the last 14 days', () => {
     expect(p.run[13]).toEqual({k: K, st: 'none'})
     expect(p.run[12]).toEqual({k: back(1), st: 'miss'})                 // the fixture: protein close on day 1, hit every third day
     expect(p.run.map(c => c.st).slice(0, 13).filter(s => s === 'hit')).toHaveLength(4)
-    expect(p).toMatchObject({hits: 4, logged: 13, runTxt: '4/13', streak: 0})
+    expect(p).toMatchObject({hits: 4, logged: 13, runTxt: '', streak: 0})
     expect(p.runAria).toBe('Protein hit: hit on 4 of the last 13 days it was logged')
     setL(K, 'protein', 2)
     m = kpiModel(K)
@@ -169,8 +169,8 @@ describe('kpiModel: a day against its target, and the last 14 days', () => {
     edit('areas.limits.on', true)
     actKpis(['leisure-rest', 'limits-drinks'])
     let [rest, drinks] = kpiModel(K).rows
-    expect(rest).toMatchObject({yesNo: false, target: 30, value: null, state: 'none', valueTxt: 'Not logged · 30 minutes'})
-    expect(drinks).toMatchObject({target: 4, state: 'none', valueTxt: 'Not logged · at most 4 drinks'})
+    expect(rest).toMatchObject({yesNo: false, target: 30, value: null, state: 'none', valueTxt: 'Not yet · aim for 30 minutes'})
+    expect(drinks).toMatchObject({target: 4, state: 'none', valueTxt: 'Not yet · aim for at most 4 drinks'})
     setL(K, 'rested', 20)
     setL(K, 'drinks', 2)
     ;[rest, drinks] = kpiModel(K).rows
@@ -195,7 +195,7 @@ describe('kpiModel: a day against its target, and the last 14 days', () => {
     expect(kpiModel(K).rows[0]).toMatchObject({state: 'miss', valueTxt: 'Missed'})
     // training: Monday, Wednesday and Friday ask for it; a rest day is not a miss
     expect(train.run.map(c => c.st)).toEqual(['none', 'hit', 'none', 'hit', 'none', 'none', 'hit', 'none', 'hit', 'none', 'hit', 'none', 'none', 'none'])
-    expect(train).toMatchObject({hits: 5, logged: 5, runTxt: '5/5', streak: 9})   // nine sessions in the three weeks logged, none missed
+    expect(train).toMatchObject({hits: 5, logged: 5, runTxt: '9 in a row', streak: 9})   // nine sessions in the three weeks logged, none missed
     expect(kpiModel(back(1)).rows[1].state).toBe('none')                 // Sunday
     ;[hobby, train] = kpiModel(K).rows
     doStep(K, 'train', 's')
@@ -208,7 +208,7 @@ describe('kpiModel: a day against its target, and the last 14 days', () => {
     for (const i of [0, 1, 3, 4]) setL(back(i), 'veg', 2)               // day 2 not logged
     setL(back(5), 'veg', 0)
     setL(back(6), 'veg', 3)
-    expect(kpiModel(K).rows[0]).toMatchObject({streak: 4, hits: 5, logged: 6, runTxt: '5/6'})
+    expect(kpiModel(K).rows[0]).toMatchObject({streak: 4, hits: 5, logged: 6, runTxt: '4 in a row'})
     expect(kpiModel(back(5)).rows[0].streak).toBe(0)
     expect(kpiModel(back(6)).rows[0].streak).toBe(1)
   })

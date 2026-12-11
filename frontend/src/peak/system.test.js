@@ -108,14 +108,14 @@ describe('system models', () => {
   it('looks back from the first two weeks to the last two', () => {
     expect(sinceCardModel(runKey())).toEqual({
       rows: [
-        { t: 'Sleep', a: '7 h 51', b: '7 h 51', d: '+0 min', up: true, down: false },
-        { t: 'Energy', a: '3.4', b: '3.4', d: '−0.0', up: false, down: true },
-        { t: 'Mood', a: '3.1', b: '3.2', d: '+0.0', up: true, down: false },
+        { t: 'Sleep', a: '7 h 51', b: '7 h 51', d: 'Same', up: false, down: false },
+        { t: 'Energy', a: '3.4', b: '3.4', d: 'Same', up: false, down: false },
+        { t: 'Mood', a: '3.1', b: '3.2', d: 'Same', up: false, down: false },
         { t: 'Drinks a week', a: '9', b: '10', d: '+1', up: false, down: true }
       ],
       lifts: [
         { t: 'Back squat', a: '70 kg', b: '82 kg', d: '+18%', up: true, down: false },
-        { t: 'Bench press', a: '57 kg', b: '57 kg', d: '+0%', up: false, down: false }
+        { t: 'Bench press', a: '57 kg', b: '57 kg', d: 'Same', up: false, down: false }
       ],
       kept: []
     })

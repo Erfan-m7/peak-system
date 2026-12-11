@@ -225,7 +225,7 @@ export function nextItem(n) {
 // which area a measure belongs to: a default line is hidden while its area is off
 const M2A = {train3: 'train', steps: 'train', protein: 'fuel', crea: 'fuel', veg: 'fuel', sun: 'looks', skin: 'looks', drinks4: 'limits', dry: 'limits', vice: 'limits', social: 'people', blocks: 'focus'}
 
-/* The "His rules" / "What he won't do" list. `lines` keep their index in state.char[kind], which
+/* The "Your rules" / "What you won't do" list. `lines` keep their index in state.char[kind], which
    is what readList(), actCdel() and actClist() expect back. */
 export function listViewModel(kind, n, e) {
   const edit = ui.cedit === kind
@@ -241,7 +241,7 @@ export function listViewModel(kind, n, e) {
   const un = L2.filter(r => !tr.includes(r))
   return {
     kind,
-    title: kind === 'rules' ? 'His rules' : 'What he won’t do',
+    title: kind === 'rules' ? 'Your rules' : 'What you won’t do',
     no: kind === 'wont',
     edit,
     empty: !L2.length,
@@ -253,7 +253,7 @@ export function listViewModel(kind, n, e) {
 }
 
 const DN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-const WHO = {sleep: 'Sleeps on schedule.', train: 'Trains three times a week.', fuel: 'Eats to grow.', people: 'Shows up for his people.', limits: 'Drinks on his terms.', focus: 'Does deep work daily.', mood: 'Handles pressure well.', looks: 'Looks after his skin.'}
+const WHO = {sleep: 'Sleeps on schedule.', train: 'Trains three times a week.', fuel: 'Eats to grow.', people: 'Shows up for friends and family.', limits: 'Drinks by choice, not habit.', focus: 'Does deep work daily.', mood: 'Handles pressure well.', looks: 'Keeps a simple skin routine.'}
 
 /* Everything the Character page shows. */
 export function vCharModel() {
@@ -289,7 +289,7 @@ export function vCharModel() {
     })),
     times: {wake: state.profile.wake, bed: n.bed, train: C.trainAt},
     trainDays: [1, 2, 3, 4, 5, 6, 0].map(d => ({d, label: DN[d], on: C.trainDays.includes(d)})),
-    windowWarn: win < 7 ? `Only ${hm(win)} between bed and wake. He needs 7 to 9.` : win > 9.5 ? 'Over 9 hours between bed and wake.' : '',
+    windowWarn: win < 7 ? `Only ${hm(win)} between bed and wake. Most people need 7 to 9.` : win > 9.5 ? 'Over 9 hours between bed and wake.' : '',
     week: [1, 2, 3, 4, 5, 6, 0].map(d => ({
       d, label: DN[d], train: TD(d), review: !TD(d) && d === 0,
       text: TD(d) ? 'Train' : d === 0 ? 'Review' : '',

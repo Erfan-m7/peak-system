@@ -300,7 +300,7 @@ export function curStepModel(R, k, n) {
     adj: x.adj || '',
     drinkChain: x.id === 'drinks',
     rule: r ? {
-      label: r.wont ? 'He won’t' : 'His rule',
+      label: r.wont ? 'You won’t' : 'Your rule',
       text: r.wont ? r.t.replace(/^No /, '').replace(/^./, c => c.toLowerCase()) : r.t,
       kept: r.h && r.h.n && !r.h.wk ? `kept ${r.h.c} of ${r.h.n} days` : '',
     } : null,

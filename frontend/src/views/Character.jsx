@@ -79,7 +79,7 @@ function Day({ m }) {
     </Row>
   )
   return (
-    <Sec title="His day">
+    <Sec title="Your day">
       <ol className="sect-b sy-tl">
         {m.day.map(x => (
           <li key={x.id} className={x.next ? 'now' : x.past ? 'past' : ''}>
@@ -115,7 +115,7 @@ function Day({ m }) {
 
 function Week({ week }) {
   return (
-    <Sec title="His week">
+    <Sec title="Your week">
       <div className="card sy-wk">
         {week.map(d => (
           <div key={d.d} className={'sy-wd' + (d.train ? ' on' : '')}>

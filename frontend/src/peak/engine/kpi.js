@@ -137,27 +137,29 @@ function runAt(x, day, cache) {
 
 function todayTxt(x, r) {
   if (x.yesNo) return r.st === 'hit' ? 'Done' : r.st === 'miss' ? 'Missed' : 'Not yet'
-  if (r.value === null) return `Not logged · ${x.atMost ? 'at most ' : ''}${x.target}${units(x.target, x.unit)}`
+  if (r.value === null) return `Not yet · aim for ${x.atMost ? 'at most ' : ''}${x.target}${units(x.target, x.unit)}`
   return x.atMost ? `${r.value} of ${x.target}${units(x.target, x.unit)} at most` : `${r.value} of ${x.target}${units(x.target, x.unit)}`
 }
 
 /** The tracker for a day (default: the day being lived).
     → {show: the engine is live and at least one KPI is tracked, live, day, own, max: 5,
        rows: [{id, t, area, areaT, yesNo, value, target, valueTxt, state: 'hit' | 'miss' | 'none', done,
-               run: [{k, st}] the 14 days ending that day, oldest first, hits, logged, runTxt, runAria, streak}],
+               run: [{k, st}] the 14 days ending that day, oldest first, hits, logged, runAria, streak, runTxt: '4 in a row' or ''}],
        done: how many are hit, line: '2 of 4 done today', choose: {v, to, label}} */
 export function kpiModel(day) {
   const d = day || runKey(), live = engineLive(), {ids, own} = chosen(), list = kpiList(), cache = new Map()
   const rows = ids.map(id => list.find(k => k.id === id)).filter(Boolean).map(x => {
     const r = read(x, d, cache)
     const run = Array.from({length: RUN_DAYS}, (_, i) => { const k = key(addDays(fromKey(d), i - (RUN_DAYS - 1))); return {k, st: read(x, k, cache).st} })
-    const hits = run.filter(c => c.st === 'hit').length, logged = run.filter(c => c.st !== 'none').length
+    const hits = run.filter(c => c.st === 'hit').length, logged = run.filter(c => c.st !== 'none').length, streak = runAt(x, d, cache)
     return {
       id: x.id, t: x.t, area: x.area, areaT: x.areaT, yesNo: x.yesNo, value: r.value, target: x.target,
       valueTxt: todayTxt(x, r), state: r.st, done: r.st === 'hit',
-      run, hits, logged, runTxt: `${hits}/${logged}`,
+      run, hits, logged,
       runAria: logged ? `${x.t}: hit on ${hits} of the last ${logged} days it was logged` : `${x.t}: nothing logged in the last ${RUN_DAYS} days`,
-      streak: runAt(x, d, cache),
+      streak,
+      // a run worth naming: two days or more
+      runTxt: streak >= 2 ? `${streak} in a row` : '',
     }
   })
   const done = rows.filter(r => r.done).length

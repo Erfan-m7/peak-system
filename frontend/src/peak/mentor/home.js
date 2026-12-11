@@ -17,7 +17,7 @@ import { state, toast } from '../store.js'
 import { key, nice, hm, addDays, fromKey } from '../util.js'
 import { nums } from '../core.js'
 import { cfill } from '../char.js'
-import { POLICY_BOUNDS, profileMissing, PROFILE_REQUIRED } from '../engine/person.js'
+import { POLICY_BOUNDS, profileMissing, PROFILE_REQUIRED, OBJECTIVES } from '../engine/person.js'
 import { getPath, checkChanges } from '../engine/config.js'
 import {
   engineHomeModel, changesModel, definitionModel, config, person, engineStatus,
@@ -354,13 +354,25 @@ const TILE_FOR = {
 }
 // a tile's two lines: its key values, else the first that read well in a line (no long text);
 // switches that are on read as one line
+// the person's ranked goals as one line, for the head of the Plan page before a mission is written
+function goalLine(who) {
+  const ts = (who && Array.isArray(who.objectives) ? who.objectives : []).map(id => OBJECTIVES.find(o => o.id === id)).filter(Boolean).map(o => o.t)
+  if (!ts.length) return ''
+  const low = ts.map((t, i) => (i ? t.charAt(0).toLowerCase() + t.slice(1) : t))
+  return (low.length > 1 ? low.slice(0, -1).join(', ') + ' and ' + low[low.length - 1] : low[0]) + '.'
+}
+
+// a value that says nothing is set is left out; a tile with none left says so
+const EMPTY = /^(|none|none chosen|not set|off)$/i
 function tileLines(id, rows) {
   const keys = TILE_KEYS[id] || []
   const keyed = keys.map(p => rows.find(r => r.path === p)).filter(Boolean)
   const short = rows.filter(r => !keyed.includes(r) && !['long', 'text', 'list'].includes(r.kind) && r.kind !== 'bool' && String(r.valueTxt || '').length <= 28)
   const on = rows.filter(r => r.kind === 'bool' && r.value === true).map(r => r.label)
-  const lines = keyed.concat(short).slice(0, 2).map(r => ({label: r.label, value: r.valueTxt}))
+  const set = r => !EMPTY.test(String(r.valueTxt || '').trim())
+  const lines = keyed.concat(short).filter(set).slice(0, 2).map(r => ({label: r.label, value: r.valueTxt}))
   if (lines.length < 2 && on.length) lines.push({label: 'On', value: on.slice(0, 2).join(', ')})
+  if (!lines.length) lines.push({label: '', value: 'Nothing set yet', empty: true})
   return lines.slice(0, 2)
 }
 
@@ -422,6 +434,8 @@ export function mentorHomeModel({now = new Date()} = {}) {
     mission: {
       text: mission, set: !!mission, where: live ? 'plan' : 'answers',
       prompt: 'No mission yet. Say what you want, in one sentence of your own. The engine holds it and ranks by it; it does not supply one.',
+      // with no mission yet, the goals the person ranked stand in for it: "Sharper mind and better sleep."
+      goals: goalLine(who),
     },
     state: {line, sub, readiness: d && d.simulated ? d.readiness : null, rehearsal: status !== 'default', blocked: E.blocked, stale: !!(d && d.stale)},
     learned: status === 'default' ? null : {known: cal.known, lines: cal.lines.slice(0, 5)},
