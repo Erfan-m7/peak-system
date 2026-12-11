@@ -240,7 +240,7 @@ function Decided({ m }) {
   const d = m.decided
   if (!m.built) return null
   return (
-    <Sec title="What has been decided" note={d.which === 'draft' ? 'Rehearsing' : null}>
+    <Sec title="What has been decided" note={d.which === 'draft' ? 'Previewing' : null}>
       {d.rows.length > 0 && (
         <div className="sect-b">
           {d.rows.map(r => (r.link ? (
@@ -305,7 +305,7 @@ function Time({ m }) {
           {t.rows.map(r => <Row key={r.id + r.at + r.minutes} title={r.t} subtitle={`${r.daysTxt}, ${r.atTxt}`} value={r.minTxt} />)}
         </div>
       ) : (
-        <p className="pk-note">It claims no hours of its own in the week{t.which === 'draft' ? ' being rehearsed' : ''}.</p>
+        <p className="pk-note">It claims no hours of its own in the week{t.which === 'draft' ? ' being previewed' : ''}.</p>
       )}
       {t.shortTxt && <p className="sect-f">{t.shortTxt}</p>}
     </Sec>
@@ -321,7 +321,7 @@ function Sim({ m }) {
         {s.outcomes.map((o, i) => <Row key={'o' + i} title={o.label} subtitle={o.sub || null} value={o.txt} />)}
         {s.flags.map((f, i) => <Row key={'f' + i} title={f.text} subtitle={f.levelT} className={'ar-flag ' + f.level} />)}
       </div>
-      <p className="sect-f">{s.note} <Link to={ROUTES.simulate}>Open the rehearsal</Link></p>
+      <p className="sect-f">{s.note} <Link to={ROUTES.simulate}>Open the forecast</Link></p>
     </Sec>
   )
 }

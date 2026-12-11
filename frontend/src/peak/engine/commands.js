@@ -30,9 +30,9 @@ const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x)
 const clone = v => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)))
 const SOURCES = ['planner', 'mentor', 'review', 'you']
 export const SOURCE_T = {planner: 'The planner', mentor: 'Your mentor', review: 'Weekly review', you: 'You'}
-export const STATUS_T = {default: 'Not started', rehearsal: 'Rehearsing', live: 'Running'}
+export const STATUS_T = {default: 'Not started', rehearsal: 'Previewing', live: 'Running'}
 
-const NOT_LIVE = 'No plan is running yet. Start one from the Mentor first.'
+const NOT_LIVE = 'No plan is running yet. Start one from the Plan tab first.'
 
 // state.engine, whatever state it is in (an older test or a hand-edited state may lack it)
 function eng() {
@@ -221,7 +221,7 @@ export function draftFromApp({now = new Date()} = {}) {
     definition replaces the draft's (it is checked like any other). → {ok} | {error} */
 export function setDraftSim(sim, tuning, readiness, {config: tuned} = {}) {
   const E = eng()
-  if (!isObj(E.draft)) return {error: 'There is no draft to rehearse.'}
+  if (!isObj(E.draft)) return {error: 'There is no draft to forecast.'}
   if (tuned !== undefined) {
     const cfg = normConfig(tuned, E.person)
     if (!cfg) return {error: 'That definition cannot be used for this person.'}
@@ -244,7 +244,7 @@ export function goLiveBlock() {
   if (!d) return 'A few answers are missing before this plan can start.'
   if (d.stale) return 'Your answers changed since this plan was built. Build it again first.'
   const blocks = blockFlags(d.sim)
-  if (blocks.length) return `Rehearsal found something that has to be fixed first: ${String(blocks[0].text || 'see the rehearsal').replace(/\.$/, '')}.`
+  if (blocks.length) return `The forecast found something that has to be fixed first: ${String(blocks[0].text || 'see the forecast').replace(/\.$/, '')}.`
   return ''
 }
 

@@ -1,10 +1,8 @@
-// The engine's rehearsal of a definition: readiness and Start, the simulated first week, the
-// hours per area, the projections with their ranges, what it found and what it changed.
-// Everything shown is rehearsalModel() (peak/engine/tune.js); with a running plan, `review` is
-// reviewModel() (peak/engine/review.js) and adds the drift. This file only lays them out.
+// The parts of the Forecast page's workings (views/Forecast.jsx): the simulated first week, the
+// hours per area, where the change comes from, what the engine found and what it adjusted, and
+// last week against the forecast. Each takes rehearsalModel() (peak/engine/tune.js) or, for the
+// drift, reviewModel() (peak/engine/review.js). start() and again() are the page's two commands.
 import { Button } from '../../ui.jsx'
-import { Ring, RangeBar } from '../Vis.jsx'
-import SimChart from './SimChart.jsx'
 import { SecHead } from './QuickModel.jsx'
 import { toast } from '../../../peak/store.js'
 import { goLive, rehearse, actEngineReview } from '../../../peak/engine/index.js'
@@ -13,50 +11,19 @@ import { go } from '../../../lib/nav.js'
 const KINDS = [['sleep', 'Sleep'], ['work', 'Work'], ['train', 'Training'], ['meal', 'Meals'], ['focus', 'Focus'], ['read', 'Reading'], ['other', 'Other']]
 const kindOf = k => (k === 'commute' ? 'work' : KINDS.some(x => x[0] === k) ? k : 'other')
 
-function start() {
+export function start() {
   const r = goLive()
   if (r.error) return toast(r.error)
   toast('Plan started')
   go('today')
 }
-function again() {
+export function again() {
   const r = rehearse()
-  toast(r.error || (r.rounds ? 'Rehearsed again and adjusted' : 'Rehearsed again'))
-}
-
-// Readiness, what lowers it, and Start (or the one sentence why not).
-function Ready({ m }) {
-  const r = m.readiness
-  return (
-    <section className="card sm-ready" aria-label="Readiness">
-      <div className="sm-ready-h">
-        <Ring p={r.score / 100} c={r.c} size={72}><b className="sm-ready-n">{r.score}</b></Ring>
-        <div className="sm-ready-t">
-          <span className="sm-eyebrow">{m.which === 'draft' ? 'Readiness' : 'Readiness today'}</span>
-          <b className="sm-hl">{r.txt}</b>
-          {m.kept && <span className="pk-tiny">{m.kept.txt}, on the engine’s estimate.</span>}
-        </div>
-      </div>
-      {r.parts.length > 0 && (
-        <ul className="sm-parts" aria-label="What lowers it">
-          {r.parts.map(p => <li key={p.id}><span>{p.t}</span><b>−{p.minus}</b></li>)}
-        </ul>
-      )}
-      {m.which === 'draft' && (
-        <div className="sm-ready-a">
-          {m.blocked && <p className="small sm-blocked" role="status">{m.blocked}</p>}
-          <div className="sm-acts">
-            <Button variant="primary" disabled={!m.canStart} onClick={start}>Start</Button>
-            <Button variant="tinted" onClick={again}>Rehearse again</Button>
-          </div>
-        </div>
-      )}
-    </section>
-  )
+  toast(r.error || (r.rounds ? 'Forecast run again, and the plan adjusted' : 'Forecast run again'))
 }
 
 // The simulated first week: one 24-hour bar a day, starting at wake-up.
-function WeekStrip({ m }) {
+export function WeekStrip({ m }) {
   return (
     <section className="sect sm-sec" id="week1">
       <SecHead title="The first week" note="Each bar is 24 hours from wake-up" />
@@ -95,7 +62,7 @@ function WeekStrip({ m }) {
 }
 
 // Where the 168 hours go.
-function Budget({ m }) {
+export function Budget({ m }) {
   const b = m.budget
   return (
     <section className="sect sm-sec" id="hours">
@@ -114,34 +81,9 @@ function Budget({ m }) {
   )
 }
 
-function Projections({ m }) {
-  return (
-    <section className="sect sm-sec" id="proj">
-      <SecHead title={`After ${m.weeks} weeks`} note="Likely range" />
-      <div className="sm-tiles sm-tiles-r">
-        {m.projections.map(p => (
-          <div className="tile sm-tile" key={p.id}>
-            <span className="l">{p.label}</span>
-            <b className="v">{p.txt}</b>
-            <RangeBar now={p.now === null ? p.lo : p.now} lo={p.lo} hi={p.hi} />
-            <span className="pk-tiny">{p.sub}</span>
-          </div>
-        ))}
-      </div>
-      {m.chart && (
-        <div className="card sm-chartc">
-          <SimChart c={m.chart} name="Body weight" />
-          {m.energy && <p className="small sm-en">{m.energy}</p>}
-        </div>
-      )}
-      <p className="sect-f">{m.note}</p>
-    </section>
-  )
-}
-
 // What sits under the projections: early wins, what adds up, goals as arithmetic, the KPIs, the
 // areas' own figures and a sleep trade. Folded with the rest of the workings.
-function Breakdown({ m }) {
+export function Breakdown({ m }) {
   const any = m.firstBenefits.length || m.returns.length || m.gaps.length || m.kpis.length || m.figures.length || m.trade
   if (!any) return null
   return (
@@ -199,7 +141,7 @@ function Breakdown({ m }) {
 
 const LEVELS = [['block', 'Has to be fixed first', 'a'], ['warn', 'Worth knowing', 'l'], ['note', 'Notes', 's']]
 
-function Flags({ m }) {
+export function Flags({ m }) {
   return (
     <section className="sect sm-sec" id="found">
       <SecHead title="What the engine found" note={m.flags.n ? `${m.flags.n} in all` : ''} />
@@ -221,7 +163,7 @@ function Flags({ m }) {
   )
 }
 
-function Tuning({ m }) {
+export function Tuning({ m }) {
   if (m.which !== 'draft') return null
   return (
     <section className="sect sm-sec" id="tuned">
@@ -245,10 +187,10 @@ function Tuning({ m }) {
 }
 
 // With a running plan: last week against what was simulated, and what the engine has learned.
-function Drift({ r }) {
+export function Drift({ r }) {
   return (
     <section className="sect sm-sec" id="drift">
-      <SecHead title="Last week against the rehearsal" note={r.summary} />
+      <SecHead title="Last week against the forecast" note={r.summary} />
       <div className="card sm-drift">
         <ul>
           {r.drift.map(d => (
@@ -269,52 +211,5 @@ function Drift({ r }) {
         </div>
       </div>
     </section>
-  )
-}
-
-// m: rehearsalModel('draft' | 'live'); review: reviewModel() with a running plan.
-export default function Rehearsal({ m, review }) {
-  if (!m.simulated) {
-    return (
-      <section className="card sm-ready" aria-label="Rehearsal">
-        <b className="sm-hl">This plan has not been rehearsed yet</b>
-        <p className="small">{m.stale ? 'Your answers changed since it was built. Build it again from the Mentor.' : 'The engine runs it forward 12 weeks, fixes what does not fit, and shows you what it found.'}</p>
-        <div className="sm-acts">
-          {m.stale
-            ? <Button variant="tinted" onClick={() => go('mentor')}>Open the Mentor</Button>
-            : <Button variant="primary" onClick={again}>Rehearse it</Button>}
-        </div>
-      </section>
-    )
-  }
-  return (
-    <div className="sm-reh">
-      <div className="cols sm-cols">
-        <div>
-          <Ready m={m} />
-          <Flags m={m} />
-        </div>
-        <div>
-          <Projections m={m} />
-        </div>
-      </div>
-      <details className="fold" id="workings">
-        <summary>
-          <b>How it got there</b>
-          <span className="pk-tiny">{review && review.live ? 'Last week against the rehearsal, ' : ''}the first week hour by hour, hours a week, where the change comes from, what the engine adjusted</span>
-        </summary>
-        <div className="cols sm-cols">
-          <div>
-            {review && review.live && <Drift r={review} />}
-            <WeekStrip m={m} />
-            <Budget m={m} />
-          </div>
-          <div>
-            <Breakdown m={m} />
-            <Tuning m={m} />
-          </div>
-        </div>
-      </details>
-    </div>
   )
 }

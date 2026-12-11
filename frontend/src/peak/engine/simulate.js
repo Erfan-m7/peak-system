@@ -496,6 +496,8 @@ function returnRow(areaId, id, t, unit, perWeek, weeks, extra) {
  *   opts.weeks  the horizon (12); opts.from: the first date, 'YYYY-MM-DD' (today)
  *   opts.base   the person's baselines from their logs (peak/sim.js simBase()); assumed when left out
  *   opts.loadOf lib/muscles.js loadOf, for sets per muscle (left out: sets per session only)
+ *   opts.follow a what-if share of the plan kept (0.3 to 1): every step is kept at that rate and the
+ *               calories are hit on that share of days (left out: the person's own rates or the prior)
  *   opts.plays  the plays in place, from the playbook; or opts.playsFor(config) → the same, for a
  *               caller that simulates more than one definition (left out: playsInPlace())
  * → {weeks, from,
@@ -523,10 +525,12 @@ export function simulate(config, person, model, opts = {}) {
   const flag = (id, level, path, text, more) => flags.push(Object.assign({id, level, path, text}, more))
   const s = obj(cfg.sleep), t = obj(cfg.train), f = obj(cfg.food), d = obj(cfg.day)
   if (!isTime(s.wake) || !isTime(s.bed) || !isObj(cfg.train) || !isObj(cfg.food)) {
-    flag('no-definition', 'block', '', 'There is no complete plan to rehearse yet.')
+    flag('no-definition', 'block', '', 'There is no complete plan to forecast yet.')
     return {weeks, from, week1: [], budget: null, series: {weight: [], kept: [], sleep: [], load: []}, returns: [], outcomes: [], firstBenefits: [], flags, gaps: [], kpis: [], readiness: 0, readinessParts: [], note: NOTE}
   }
   const pol = normPolicy(cfg.policy, p.pace), cal = calibrated(m), g = geo(s)
+  // opts.follow: a share of the plan kept, 0.3 to 1, put in place of every step's own rate (what if)
+  const follow = fin(opts.follow) ? clamp(opts.follow, SIM_RULES.adherence.lo, 1) : null
   const B = baseOf(p, opts.base)
 
   /* the week */
@@ -636,13 +640,16 @@ export function simulate(config, person, model, opts = {}) {
   const en = energy(p, {days: days.length || undefined, steps: fin(t.steps) ? t.steps : undefined})
   const needAdj = cal && fin(m.needAdj) ? m.needAdj : 0, needKcal = (en ? en.need : fin(f.need) ? f.need : 0) + needAdj
   const range = needAdj ? SIM_RULES.needRangeCal : SIM_RULES.needRange
-  const perKg = 7 / PB.kcalPerKg, rate = (f.kcal - needKcal) * perKg, spread = range * perKg
+  // opts.follow (a what-if on the Forecast page): the target is eaten on that share of days, the
+  // need on the rest, so the change in weight scales with it
+  const eat = follow === null ? 1 : follow
+  const perKg = 7 / PB.kcalPerKg, rate = (f.kcal - needKcal) * perKg * eat, spread = range * perKg
   const weight = []
   for (let w = 0; w <= weeks; w++) weight.push({w, v: r2(B.kg + rate * w), lo: r2(B.kg + (rate - spread) * w), hi: r2(B.kg + (rate + spread) * w)})
 
   /* adherence */
   const steps = plannedSteps(cfg, p, sched), st = starts(cfg, p, m, steps), rates = obj(m.adherence)
-  const pOf = (id, w) => (cal && fin(rates[id]) ? clamp(rates[id], 0, 1) : priorAdherence(pol, st.extra, w))
+  const pOf = (id, w) => (follow !== null ? follow : cal && fin(rates[id]) ? clamp(rates[id], 0, 1) : priorAdherence(pol, st.extra, w))
   const total = steps.reduce((a, x) => a + x.n, 0) || 1
   const kept = []
   for (let w = 1; w <= weeks; w++) kept.push({w, v: r2(steps.reduce((a, x) => a + x.n * pOf(x.id, w), 0) / total)})

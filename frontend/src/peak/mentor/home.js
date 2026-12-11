@@ -301,7 +301,7 @@ function planModel(live) {
   })
   return {
     which: m.which, live, built: m.built, sections,
-    note: live ? 'Tap a value to see why it is set that way, or to change it.' : 'The plan being rehearsed. To change it, change your answers and build it again.',
+    note: live ? 'Tap a value to see why it is set that way, or to change it.' : 'The plan being previewed. To change it, change your answers and build it again.',
   }
 }
 const SECTION_NOTE = {
@@ -347,10 +347,10 @@ export function mentorHomeModel({now = new Date()} = {}) {
   let line = 'Not started. The app runs on its defaults.', sub = ''
   if (live) {
     line = `Running since ${day(E.live.built)}${E.live.days ? ` (${plural(E.live.days, 'day')})` : ''}.`
-    sub = d ? (d.stale ? 'A new plan is drafted beside it, from older answers.' : 'A new plan is drafted beside it. See the Rehearsal.') : ''
+    sub = d ? (d.stale ? 'A new plan is drafted beside it, from older answers.' : 'A new plan is drafted beside it. See the Forecast.') : ''
   } else if (status === 'rehearsal' && d) {
-    line = d.stale ? 'Rehearsing. Your answers changed since this plan was built.' : d.simulated ? `Rehearsing. Readiness ${d.readiness} of 100.` : 'A plan is built and not rehearsed yet.'
-    sub = d.stale ? 'Build it again from your profile.' : E.blocked || 'Read the rehearsal, then start it there.'
+    line = d.stale ? 'Previewing. Your answers changed since this plan was built.' : d.simulated ? `Previewing. Readiness ${d.readiness} of 100.` : 'A plan is built and not forecast yet.'
+    sub = d.stale ? 'Build it again from your profile.' : E.blocked || 'Read the forecast, then start it there.'
   }
   const cal = calibrationModel({now})
   const rows = ch.history.map(c => historyRow(c, now))
@@ -366,7 +366,7 @@ export function mentorHomeModel({now = new Date()} = {}) {
     first: status === 'default' ? {
       lead: [
         'The Mentor is where you tell the engine who you are and what you want, see what it has decided and why, and change it.',
-        'It builds a plan from your answers and rehearses it for twelve weeks before anything in the app changes.',
+        'It builds a plan from your answers and forecasts it twelve weeks ahead before anything in the app changes.',
       ],
       seed: hasHistory(),
       known: !!who, missing: PROFILE_REQUIRED.filter(r => miss.includes(r.id)),
@@ -378,7 +378,7 @@ export function mentorHomeModel({now = new Date()} = {}) {
     history: {rows, first: rows.slice(0, 5), rest: rows.slice(5)},
     links: [
       {v: 'playbook', t: 'Playbook', sub: 'What to do first across every area, and why'},
-      {v: 'simulate', t: 'Rehearsal', sub: live ? 'Your running plan, simulated from today' : 'The plan run forward before it starts'},
+      {v: 'simulate', t: 'Forecast', sub: live ? 'Where your plan lands in 12 weeks' : 'Where the new plan lands, before it starts'},
       {v: 'profile', t: 'Profile', sub: 'Who you are and what you want'},
       {v: 'week', t: 'Week', sub: 'The scorecard, the review and next week'},
     ],

@@ -10,13 +10,14 @@ const SR = { position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, 
 const TABS = [
   { k: 'today', icon: 'checkCircle', label: 'Today' },
   { k: 'mentor', icon: 'clipboard', label: 'Plan' },
+  { k: 'forecast', icon: 'chartLine', label: 'Forecast' },
   { k: 'system', icon: 'network', label: 'System' },
 ]
 
 // where each tab opens: System opens on its hub, not on one of its pages
-const ROOT = { today: ROUTES.today, mentor: ROUTES.mentor, system: ROUTES.hub }
+const ROOT = { today: ROUTES.today, mentor: ROUTES.mentor, forecast: ROUTES.simulate, system: ROUTES.hub }
 
-// Three equal tabs: Today · Plan · System (the Mentor itself is the floating button, MentorFab) (which tab a path belongs to: tabOf in lib/nav.js).
+// Four equal tabs: Today · Plan · Forecast · System (the Mentor itself is the floating button, MentorFab) (which tab a path belongs to: tabOf in lib/nav.js).
 //
 // A guided workout in progress (state.gym.active) adds an orange "Resume" pill at the end of the
 // bar on every page but the workout itself. It lives inside the bar, so it never covers the page.

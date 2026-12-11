@@ -45,7 +45,6 @@ export const SYSTEM_PAGES = {
   gym: {t: 'Gym', v: 'gym', on: ['gym']},
   areas: {t: 'Areas', v: 'areas', on: ['areas']},
   playbook: {t: 'Playbook', v: 'playbook', on: ['playbook']},
-  simulate: {t: 'Rehearsal', v: 'simulate', on: ['simulate']},
   character: {t: 'Identity', v: 'character', on: ['character']},
   know: {t: 'Evidence', v: 'protocol', on: ['protocol', 'verdicts']},
 }
@@ -164,17 +163,17 @@ const UP = {
   muscle:       {today: ['session', 'targets'], system: ['since', 'domains'], nav: ['gym']},
   strength:     {today: ['session', 'targets'], system: ['since', 'momentum'], nav: ['gym']},
   fitness:      {today: ['session', 'water'], system: ['domains', 'rhythm'], nav: ['gym']},
-  mind:         {today: ['insights', 'adjust'], system: ['experiments', 'rhythm', 'map'], nav: ['know', 'simulate']},
+  mind:         {today: ['insights', 'adjust'], system: ['experiments', 'rhythm', 'map'], nav: ['know', 'playbook']},
   sleep:        {today: ['adjust', 'insights'], system: ['sleep', 'rhythm'], nav: ['areas']},
   mood:         {today: ['insights'], system: ['rhythm', 'map'], nav: ['areas']},
   social:       {today: ['insights'], system: ['map', 'domains'], nav: ['areas', 'character']},
-  career:       {today: ['insights', 'adjust'], system: ['experiments', 'season'], nav: ['know', 'simulate']},
+  career:       {today: ['insights', 'adjust'], system: ['experiments', 'season'], nav: ['know', 'playbook']},
   // identities
   athlete:      {today: ['session', 'water'], system: ['domains', 'since'], nav: ['gym']},
   shredded:     {today: ['targets', 'water'], system: ['since', 'momentum'], nav: ['gym']},
   strong:       {today: ['session', 'targets'], system: ['since', 'momentum'], nav: ['gym']},
-  intellectual: {today: ['insights', 'adjust'], system: ['experiments', 'rhythm', 'map'], nav: ['know', 'simulate']},
-  builder:      {today: ['insights', 'adjust'], system: ['season', 'experiments'], nav: ['simulate', 'know']},
+  intellectual: {today: ['insights', 'adjust'], system: ['experiments', 'rhythm', 'map'], nav: ['know', 'playbook']},
+  builder:      {today: ['insights', 'adjust'], system: ['season', 'experiments'], nav: ['playbook', 'know']},
   calm:         {today: ['insights'], system: ['rhythm', 'sleep'], nav: ['areas']},
 }
 

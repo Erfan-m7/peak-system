@@ -48,7 +48,7 @@ export default function Setup() {
       {/* the longer way in: the Mentor's intake. The quick form below works exactly as it always has. */}
       <section className="card mn-setup" aria-labelledby="mn-setup-h">
         <b id="mn-setup-h">Set up with your Mentor</b>
-        <p>Tell it who you are and what you want. It builds a plan for your whole week and rehearses it before it starts.</p>
+        <p>Tell it who you are and what you want. It builds a plan for your whole week and forecasts it before it starts.</p>
         <Link className="btn tinted" to={ROUTES.profile}><span>Start the set-up</span></Link>
       </section>
       <h2 className="mn-quick">Quick start</h2>

@@ -27,9 +27,9 @@ export const PAGES = [
   { path: ROUTES.playbook, title: 'Playbook',
     what: 'Habits and techniques ranked by how much they return for the time they take: what to do now, what comes next, and what is worth switching on.',
     try: 'Tap Why this on a play to see the evidence, the cost and when it pays off.' },
-  { path: ROUTES.simulate, title: 'Rehearsal',
-    what: 'A practice run: the engine plays the plan forward 12 weeks on a simulated version of this person to check it holds up, then compares real weeks against it.',
-    try: 'Scroll to What if and pick a change to see where it leads by day 90.' },
+  { path: ROUTES.simulate, title: 'Forecast',
+    what: 'Where the plan takes this person in 12 weeks: weight, strength, energy and sleep, week by week. The engine checks the plan here before it guides anyone.',
+    try: 'Tap a different “How much of the plan you keep” share and watch every number move.' },
   { path: ROUTES.character, title: 'Identity',
     what: 'The person this plan is meant to make, written out: their day, their week, their rules and what they won’t do. The engine checks how well the rules are kept.',
     try: 'Look at Weakest to see the rule that slips most often.' },
@@ -50,10 +50,10 @@ export const PAGES = [
     try: 'Look at the scores by area to see which part of life is lagging.' },
   { path: ROUTES.hub, title: 'System',
     what: 'Everything the engine runs for this person, one tile each, with its number now.',
-    try: 'Open Rehearsal to see the plan played forward 12 weeks.' },
+    try: 'Open the Forecast tab to see where the plan lands in 12 weeks.' },
 ]
 
-export const TOUR = [ROUTES.today, ROUTES.mentor, ROUTES.week, ROUTES.hub, ROUTES.simulate,
+export const TOUR = [ROUTES.today, ROUTES.mentor, ROUTES.simulate, ROUTES.week, ROUTES.hub,
   ROUTES.areas, ROUTES.playbook, ROUTES.gym, ROUTES.character]
 
 const matches = (path, page) => page.path.endsWith('/') ? path.startsWith(page.path) : path === page.path || path.startsWith(page.path + '/')

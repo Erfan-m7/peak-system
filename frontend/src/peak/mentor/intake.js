@@ -177,7 +177,7 @@ function goalsOf(p, cfg) {
     rows, max: n, maxLen: DB.goal, where: live ? 'plan' : 'answers',
     stretchHint: STRETCH_HINT,
     note: live ? 'These are the goals of your running plan. A change here is recorded in your history; re-planning never touches them.'
-      : 'A date is optional. Rehearsal judges whether the week fits, never the size of a goal.',
+      : 'A date is optional. The forecast judges whether the week fits, never the size of a goal.',
   }
 }
 
@@ -224,7 +224,7 @@ export function intakeModel() {
     ? {kind: 'replan', label: 'Re-plan', can: !missing.length, line: 'Changed an answer? Re-plan files what differs as proposals. Nothing moves until you accept.'}
     : {
       kind: 'build', label: d ? 'Build it again' : 'Build my plan', can: !missing.length,
-      line: missing.length ? `Still needed: ${missing.map(m => m.t.toLowerCase()).join(', ')}.` : d && !d.stale ? 'A plan is built and waiting in the Rehearsal.' : 'Ready. The plan is rehearsed first; nothing changes until you start it.',
+      line: missing.length ? `Still needed: ${missing.map(m => m.t.toLowerCase()).join(', ')}.` : d && !d.stale ? 'A plan is built and waiting on the Forecast tab.' : 'Ready. The plan is forecast first; nothing changes until you start it.',
     }
   return {
     status, live, known: !!who,
@@ -393,7 +393,7 @@ function answersFor(rows) {
 
 /* ---------- the footer ---------- */
 
-/** Build my plan: a draft from the answers, rehearsed. The view then opens the Rehearsal page,
+/** Build my plan: a draft from the answers, rehearsed. The view then opens the Forecast tab,
     where Start is. → {ok: true, readiness, canStart} | {error, missing?: [{id, t}]} */
 export function actBuild(opts) {
   const d = draft(opts)

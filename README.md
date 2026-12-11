@@ -2,7 +2,7 @@
 
 Peak System is a self-hosted personal life-system app. At its centre is an engine that holds a
 model of you and one plan for your week (sleep, food, training, work, focus, reading and up to
-eighteen life areas), rehearses that plan in simulation before it changes anything, and then runs
+eighteen life areas), forecasts that plan in simulation before it changes anything, and then runs
 your day as a timeline, reviews your week against what it expected, and proposes changes. You talk
 to it through the Mentor. It also shows how sleep, training, food, focus, mood and people affect
 each other in your own logs, and keeps a gym section with a program, guided workouts and an
@@ -15,46 +15,54 @@ Gym section. See [Licence and attribution](#licence-and-attribution).
 
 <p>
   <img src="assets/screenshots/today.png" alt="Today: the day as a timeline, with Done on the current step" width="195">
-  <img src="assets/screenshots/mentor.png" alt="Mentor: the mission, the engine state, a conversation and a proposal waiting for a decision" width="195">
-  <img src="assets/screenshots/profile.png" alt="Profile: the intake the plan is built from" width="195">
-  <img src="assets/screenshots/week.png" alt="Week: your lead measures and the scorecard" width="195">
+  <img src="assets/screenshots/plan.png" alt="Plan: the mission, the engine state and a change waiting for a decision" width="195">
+  <img src="assets/screenshots/forecast.png" alt="Forecast: where the plan lands in 12 weeks, at the share of it you keep" width="195">
+  <img src="assets/screenshots/mentor.png" alt="The Mentor, opened from the round button over any page" width="195">
 </p>
 
 <p>
-  <img src="assets/screenshots/system.png" alt="System overview: the system score and since you started" width="195">
-  <img src="assets/screenshots/rehearsal.png" alt="Rehearsal: readiness and last week against what the engine expected" width="195">
+  <img src="assets/screenshots/forecast-try.png" alt="Forecast, Try a change: 200 kcal more a day, simulated beside the forecast" width="195">
+  <img src="assets/screenshots/system.png" alt="System: one tile per page with its number now" width="195">
+  <img src="assets/screenshots/week.png" alt="Week: your lead measures and the scorecard" width="195">
+  <img src="assets/screenshots/profile.png" alt="Profile: the intake, each part summed up in a line" width="195">
+</p>
+
+<p>
   <img src="assets/screenshots/playbook.png" alt="Playbook: what to do first, ranked by cost and how soon it pays" width="195">
   <img src="assets/screenshots/areas.png" alt="Areas: eighteen life areas in six groups" width="195">
+  <img src="assets/screenshots/career.png" alt="An area page: Career, with its signals and lead measures" width="195">
+  <img src="assets/screenshots/gym.png" alt="Gym: the next session and the generated program" width="195">
 </p>
 
 <p>
-  <img src="assets/screenshots/career.png" alt="An area page: Career, with its signals and lead measures" width="195">
-  <img src="assets/screenshots/gym.png" alt="Gym: the next session and the generated program" width="195">
   <img src="assets/screenshots/for-you.png" alt="Gym, For you: exercises picked for your goal" width="195">
   <img src="assets/screenshots/workout.png" alt="A guided workout with the animated demo" width="195">
 </p>
 
 <p>
-  <img src="assets/screenshots/desktop-mentor.png" alt="The Mentor on a desktop, light theme" width="266">
-  <img src="assets/screenshots/desktop-rehearsal.png" alt="Rehearsal on a desktop, light theme" width="266">
+  <img src="assets/screenshots/desktop-forecast.png" alt="The Forecast on a desktop, light theme" width="266">
+  <img src="assets/screenshots/desktop-plan.png" alt="Plan on a desktop, light theme" width="266">
   <img src="assets/screenshots/desktop-today.png" alt="Today on a desktop, light theme" width="266">
 </p>
 
-The screenshots show a plan running for a seeded three-week test person
-(`frontend/src/peak/testing/fixture.js`), not a real person's data: phones at 390 × 844 in the dark
-theme, desktop at 1280 wide in the light theme. The Mentor's reply in them is a scripted test reply.
+The screenshots show a plan running for the made-up person of the sample build
+(`npm run build:demo`, seeded by `frontend/src/peak/demo.js` from a three-week test fixture), not a
+real person's data: phones at 390 × 844 in the dark theme, desktop at 1280 wide in the light theme.
+The Mentor's reply in them is a recorded example. The workout screenshot is from before the Forecast
+tab was added.
 
 ## What is in it
 
-The tab bar has three tabs: Today, Plan and System. The Mentor is the round green button above
+The tab bar has four tabs: Today, Plan, Forecast and System. The Mentor is the round green button above
 the tab bar on every page: it opens the conversation over whatever you are looking at. Settings is
 behind the gear in every page header.
 
 | Tab | What it does |
 | --- | --- |
 | **Today** | The first visit is the setup screen: "Set up with your Mentor" (below), or Quick start, which asks you to pick two or three life areas and enter weight, height, bedtime and wake time. After that it is the day as a timeline with the current step open (Done, Skip, Why), a ring counting steps done, and a Recover / Steady / Push label worked out from last night's sleep, today's energy and mood, last night's drinks, yesterday's stress and back-to-back training. Below: a water counter, today's lifting targets with a button into the guided workout, adjustments proposed for today with their reasons, and a close-the-day box where you type (or dictate) a note that is turned into check-in values. With a plan running, the day follows the plan (bedtime, meals, focus and reading blocks, the steps of each area that is on), a KPI tracker sits under the timeline and a card shows the day's food and step targets. "Arrange this page" reorders and hides cards. Picking an earlier day shows that day's log instead. |
-| **Plan** | Three pages. **Plan**: your mission, the engine's state (not started, rehearsing, running), the proposals waiting for you (each with what it would change over a simulated four weeks), and your plan as four tiles (Food, Sleep, Training, Your day) that open to each value and why it is set that way (editable while it runs). Under More: identity, each area's values, the engine's settings, the layout and the history of changes, any of which can be reverted. **Week**: a scorecard of the last seven days per area, the week's KPIs, next week's plan (training days and time, bedtime, drinks, one priority) prefilled for one-tap confirmation, one 7-day experiment measured against your previous two weeks, the weekly review (with a plan running, also the engine's review), the plan as a downloadable calendar file (`.ics`) and an optional weekly money check. **Profile**: the intake. |
-| **System** | Opens on a hub: one tile per page with its number now. Seven pages. **Progress**: a system score, the current season and its three priorities, a map of links found in your own days ("goes with, not causes"), a score per domain, experiments, energy rhythm, sleep, then-versus-now and a balance radar. **Gym**: see [Gym](#gym). **Areas**: eighteen life areas in six groups (Body, Mind, Edge, Work, People, Self), each with what the engine knows about you there, what it has decided, the hours it takes in your week, its plays and KPIs, and where the engine stops. The original eight (Sleep, Training, Food, Focus, Mood, People, Limits, Presentation) also keep their goal, coaching insights from your logs, if-then plan, chart and evidence; People adds "who to see" and Presentation the photo skin check. **Playbook**: what to start first across every area. **Rehearsal**: the plan run forward, then a quick what-if model with research-based ranges at 30, 90 or 180 days, and the AI twin. **Identity**: who you are becoming, the rules you live by and how many you kept over 14 days. **Evidence**: the habits ranked by return, and Claims, where you type something you heard ("cold showers raise testosterone") and get it checked against the built-in guide and your data. |
+| **Plan** | Three pages. **Plan**: your mission, the engine's state (not started, previewing, running), the proposals waiting for you (each with what it would change over a simulated four weeks), and your plan as four tiles (Food, Sleep, Training, Your day) that open to each value and why it is set that way (editable while it runs). Under More: identity, each area's values, the engine's settings, the layout and the history of changes, any of which can be reverted. **Week**: a scorecard of the last seven days per area, the week's KPIs, next week's plan (training days and time, bedtime, drinks, one priority) prefilled for one-tap confirmation, one 7-day experiment measured against your previous two weeks, the weekly review (with a plan running, also the engine's review), the plan as a downloadable calendar file (`.ics`) and an optional weekly money check. **Profile**: the intake. |
+| **Forecast** | Where the plan takes you in 12 weeks, in one sentence with a date ("By March 5: about 66.6 kg (−4.3), 12–25% stronger, more energy"). Pick how much of the plan you expect to keep (50%, 65%, your likely share from your own logs, 80%, 95%) and every number moves: body weight, strength, energy, sleep and mood with their ranges, the weight path, and week by week what shows up when (the first benefits, the weight range at weeks 1, 2, 4, 8 and 12). What to watch comes next, then **Try a change**: eat 200 kcal less or more, bed 30 minutes earlier, 2,000 more steps, each simulated beside the forecast at the same share kept, with a refusal and its reason when the plan's limits do not allow it, and "Make this part of my plan" to apply it as your own revertible change. Folded under How the forecast works: last week against the forecast, the first week hour by hour, where your 168 hours go, where the change comes from and what the engine adjusted. A plan being previewed gets Start here. With no plan, the research-based what-if model and the AI twin. |
+| **System** | Opens on a hub: one tile per page with its number now. Six pages. **Progress**: a system score, the current season and its three priorities, a map of links found in your own days ("goes with, not causes"), a score per domain, experiments, energy rhythm, sleep, then-versus-now and a balance radar. **Gym**: see [Gym](#gym). **Areas**: eighteen life areas in six groups (Body, Mind, Edge, Work, People, Self), each with what the engine knows about you there, what it has decided, the hours it takes in your week, its plays and KPIs, and where the engine stops. The original eight (Sleep, Training, Food, Focus, Mood, People, Limits, Presentation) also keep their goal, coaching insights from your logs, if-then plan, chart and evidence; People adds "who to see" and Presentation the photo skin check. **Playbook**: what to start first across every area. **Identity**: who you are becoming, the rules you live by and how many you kept over 14 days. **Evidence**: the habits ranked by return, and Claims, where you type something you heard ("cold showers raise testosterone") and get it checked against the built-in guide and your data. |
 
 Settings holds the profile numbers, theme, accent colour and body diagram, the account, the
 engine's status (with Stop), whether Claude is available, and the data tools: full backup and
@@ -75,11 +83,11 @@ you. The engine takes over when you start a plan, and only then.
    need, reading, and a pace (gentle, steady or hard). Each area can ask a few questions of its
    own, and you can write a mission and goals. "Start from what the app already knows" fills in
    what your existing data can answer.
-2. **Rehearse.** "Build my plan" turns the answers into one plan for the whole week: wake and bed
+2. **Forecast.** "Build my plan" turns the answers into one plan for the whole week: wake and bed
    times, calories, protein and water, a training split and program, focus and reading blocks
    around your work, rules and a season, and which areas to work on first. The engine then runs
    it forward 12 weeks in simulation, adjusts what does not fit within fixed limits, and shows
-   the result on the Rehearsal page: the first week hour by hour, where your 168 hours go, what it
+   the result on the Forecast tab: the first week hour by hour, where your 168 hours go, what it
    found, what it changed and why, projected ranges, and a readiness score. A plan with a problem
    it could not fix cannot start.
 3. **Start.** The rest of the app follows the plan: Today's timeline, the targets, the Gym
@@ -144,10 +152,10 @@ With `ANTHROPIC_API_KEY` set on the server, signed-in users get:
 | Feature | Where | Without Claude |
 | --- | --- | --- |
 | Day-note parsing | Today, close-the-day box | A rule-based reader in the browser logs the fields it reads reliably |
-| Mentor conversation | Mentor → Plan | The conversation box shows one line saying it needs Claude. Everything else on the Mentor works through forms and buttons: the intake, building and rehearsing, starting, editing values, accepting, declining and reverting, re-planning, the weekly review. A sleep trade, a course to weigh and a reverse-engineered goal path can only be filed from the conversation. |
+| Mentor conversation | Mentor → Plan | The conversation box shows one line saying it needs Claude. Everything else on the Mentor works through forms and buttons: the intake, building and forecasting, starting, editing values, accepting, declining and reverting, re-planning, the weekly review. A sleep trade, a course to weigh and a reverse-engineered goal path can only be filed from the conversation. |
 | Course lookup on the web (also needs `AI_WEB_SEARCH=1` on the server) | Mentor conversation, course questions | Off by default, and without it Claude gives prices and dates as estimates that may be out of date, and puts the current price, the dates and the recognition on the list of what to verify before paying. |
-| AI twin (a profile built from text or screenshots you choose to give it) | System → Rehearsal | A "Needs Claude" note in its place |
-| "Simulate anything" on the twin | System → Rehearsal | The quick model still works; free-text simulation needs Claude |
+| AI twin (a profile built from text or screenshots you choose to give it) | Forecast, before a plan exists | A "Needs Claude" note in its place |
+| "Simulate anything" on the twin | Forecast, before a plan exists | The quick model still works; free-text simulation needs Claude |
 | Claim check with tools | System → Know → Claims | The closest entries in the built-in guide are shown |
 | Skin check from photos | System → Areas → Presentation | A "Needs Claude" note in its place |
 | "Plan with Claude" for the week's people | System → Areas → People | Not shown; the rule-based "who to see" list still works |

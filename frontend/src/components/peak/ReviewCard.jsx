@@ -68,7 +68,7 @@ export default function ReviewCard({ n }) {
         <div className="td-rvnext td-rveng">
           <span className="pk-ibadge"><Icon name="chartLine" /></span>
           <div className="pk-ib">
-            <span className="pk-tiny">Against the rehearsal</span>
+            <span className="pk-tiny">Against the forecast</span>
             <b>{eng.summary}</b>
             {eng.drift.filter(d => d.off).map(d => <span className="pk-tiny" key={d.id}>{d.txt}</span>)}
             {eng.trade.text && <span className="pk-tiny">{eng.trade.text}</span>}

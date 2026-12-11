@@ -106,7 +106,7 @@ export default function Settings() {
   // the engine: its state in one line, and the way to stop following a plan
   const eng = engineHomeModel()
   const doStop = () => confirmSheet({
-    title: eng.status === 'live' ? 'Stop the engine?' : 'Drop the plan being rehearsed?',
+    title: eng.status === 'live' ? 'Stop the engine?' : 'Drop the plan being previewed?',
     message: eng.status === 'live'
       ? 'Today goes back to its fixed day and the plan’s calorie, protein and step targets are dropped. Your bedtime, training days, rules, areas and program stay as the plan last set them, and you edit them directly again. Nothing you logged is lost; your answers and the history of changes stay, and you can build a plan again from the Mentor.'
       : 'The plan that was built is dropped. Nothing in the app was following it yet, nothing you logged is lost, and your answers stay.',
@@ -197,11 +197,11 @@ export default function Settings() {
 
     <Section title="Engine" footer={eng.status === 'live' ? 'While a plan runs, changes to the profile above are recorded in your Mentor’s history.' : 'With no plan running the app behaves as it always has.'}>
       <Row icon="chartLine" iconTint={eng.status === 'live' ? 'var(--acc)' : 'var(--grey)'} title="Status"
-        subtitle={eng.status === 'live' ? `Following your plan for ${eng.live.days} ${eng.live.days === 1 ? 'day' : 'days'}` : eng.status === 'rehearsal' ? 'A plan is being rehearsed. Nothing follows it yet' : 'No plan. The app runs on its defaults'}
+        subtitle={eng.status === 'live' ? `Following your plan for ${eng.live.days} ${eng.live.days === 1 ? 'day' : 'days'}` : eng.status === 'rehearsal' ? 'A plan is being previewed. Nothing follows it yet' : 'No plan. The app runs on its defaults'}
         value={eng.statusTxt} />
       <Row icon="sparkles" iconTint="var(--purple)" title="Open your Mentor" subtitle="Your answers, your plan and every change to it" accessory="chevron" onClick={() => navigate(ROUTES.mentor)} />
       {eng.status !== 'default' && (
-        <Row icon="xmark" iconTint="var(--red)" title="Stop the engine" subtitle={eng.status === 'live' ? 'Back to the defaults. Nothing logged is lost' : 'Drop the plan being rehearsed'} danger onClick={doStop} />
+        <Row icon="xmark" iconTint="var(--red)" title="Stop the engine" subtitle={eng.status === 'live' ? 'Back to the defaults. Nothing logged is lost' : 'Drop the plan being previewed'} danger onClick={doStop} />
       )}
     </Section>
 

@@ -24,7 +24,7 @@ import Mentor from './views/Mentor.jsx'
 import Week from './views/Week.jsx'
 import System from './views/System.jsx'
 import SystemHub from './views/SystemHub.jsx'
-import Simulate from './views/Simulate.jsx'
+import Forecast from './views/Forecast.jsx'
 import Character from './views/Character.jsx'
 import Areas from './views/Areas.jsx'
 import Area from './views/Area.jsx'
@@ -113,7 +113,7 @@ function Shell() {
                 <Route path={ROUTES.workout} element={<Workout />} />
                 <Route path={ROUTES.areas} element={<Areas />} />
                 <Route path={ROUTES.playbook} element={<Playbook />} />
-                <Route path={ROUTES.simulate} element={<Simulate />} />
+                <Route path={ROUTES.simulate} element={<Forecast />} />
                 <Route path={ROUTES.character} element={<Character />} />
                 <Route path="/area/:id" element={<Area />} />
                 <Route path={ROUTES.protocol} element={<Protocol />} />

@@ -426,7 +426,7 @@ function simModel(a, cfg, which) {
   flags = flags.map(cleanFlag).filter(Boolean).slice(0, 6)
   outcomes = outcomes.map(cleanOutcome).filter(Boolean).slice(0, 6)
   if (!flags.length && !outcomes.length) return null
-  return {source, sourceT: source === 'rehearsal' ? 'From the last rehearsal' : 'From the plan as it stands', flags, outcomes, note: 'Projections are ranges worked out from your own numbers, not promises.'}
+  return {source, sourceT: source === 'rehearsal' ? 'From the last forecast' : 'From the plan as it stands', flags, outcomes, note: 'Projections are ranges worked out from your own numbers, not promises.'}
 }
 
 /* ---------- one area's page ---------- */
@@ -475,7 +475,7 @@ export function areaPageModel(id, {now = new Date()} = {}) {
     decided: {
       which, rows: decided,
       note: !a.built ? '' : which === 'live' ? (decided.length ? 'Each value is checked before it changes, and every change is kept in your history.' : 'Nothing to decide here beyond whether it is on.')
-        : which === 'draft' ? 'From the plan being rehearsed. It can be changed once the plan is running.'
+        : which === 'draft' ? 'From the plan being previewed. It can be changed once the plan is running.'
           : 'Nothing is decided here until a plan is running.',
     },
     time: a.built ? areaWeekModel(id) : null,

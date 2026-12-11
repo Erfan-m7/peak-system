@@ -462,7 +462,7 @@ export function engineTools({onPropose, maxProposals = PROPOSALS_PER_TURN} = {})
 
   return [
     tool('get_person', 'What the engine knows about the person: body, objectives, work and training pattern, sleep need, pace, and their answers to each area’s questions. Read it before tailoring anything.', none, getPerson),
-    tool('get_definition', 'The plan the engine runs (or the draft being rehearsed). With no input: every value as text, by section. With group (food, sleep, train, day, identity, areas, policy, layout), and for "areas" an area id: the values themselves and the reason beside each.',
+    tool('get_definition', 'The plan the engine runs (or the draft being previewed). With no input: every value as text, by section. With group (food, sleep, train, day, identity, areas, policy, layout), and for "areas" an area id: the values themselves and the reason beside each.',
       {type: 'object', properties: {group: {type: 'string'}, area: {type: 'string', description: 'An area id, e.g. "career".'}}}, getDefinition),
     tool('get_status', 'Where the engine stands today: running or not, readiness and the flags of the latest simulation, goal gaps as arithmetic, a running sleep trade, what it has learned from the logs, last week against what was simulated, and the proposals already waiting (never file one of those again).', none, getStatus),
     tool('get_logs', 'The person’s logs, newest first, as numbers and ids: sleep times, weight, check-in fields, lifts, steps ticked. Up to 28 days. Read them before saying anything about how the plan is going.',

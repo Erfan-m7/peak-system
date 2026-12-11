@@ -14,7 +14,7 @@ export const ROUTES = {
   mentor: '/mentor', profile: '/mentor/profile', week: '/mentor/week',
   hub: '/system', system: '/system/progress', you: '/system/progress',
   gym: '/system/gym', workout: '/system/gym/workout',
-  areas: '/system/areas', playbook: '/system/playbook', simulate: '/system/simulate', character: '/system/character',
+  areas: '/system/areas', playbook: '/system/playbook', simulate: '/forecast', character: '/system/character',
   protocol: '/system/know', know: '/system/know/claims', verdicts: '/system/know/claims',
   settings: '/settings',
 }
@@ -26,6 +26,7 @@ export const areaPath = id => '/area/' + encodeURIComponent(id)
 // start URL, bookmarks) to where the page lives now.
 export const REDIRECTS = {
   '/week': ROUTES.week,
+  '/system/simulate': ROUTES.simulate,
   '/gym': ROUTES.gym,
   '/gym/workout': ROUTES.workout,
   '/know': ROUTES.protocol,
@@ -63,6 +64,7 @@ export function tabOf(pathname) {
   const under = base => p === base || p.startsWith(base + '/')
   if (p === ROUTES.today) return 'today'
   if (under(ROUTES.mentor)) return 'mentor'
+  if (under(ROUTES.simulate)) return 'forecast'
   if (under(ROUTES.hub) || p.startsWith('/area/')) return 'system'
   return null
 }

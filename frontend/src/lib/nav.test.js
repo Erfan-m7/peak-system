@@ -12,14 +12,14 @@ describe('ROUTES', () => {
       mentor: '/mentor', profile: '/mentor/profile', week: '/mentor/week',
       hub: '/system', system: '/system/progress', you: '/system/progress',
       gym: '/system/gym', workout: '/system/gym/workout',
-      areas: '/system/areas', playbook: '/system/playbook', simulate: '/system/simulate', character: '/system/character',
+      areas: '/system/areas', playbook: '/system/playbook', simulate: '/forecast', character: '/system/character',
       protocol: '/system/know', know: '/system/know/claims', verdicts: '/system/know/claims',
       settings: '/settings',
     })
   })
   it('redirects every path from before the three tabs', () => {
     expect(REDIRECTS).toEqual({
-      '/week': '/mentor/week', '/gym': '/system/gym', '/gym/workout': '/system/gym/workout',
+      '/week': '/mentor/week', '/system/simulate': '/forecast', '/gym': '/system/gym', '/gym/workout': '/system/gym/workout',
       '/know': '/system/know', '/know/claims': '/system/know/claims',
     })
     const live = Object.values(ROUTES)
@@ -81,7 +81,8 @@ describe('tabOf', () => {
   it('knows the tab of every route', () => {
     expect(tabOf('/today')).toBe('today')
     for (const p of ['/mentor', '/mentor/profile', '/mentor/week', '/mentor/']) expect(tabOf(p)).toBe('mentor')
-    for (const p of ['/system', '/system/gym', '/system/gym/workout', '/system/areas', '/system/simulate', '/system/character', '/system/know', '/system/know/claims', '/area/sleep']) {
+    for (const p of ['/forecast', '/system/simulate']) expect(tabOf(p)).toBe('forecast')
+    for (const p of ['/system', '/system/gym', '/system/gym/workout', '/system/areas', '/system/character', '/system/know', '/system/know/claims', '/area/sleep']) {
       expect(tabOf(p)).toBe('system')
     }
   })

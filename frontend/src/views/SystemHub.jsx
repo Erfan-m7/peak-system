@@ -1,5 +1,5 @@
-// The System tab's front page: one tile per page (Progress, Gym, Areas, Playbook, Rehearsal,
-// Identity, Evidence), each with what it is for and its number now. The model is
+// The System tab's front page: one tile per page (Progress, Gym, Areas, Playbook, Identity,
+// Evidence), each with what it is for and its number now. The model is
 // peak/hub.js systemHubModel(); every page beneath has a way back here.
 import { Link } from 'react-router-dom'
 import Header from '../components/Header.jsx'

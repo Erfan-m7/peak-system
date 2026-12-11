@@ -57,7 +57,7 @@ function Top({ m }) {
             <ul>{m.learned.lines.slice(1).map(t => <li key={t}>{t}</li>)}</ul>
           </details>
         ) : <p className="pk-tiny">{m.learned.lines[0]}</p>)}
-        {s.rehearsal && <Link className="sy-link" to={ROUTES.simulate}>{m.live ? 'Open the rehearsal' : s.stale ? 'See the rehearsal' : 'Open the rehearsal and start'}</Link>}
+        {s.rehearsal && <Link className="sy-link" to={ROUTES.simulate}>{m.live ? 'Open the forecast' : s.stale ? 'See the forecast' : 'Open the forecast and start'}</Link>}
         {s.stale && <Link className="sy-link" to={ROUTES.profile}>Open your profile</Link>}
       </div>
     </section>
@@ -124,7 +124,7 @@ export default function Mentor() {
 
       {m.plan && (
         <section id="plan" aria-labelledby="mn-plan-h">
-          <h2 className="mn-h" id="mn-plan-h">{m.plan.live ? 'Your plan' : 'The plan being rehearsed'}</h2>
+          <h2 className="mn-h" id="mn-plan-h">{m.plan.live ? 'Your plan' : 'The plan being previewed'}</h2>
           <p className="pk-note">{m.plan.note}</p>
           <PlanTiles plan={m.plan} only={CORE} />
         </section>

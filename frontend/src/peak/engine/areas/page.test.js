@@ -323,14 +323,14 @@ describe('areaPageModel: an area built from the interface alone', () => {
     expect(m).toMatchObject({live: false, status: 'rehearsal'})
     expect(m.decided.which).toBe('draft')
     expect(m.decided.rows.map(r => r.can)).toEqual([false, false, false])
-    expect(m.decided.note).toBe('From the plan being rehearsed. It can be changed once the plan is running.')
+    expect(m.decided.note).toBe('From the plan being previewed. It can be changed once the plan is running.')
     expect(m.time.which).toBe('draft')
     setDraftSim({weeks: 12, flags: [{level: 'block', path: 'areas.leisure.minutes', text: 'No room for it on Saturday.'}, {level: 'warn', path: 'food.kcal', text: 'Not this area.'}, {level: 'note', area: 'leisure', text: 'By area.'}],
       outcomes: [{id: 'x', label: 'Hobby hours', now: 0, lo: 20, hi: 26, unit: 'hours', area: 'leisure'}, {id: 'w', label: 'Weight', lo: 68, hi: 70, unit: 'kg'}],
       returns: [{area: 'leisure', id: 'r', t: 'Hours on the hobby', unit: 'hours', perWeek: .5, atHorizon: 6, atYear: 26, ifStartedAYearLater: 0}]}, [], 80)
     m = areaPageModel('leisure')
     expect(m.sim).toEqual({
-      source: 'rehearsal', sourceT: 'From the last rehearsal',
+      source: 'rehearsal', sourceT: 'From the last forecast',
       flags: [{level: 'block', levelT: 'Has to be fixed', text: 'No room for it on Saturday.'}, {level: 'note', levelT: 'Note', text: 'By area.'}],
       outcomes: [{label: 'Hobby hours', txt: '20 to 26 hours', sub: ''}, {label: 'Hours on the hobby', txt: '26 hours in a year', sub: 'Over the simulated weeks: 6 hours. Started a year later, the first year adds 0 hours.'}],
       note: 'Projections are ranges worked out from your own numbers, not promises.',

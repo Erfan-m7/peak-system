@@ -163,7 +163,7 @@ describe('system models', () => {
 
   it('marks the current section in the switcher', () => {
     expect(sysNav('simulate')).toEqual([
-      { v: 'system', t: 'Progress', on: false }, { v: 'simulate', t: 'Rehearsal', on: true },
+      { v: 'system', t: 'Progress', on: false }, { v: 'simulate', t: 'Forecast', on: true },
       { v: 'character', t: 'Identity', on: false }, { v: 'areas', t: 'Areas', on: false }
     ])
   })

@@ -91,15 +91,15 @@ The app uses a `HashRouter`. Paths are declared once, in `ROUTES` in `frontend/s
 | `/system/areas` | `Areas.jsx`: the eighteen areas in six groups | System | `areas` |
 | `/area/:id` | `Area.jsx`; any of the eighteen area ids | System | the area id |
 | `/system/playbook` | `Playbook.jsx` | System | `playbook` |
-| `/system/simulate` | `Simulate.jsx`, titled Rehearsal: the rehearsal (or the running plan simulated from today), then the quick model and the AI twin | System | `simulate` |
+| `/forecast` | `Forecast.jsx`: where the plan lands in 12 weeks at a share kept, week by week, Try a change, and the workings folded (`components/peak/simulate/Workings.jsx`); with no plan, the quick model and the AI twin. `/system/simulate` redirects here | Forecast | `simulate` |
 | `/system/character` | `Character.jsx`: Identity | System | `character` |
 | `/system/know` | `Protocol.jsx`: Evidence | System | `protocol` |
 | `/system/know/claims` | `Claims.jsx` | System | `verdicts` |
 | `/settings` | `Settings.jsx` | none | `settings` |
 
-- **Tabs.** `components/TabBar.jsx` shows three equal tabs: Today, Plan and System.
+- **Tabs.** `components/TabBar.jsx` shows four equal tabs: Today, Plan, Forecast and System.
   `tabOf(pathname)` in `nav.js` decides which is current: `/mentor/*` is Plan, `/system/*` and
-  `/area/*` are System. The System tab opens on its hub (`ROUTES.hub`). Settings is reached from
+  `/area/*` are System, `/forecast` is Forecast. The System tab opens on its hub (`ROUTES.hub`). Settings is reached from
   the gear in the page header (`components/Header.jsx`).
 - **The Mentor.** `components/peak/mentor/MentorFab.jsx` is a round button above the tab bar on
   every page (not during a guided workout or in Settings). It opens the conversation
@@ -108,7 +108,7 @@ The app uses a `HashRouter`. Paths are declared once, in `ROUTES` in `frontend/s
   `peak/mentor/chat.js`; `mentorMessage()` tells Claude which page the person is on.
 - **Pages inside a tab.** The Plan tab's pages (Plan, Week, Profile) are `MENTOR_PAGES` in
   `peak/engine/layout.js`, shown by `components/peak/mentor/MentorNav.jsx`. System's pages
-  (Progress, Gym, Areas, Playbook, Rehearsal, Identity, Evidence) are `SYSTEM_PAGES` there; their
+  (Progress, Gym, Areas, Playbook, Identity, Evidence) are `SYSTEM_PAGES` there; their
   order and which are hidden is `state.layout.nav`, shown as the hub's tiles (`views/SystemHub.jsx`,
   `peak/hub.js`). Each System page has a back link to the hub in its header.
 - **Folds.** Detail a page keeps out of the way sits in a `.fold` (a titled `<details>` card):
@@ -277,7 +277,7 @@ live: propose ──► accept / decline;  accepted ──► revert;  edit = pr
 | `project.js` | `projection(config, person)` (pure) and `project()`, which writes it onto the projected fields. |
 | `layout.js` | Layout as data: `TODAY_MODULES`, `SYSTEM_MODULES`, `SYSTEM_PAGES`, `MENTOR_PAGES`, `DEFAULT_LAYOUT`, `normLayout`, `layoutFor(person)`, and the "Arrange this page" actions (engine edits while live). |
 | `simulate.js` | `simulate(config, person, model, opts)` (pure), `changeSim`, `readinessOf`, `isGoalPath`, `kpisOf`, `SIM_RULES`. |
-| `tune.js` | Rehearsal: `tuneStep`, `tune` (pure), the `rehearse()` command, `simulateChange`, `rehearsalModel`; `REMEDIES`, `TUNE_ROUNDS`. |
+| `tune.js` | Rehearsal: `tuneStep`, `tune` (pure), the `rehearse()` command, `simulateChange`, `rehearsalModel`; `REMEDIES`, `TUNE_ROUNDS`. The Forecast tab: `forecastModel({follow, tryId})` simulates the definition at a share of the plan kept (`simulate()`'s `opts.follow`: every step at that rate, calories hit on that share of days), the likely share being the person's own; `TRY_CHANGES` are ops on the definition simulated beside it at the same share. `FOLLOW_CHOICES`. |
 | `calibrate.js` | Learning from the logs: `calibration`, `calibrate`, the `learn()` command, `observed`, `calibrationModel`, `CALIBRATE`. |
 | `review.js` | The weekly engine review: `weeklyRules`, `driftOf`, `tradeReview`, `tradeExtension`, the `review()` command, `reviewModel`, `actEngineReview`. |
 | `playbook.js` | `playScore`, `playbook`, `startPlay`, `stopPlay`, `waitingCost`, `playbookModel`, `areaPlaysModel`. |
@@ -590,7 +590,7 @@ mission, shots, stretch or ambition. No remedy whose ops include such a path is 
 direction; a flag on a goal is never more than a note; and Direction is never the area switched
 off or phased. A gap between a goal and the plan is shown as arithmetic.
 
-Every adjustment is stored on the draft with its reason and shown on the Rehearsal page. A draft
+Every adjustment is stored on the draft with its reason and shown on the Forecast tab. A draft
 with a remaining `block` flag cannot go live. `simulateChange(id | {ops})` runs a change over
 four weeks against the live definition and stores the before and after on an open proposal.
 
@@ -608,7 +608,7 @@ logs. `rehearse()` and `review()` call `learn()` first.
 ### Weekly review (`review.js`)
 
 `review()` runs when the person presses its button (on the weekly review card, shown on the Week
-page, or on the Rehearsal page with a plan running); nothing runs it on a schedule. It learns, simulates the live definition, measures last
+page, or on the Forecast tab with a plan running); nothing runs it on a schedule. It learns, simulates the live definition, measures last
 week against what was simulated (`driftOf`), and files at most three proposals (source
 `review`), each simulated: first ending a sleep trade that is not holding up (`tradeReview`: two
 of the person's own signals below their usual level), then the rules of `weeklyRules()` (losing
@@ -643,7 +643,7 @@ The Mentor imports the engine; the engine never imports `peak/mentor/`.
 **First run.** Today's setup screen offers "Set up with your Mentor" (the intake) above the quick
 start form, which works as it always has. Mentor home with nothing started explains what it is
 and offers Set up and, when there is history, "Start from what the app already knows". Build my
-plan drafts and rehearses; the Rehearsal page has Start. Settings has an Engine section with the
+plan drafts and rehearses; the Forecast tab has Start. Settings has an Engine section with the
 status and Stop.
 
 ### The conversation (`mentor/chat.js`)
@@ -806,7 +806,7 @@ There is no merge: two devices editing offline at the same time resolve to which
   pure UI toggles use React state, or a `ui.*` field plus `touch()` when the engine reads that
   field.
 - Views that return a "not set up" model (`vWeekModel().setup === false`, `vSystemModel()` and
-  `vSimModel()` returning `null`, with no draft or running plan on the Rehearsal page) render
+  `vSimModel()` returning `null`, with no draft or running plan on the Forecast tab) render
   `<Setup/>`.
 - Views that can be the target of `go(view, to)` call `useArrive()` once and keep the element
   ids engine actions point at (`k-<slot>`, `lifts`, `program`, `plan-<area>`, …).

@@ -3,7 +3,8 @@
 //   tuneStep(config, person, model, sim, opts) → the next adjustment, or null       pure
 //   tune(config, person, model, opts)          → {config, sim, tuning, rounds, blocked}   pure
 //   rehearse({weeks, now})                     → the command: tune the draft and store the result
-//   rehearsalModel(which)                      → everything the Rehearsal page shows
+//   rehearsalModel(which)                      → the plan's simulation, as the Forecast page's workings show it
+//   forecastModel({follow})                    → the Forecast page: where the plan lands, at a share kept
 //   simulateChange(id | {ops})                 → a change's before and after, stored on an open one
 //
 // How a round goes. The simulation's flags are taken in order (what blocks first, then the
@@ -31,7 +32,7 @@
 // Direction itself is never the area switched off. A gap between a goal and the plan is shown as
 // arithmetic on the page; it is not something to tune away.
 import { state } from '../store.js'
-import { hm, clock, toMin, nice } from '../util.js'
+import { hm, clock, toMin, nice, key, addDays, fromKey } from '../util.js'
 import { simChartModel } from '../sim.js'
 import { area } from './areas/index.js'
 import { PATHS, checkChanges, getPath, setPath } from './config.js'
@@ -176,7 +177,7 @@ export function tune(config, person, model, opts = {}) {
     opts.loadOf: lib/muscles.js loadOf, for sets per muscle (a caller inside the Gym chunk has it). */
 export function rehearse({weeks = SIM_RULES.weeks, now = new Date(), loadOf} = {}) {
   const d = draftOf()
-  if (!d) return {error: 'There is no plan to rehearse. Build one first.'}
+  if (!d) return {error: 'There is no plan to forecast. Build one first.'}
   if (d.stale) return {error: 'Your answers changed since this plan was built. Build it again first.'}
   learn({now})                                         // the person's own rates first, where the logs have them
   const t = tune(d.config, person(), modelNow(), Object.assign({weeks, loadOf}, observed({now})))
@@ -199,7 +200,7 @@ export function rehearse({weeks = SIM_RULES.weeks, now = new Date(), loadOf} = {
     meanwhile (the hook after propose() uses it: an edit is proposed and accepted in one step). */
 export function simulateChange(change, {now = new Date(), onlyOpen = false} = {}) {
   const cfg = config()
-  if (!cfg) return {error: 'No plan is running yet. Start one from the Mentor first.'}
+  if (!cfg) return {error: 'No plan is running yet. Start one from the Plan tab first.'}
   const list = Array.isArray(obj(state.engine).changes) ? state.engine.changes : []
   const c = typeof change === 'string' ? list.find(x => x.id === change) : null
   if (typeof change === 'string' && !c) return {error: 'That change is not in the history.'}
@@ -258,7 +259,7 @@ function liveSim(cfg, now) {
   return sim
 }
 
-/** Everything the Rehearsal page shows for the draft ('draft'), or the same view of the live
+/** Everything the Forecast page's workings show for the draft ('draft'), or the same view of the live
     definition simulated now ('live'). null when there is no such definition.
     → {which, simulated, stale, weeks,
        week: [{dow, name, date, free, freeTxt, blocks: [{id, t, area, kind, startTxt, minutes, left, width}], loose: [{id, t, minutes}]}],
@@ -331,5 +332,117 @@ export function rehearsalModel(which = 'draft', {now = new Date()} = {}) {
     },
     trade: tr ? {txt: `${hm(tr.hours)} a night instead of ${hm(tr.usual)} until ${tr.until}: about ${tr.bought} hours for ${tr.play}.`, cost: tr.cost, own: tr.own.map(x => x.text)} : null,
     canStart: which === 'draft' && !blocked, blocked, note: NOTE,
+  }
+}
+
+/* ---------- the Forecast page ---------- */
+
+// the shares of the plan the person can pick on the Forecast page, besides their own likely one
+export const FOLLOW_CHOICES = [0.5, 0.65, 0.8, 0.95]
+
+// "Try a change": changes to the plan itself, simulated beside the forecast at the same share kept.
+// Each is ops on the definition, through the schema's check like any edit; one the bounds refuse
+// says why instead of showing a number.
+const shift = (t, min) => { const m = (toMin(t) + min + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}` }
+export const TRY_CHANGES = [
+  {id: 'eat-less', t: 'Eat 200 kcal less a day', ops: c => [{path: 'food.kcal', to: c.food.kcal - 200}]},
+  {id: 'eat-more', t: 'Eat 200 kcal more a day', ops: c => [{path: 'food.kcal', to: c.food.kcal + 200}]},
+  {id: 'bed-earlier', t: 'Bed 30 minutes earlier', ops: c => [{path: 'sleep.bed', to: shift(c.sleep.bed, -30)}]},
+  {id: 'more-steps', t: '2,000 more steps a day', ops: c => [{path: 'train.steps', to: (fin(c.train.steps) ? c.train.steps : 8000) + 2000}]},
+]
+const followCache = new Map()
+// the same definition simulated at a what-if follow-through, once per saved state and share
+function followSim(which, cfg, follow, now, tag = '') {
+  const k = `${which}|${state.updated}|${follow}|${tag}`
+  if (followCache.has(k)) return followCache.get(k)
+  if (followCache.size > 16) followCache.clear()
+  const sim = simulate(cfg, person(), modelNow(), Object.assign({weeks: SIM_RULES.weeks, follow}, observed({now})))
+  followCache.set(k, sim)
+  return sim
+}
+
+const pct = v => `${Math.round(v * 100)}%`
+const dayTxt = k => nice(k, {day: 'numeric', month: 'long'})
+
+/** Everything the Forecast page shows: where the plan (the draft being previewed, or the running
+    one) lands in 12 weeks at a share of it kept, the person's likely share by default. `follow`
+    picks another share (0.3 to 1). null with no plan at all.
+    → {which, simulated, rehearsal: rehearsalModel(which) for the workings,
+       follow: {v, likely, choices: [{v, txt, likely}]}, until: 'D Month', weeks,
+       headline, outcomes: [{id, label, txt, delta, deltaTxt, nowTxt, good}],
+       timeline: [{w, t, date, kg, kgTxt, wins: [text]}], chart, readiness, flags, canStart, blocked,
+       tries: [{id, t, on}], tried: {id, t, refused, rows: [{id, label, fromTxt, toTxt, same}], warn, ops, canApply} | null}
+    `tryId` simulates one of TRY_CHANGES beside the forecast. */
+// an outcome's middle, as the person reads it
+const midTxt = o => {
+  const m = (o.lo + o.hi) / 2
+  return o.id === 'strength' ? `${sgn(o.lo)}${Math.abs(o.lo)} to ${sgn(o.hi)}${Math.abs(o.hi)}%` : o.id === 'sleep' ? hm(m) : o.id === 'weight' ? `${m.toFixed(1)} kg` : `${m.toFixed(1)} of 5`
+}
+
+export function forecastModel({follow = null, tryId = null, now = new Date()} = {}) {
+  const d = draftOf(), which = d ? 'draft' : config() ? 'live' : null
+  if (!which) return null
+  const rehearsal = rehearsalModel(which, {now})
+  if (!rehearsal || !rehearsal.simulated) return {which, simulated: false, rehearsal}
+  const cfg = which === 'draft' ? d.config : config()
+  const base = which === 'draft' ? d.sim : liveSim(cfg, now)
+  const likely = base.adherence && fin(base.adherence.kept) ? Math.round(base.adherence.kept * 20) / 20 : 0.8
+  const v = fin(follow) ? Math.max(SIM_RULES.adherence.lo, Math.min(1, follow)) : likely
+  // always simulated at the share shown, the likely one included, so the forecast and a change
+  // tried beside it are worked out the same way
+  const sim = followSim(which, cfg, v, now)
+  const weeks = sim.weeks, from = sim.from || key(now), until = key(addDays(fromKey(from), weeks * 7))
+  const outs = Object.fromEntries((sim.outcomes || []).filter(o => !o.area).map(o => [o.id, o]))
+  const proj = Object.fromEntries((sim.outcomes || []).filter(o => !o.area).map(o => [o.id, projection(o, sim)]))
+  const mid = o => (o.lo + o.hi) / 2
+  // each outcome with how far it moves from now, the way a person reads it
+  const ORDER = ['weight', 'strength', 'energy', 'sleep', 'mood']
+  const outcomes = ORDER.filter(id => outs[id]).map(id => {
+    const o = outs[id], p = proj[id]
+    const delta = id === 'strength' ? mid(o) : mid(o) - o.now
+    const deltaTxt = id === 'strength' ? 'against today'
+      : id === 'sleep' ? `${sgn(delta)}${Math.round(Math.abs(delta) * 60)} min a night`
+      : id === 'weight' ? `${sgn(delta)}${Math.abs(delta).toFixed(1)} kg`
+      : `${sgn(delta)}${Math.abs(delta).toFixed(1)} of 5`
+    return {id, label: p.label, txt: p.txt, nowTxt: id === 'strength' ? 'against today' : p.sub, delta: Math.round(delta * 100) / 100, deltaTxt}
+  })
+  // week by week: the weight path and the first benefits, at weeks 1, 2, 4, 8 and the horizon
+  const W = sim.series && sim.series.weight ? sim.series.weight : []
+  const wins = sim.firstBenefits || []
+  const stops = [1, 2, 4, 8, weeks].filter((w, i, a) => w <= weeks && a.indexOf(w) === i)
+  const timeline = stops.map((w, i) => {
+    const prev = i ? stops[i - 1] : 0, pt = W[w]
+    const here = wins.filter(b => b.day > prev * 7 && b.day <= w * 7).map(b => b.t)
+    return {w, t: w === weeks ? `Week ${w}` : `Week ${w}`, date: dayTxt(key(addDays(fromKey(from), w * 7))), kg: pt ? pt.v : null,
+      kgTxt: pt ? `${pt.lo.toFixed(1)} to ${pt.hi.toFixed(1)} kg` : '', wins: here.slice(0, 4)}
+  })
+  const wt = outs.weight, st = outs.strength
+  const parts = []
+  if (wt) parts.push(`about ${mid(wt).toFixed(1)} kg (${sgn(mid(wt) - wt.now)}${Math.abs(mid(wt) - wt.now).toFixed(1)})`)
+  if (st && st.hi > 0) parts.push(`${st.lo}–${st.hi}% stronger`)
+  if (outs.energy && mid(outs.energy) - outs.energy.now >= 0.1) parts.push('more energy')
+  const headline = parts.length ? `By ${dayTxt(until)}: ${parts.join(', ')}.` : `By ${dayTxt(until)}, the plan holds its course.`
+  // a change to try, simulated at the same share kept
+  let tried = null
+  const T = TRY_CHANGES.find(x => x.id === tryId)
+  if (T) {
+    const r = checkChanges(T.ops(cfg), cfg, person())
+    if (!r.changes.length) tried = {id: T.id, t: T.t, refused: (r.dropped[0] && r.dropped[0].why) || 'Not possible with this plan.', rows: []}
+    else {
+      const s2 = followSim(which, r.config, v, now, T.id)
+      const o2 = Object.fromEntries((s2.outcomes || []).filter(o => !o.area).map(o => [o.id, o]))
+      const rows = ORDER.filter(id => outs[id] && o2[id]).map(id => ({id, label: proj[id].label, fromTxt: midTxt(outs[id]), toTxt: midTxt(o2[id]), same: midTxt(outs[id]) === midTxt(o2[id])}))
+      const flagsNew = (s2.flags || []).filter(f => f.level !== 'note' && !(sim.flags || []).some(x => x.id === f.id)).map(f => f.text)
+      const still = rows.every(x => x.same)
+      tried = {id: T.id, t: T.t, refused: '', rows, still, stillTxt: still ? 'None of these numbers move with this change: the plan already has most of its benefit.' : '', warn: flagsNew.slice(0, 2), ops: r.changes, canApply: which === 'live'}
+    }
+  }
+  return {
+    which, simulated: true, rehearsal, weeks, until: dayTxt(until),
+    follow: {v, likely, choices: [...new Set(FOLLOW_CHOICES.concat(likely))].sort((a, b) => a - b).map(c => ({v: c, txt: pct(c), likely: c === likely}))},
+    headline, sub: `If ${pct(v)} of the plan is kept${v === likely ? ', your likely share' : ''}. Estimates, not promises.`,
+    outcomes, timeline, chart: weightChart(sim),
+    readiness: rehearsal.readiness, flags: rehearsal.flags, canStart: rehearsal.canStart, blocked: rehearsal.blocked,
+    tries: TRY_CHANGES.map(x => ({id: x.id, t: x.t, on: x.id === tryId})), tried,
   }
 }

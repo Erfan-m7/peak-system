@@ -5,7 +5,7 @@
 //
 // Options
 //   port       dev or preview server port (default 5173)
-//   route      hash route to open, e.g. '/system/simulate'
+//   route      hash route to open, e.g. '/forecast'
 //   seed       'fresh' (default) | '3weeks' | a state object to store as-is
 //   scheme     'dark' (default) | 'light'  → state.prefs.theme
 //   at         'HH:MM' freezes the clock at that local time today

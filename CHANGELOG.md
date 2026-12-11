@@ -19,6 +19,14 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
 - The System tab opens on a hub with one tile per page and its number now; each page has a back
   link instead of the row of chips. Overview is now Progress (`/system/progress`), Him is
   Identity and Know is Evidence.
+- Rehearsal is now **Forecast**, a tab of its own (`/forecast`; `/system/simulate` redirects).
+  It leads with one sentence and a date ("By March 5: about 66.6 kg (−4.3), 12–25% stronger,
+  more energy"), assumes your likely share of the plan kept and lets you pick another (50% to
+  95%) to see every number move, shows the weeks with what arrives in each, and has Try a change:
+  changes to the plan itself (calories, bedtime, steps) simulated beside the forecast at the same
+  share, with "Make this part of my plan". `simulate()` takes `opts.follow`. The research-only
+  what-if model, whose numbers ignored the plan, now shows only before a plan exists. The
+  rehearsal's wording is forecast and preview throughout.
 - Quieter pages: plan and area rows are one line each, with why a value is set that way in the
   sheet a tap opens; play cards show one line and fold the evidence under "Why this"; the
   rehearsal leads with its outcome and folds its workings; a finished Profile is a list of its
