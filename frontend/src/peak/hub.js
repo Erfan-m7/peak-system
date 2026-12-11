@@ -22,7 +22,7 @@ const TILES = {
     const p = programCardModel()
     return p && p.next ? {v: p.next.title} : null
   }},
-  areas: {icon: 'compass', line: 'The parts of your life.', num: () => {
+  areas: {icon: 'compass', line: 'Every part of your life the plan covers.', num: () => {
     const m = areasModel()
     return m ? {v: String(m.on), of: m.on === 1 ? 'area on' : 'areas on'} : null
   }},
@@ -42,7 +42,8 @@ const TILES = {
 export function systemHubModel() {
   const set = !!state.setup
   return {
-    tiles: sysNavModel('hub').map(x => {
+    // Areas first: the whole life comes before any one part of it; then the stored order
+    tiles: [...sysNavModel('hub')].sort((a, b) => (b.id === 'areas') - (a.id === 'areas')).map(x => {
       const d = TILES[x.id] || {icon: 'dot', line: '', num: () => null}
       return {id: x.id, v: x.v, t: x.t, icon: d.icon, line: d.line, num: set ? safe(d.num) : null}
     }),

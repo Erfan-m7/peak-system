@@ -69,3 +69,7 @@
 .fc-mini li{display:grid;grid-template-columns:70px 1fr auto;gap:8px;font-size:13px}
 .fc-mini li span{color:var(--label-2)}
 .fc-notes{margin:6px 0 4px;padding-left:18px;font-size:13px;line-height:1.4;color:var(--label-2)}
+.fc-groups{display:flex;flex-direction:column;gap:18px}
+.fc-gt{font-size:14px;font-weight:600;color:var(--label-2);margin:0 0 8px 4px}
+.fc-allg{align-self:flex-start;font-size:15px;padding:2px 4px}
+.fc-same{margin:-4px 0 12px}

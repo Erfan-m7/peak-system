@@ -16,7 +16,7 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers() })
 
 const TODAY = ['timeline', 'kpi', 'targets', 'water', 'session', 'adjust', 'insights', 'close', 'review']
-const SYSTEM = ['score', 'season', 'map', 'domains', 'experiments', 'rhythm', 'sleep', 'since', 'momentum', 'radar']
+const SYSTEM = ['score', 'season', 'domains', 'experiments', 'rhythm', 'sleep', 'since', 'momentum', 'radar']
 const NAV = ['overview', 'gym', 'areas', 'playbook', 'character', 'know']
 
 describe('the registry', () => {
@@ -73,7 +73,7 @@ describe('normLayout', () => {
   it('drops unknown ids and duplicates, and appends missing ids in default order', () => {
     const l = normLayout({today: ['water', 'bogus', 'water', 7, null, 'review'], system: ['sleep'], nav: ['know', 'score']})
     expect(l.today).toEqual(['timeline', 'kpi', 'water', 'review', 'targets', 'session', 'adjust', 'insights', 'close'])
-    expect(l.system).toEqual(['score', 'sleep', 'season', 'map', 'domains', 'experiments', 'rhythm', 'since', 'momentum', 'radar'])
+    expect(l.system).toEqual(['score', 'sleep', 'season', 'domains', 'experiments', 'rhythm', 'since', 'momentum', 'radar'])
     expect(l.nav).toEqual(['overview', 'know', 'gym', 'areas', 'playbook', 'character'])
   })
   it('forces the fixed first ids to the front', () => {
@@ -107,7 +107,7 @@ describe('the lists the views map over', () => {
   it('follow state.layout: order and hidden ids', () => {
     state.layout = {today: ['timeline', 'water', 'insights'], system: ['score', 'sleep', 'rhythm'], nav: ['overview', 'know'], hidden: ['targets', 'season', 'simulate']}
     expect(todayModules()).toEqual(['timeline', 'kpi', 'water', 'insights', 'session', 'adjust', 'close', 'review'])
-    expect(systemModules()).toEqual(['score', 'sleep', 'rhythm', 'map', 'domains', 'experiments', 'since', 'momentum', 'radar'])
+    expect(systemModules()).toEqual(['score', 'sleep', 'rhythm', 'domains', 'experiments', 'since', 'momentum', 'radar'])
     expect(systemPages()).toEqual(['overview', 'know', 'gym', 'areas', 'playbook', 'character'])
   })
   it('survive a broken layout in the state', () => {
@@ -196,7 +196,7 @@ describe('layoutFor', () => {
   it('a sharper mind: insights up on Today, experiments and rhythm up, Know early', () => {
     const l = layoutFor({objectives: ['mind']})
     expect(l.today).toEqual(['timeline', 'kpi', 'insights', 'adjust', 'targets', 'water', 'session', 'close', 'review'])
-    expect(l.system.slice(0, 4)).toEqual(['score', 'experiments', 'rhythm', 'map'])
+    expect(l.system.slice(0, 3)).toEqual(['score', 'experiments', 'rhythm'])
     expect(l.nav).toEqual(['overview', 'know', 'playbook', 'gym', 'areas', 'character'])
     expect(layoutFor({identities: ['intellectual']})).toEqual(l)
   })
@@ -215,7 +215,7 @@ describe('layoutFor', () => {
     const l = layoutFor({objectives: ['lean', 'mind'], identities: ['intellectual', 'shredded']})
     expect(l.today).toEqual(['timeline', 'kpi', 'targets', 'water', 'insights', 'adjust', 'session', 'close', 'review'])
     expect(l.nav).toEqual(['overview', 'gym', 'know', 'playbook', 'areas', 'character'])
-    expect(l.system.slice(0, 6)).toEqual(['score', 'since', 'momentum', 'experiments', 'rhythm', 'map'])
+    expect(l.system.slice(0, 5)).toEqual(['score', 'since', 'momentum', 'experiments', 'rhythm'])
     const r = layoutFor({objectives: ['mind', 'lean']})
     expect(r.today.slice(0, 6)).toEqual(['timeline', 'kpi', 'insights', 'adjust', 'targets', 'water'])
     expect(r.nav.slice(0, 4)).toEqual(['overview', 'know', 'playbook', 'gym'])
@@ -273,7 +273,7 @@ describe('arranging by hand', () => {
   })
   it('moves sections and pages in their own lists', () => {
     actLayoutMove('system', 'sleep', -1)
-    expect(systemModules().slice(4, 7)).toEqual(['experiments', 'sleep', 'rhythm'])
+    expect(systemModules().slice(3, 6)).toEqual(['experiments', 'sleep', 'rhythm'])
     actLayoutMove('nav', 'know', -1)
     expect(systemPages()).toEqual(['overview', 'gym', 'areas', 'playbook', 'know', 'character'])
     expect(todayModules()).toEqual(TODAY)

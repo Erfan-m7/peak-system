@@ -161,34 +161,35 @@ function Section({ s }) {
   )
 }
 
-// One section of the plan in a sheet, read fresh from the model so an edit shows at once.
-function SectionSheet({ id, close }) {
+// One tile's values in a sheet, read fresh from the model so an edit shows at once: a section of
+// the plan, or the values of one life area being worked on.
+function TileSheet({ id, close }) {
   usePeak()
   const m = mentorHomeModel()
-  const s = m.plan && m.plan.sections.find(x => x.id === id)
-  if (!s) { close(); return null }
+  const t = (m.tiles || []).find(x => x.id === id)
+  if (!t) { close(); return null }
   return (
     <div className="mn-secsheet">
-      <Section s={s} />
+      <section className="sect mn-plans" aria-label={t.t}>
+        <h3 className="sect-t">{t.t}</h3>
+        <div className="sect-b">{t.rows.map(r => <PlanRow key={r.path} r={r} />)}</div>
+      </section>
       <div className="ar-sheetf"><Button type="button" onClick={close}>Done</Button></div>
     </div>
   )
 }
 
-const TILE_ICON = {food: 'fuel', sleep: 'moon', train: 'dumbbell', day: 'sun'}
-const TILE_LINES = 2
-
-/** The plan at a glance: one tile per section with its first values; a tap opens the section. */
-export function PlanTiles({ plan, only }) {
-  const list = plan.sections.filter(s => only.includes(s.id))
+/** The plan at a glance: one tile per part of it, life areas included, in the order of the
+    person's goals (mentor/home.js planTiles); a tap opens that part. */
+export function PlanTiles({ tiles }) {
   return (
     <div className="mn-tiles">
-      {list.map(s => (
-        <button key={s.id} type="button" className="mn-tile" onClick={() => sheet(close => <SectionSheet id={s.id} close={close} />)}>
-          <span className="mn-tilei"><Icon name={TILE_ICON[s.id] || 'list'} /></span>
-          <b>{s.t}</b>
-          {s.rows.slice(0, TILE_LINES).map(r => (
-            <span key={r.path} className="mn-tilel"><span>{r.label}</span> {r.valueTxt}</span>
+      {tiles.map(t => (
+        <button key={t.id} type="button" className="mn-tile" onClick={() => sheet(close => <TileSheet id={t.id} close={close} />)}>
+          <span className="mn-tilei"><Icon name={t.icon} /></span>
+          <b>{t.t}</b>
+          {t.lines.map(l => (
+            <span key={l.label} className="mn-tilel"><span>{l.label}</span> {l.value}</span>
           ))}
         </button>
       ))}

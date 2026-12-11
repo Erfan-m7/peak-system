@@ -365,3 +365,4 @@ label.mn-ql{cursor:pointer}
 .mn-propd>summary::-webkit-details-marker{display:none}
 .mn-propd>summary::after{content:' ›'}
 .mn-propd[open]>summary{margin-bottom:6px}
+.mn-tilel{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

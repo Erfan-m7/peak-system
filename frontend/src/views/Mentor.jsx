@@ -128,7 +128,7 @@ export default function Mentor() {
         <section id="plan" aria-labelledby="mn-plan-h">
           <h2 className="mn-h" id="mn-plan-h">{m.plan.live ? 'Your plan' : 'The plan being previewed'}</h2>
           <p className="pk-note">{m.plan.note}</p>
-          <PlanTiles plan={m.plan} only={CORE} />
+          <PlanTiles tiles={m.tiles} />
         </section>
       )}
 

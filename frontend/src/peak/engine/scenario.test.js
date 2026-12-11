@@ -85,7 +85,7 @@ describe('scenarioModel', () => {
     expect(m.read).toBe('200 kcal more a day · 12,000 steps a day · 26 weeks ahead')
     expect(m.weeks).toBe(26)
     expect(m.headline).toMatch(/^By .+: about/)
-    expect(m.rows.map(r => r.id)).toEqual(['weight', 'strength', 'energy', 'sleep', 'mood'])
+    expect(m.rows.map(r => r.id)).toEqual(expect.arrayContaining(['weight', 'strength', 'energy', 'sleep', 'mood', 'deepwork']))
     expect(m.timeline.at(-1).w).toBe(26)
     expect(m.ops.map(o => o.path)).toEqual(['food.kcal', 'train.steps'])
     expect(m.canApply).toBe(true)
@@ -100,5 +100,28 @@ describe('scenarioModel', () => {
     expect(m.refused[0]).toMatch(/^Calories:/)
     expect(scenarioModel(readQuestion('a water fast')).unsafe).toBeTruthy()
     expect(scenarioModel(readQuestion('hello')).nothing).toBe(true)
+  })
+})
+
+describe('readQuestion: the rest of a life', () => {
+  it('reading, career shots, hours on a goal, areas to start', () => {
+    expect(ch('What if I read 45 minutes a day?')).toEqual({readMinutes: 45})
+    expect(ch('read an hour a day')).toEqual({readMinutes: 60})
+    expect(ch('send 5 applications a week for 3 months')).toEqual({shots: 5})
+    expect(ch('10 hours a week on my side project')).toEqual({goalHours: 10})
+    expect(ch('what if I also work on my money and start volunteering')).toEqual({areasOn: ['money', 'community']})
+    expect(describeScenario(readQuestion('read 30 minutes and send 3 cold emails a week'))).toBe('reading 30 minutes a day · 3 career shots a week')
+  })
+  it('turns them into ops on the plan, switching career on when it is off', () => {
+    startEngine({trainingDays: 4})
+    const {ops} = scenarioOps(config(), cleanScenario({changes: {readMinutes: 40, shots: 4, areasOn: ['money']}}))
+    expect(ops).toEqual(expect.arrayContaining([
+      {path: 'day.read', to: {at: expect.stringMatching(/^\d\d:\d\d$/), minutes: 40}},
+      {path: 'areas.career.on', to: true}, {path: 'areas.career.shots', to: 4}, {path: 'areas.money.on', to: true},
+    ]))
+    const m = scenarioModel(readQuestion('send 6 applications a week'))
+    expect(m.refused).toEqual([])
+    const shots = m.rows.find(r => r.group === 'career')
+    expect(shots).toBeTruthy()
   })
 })

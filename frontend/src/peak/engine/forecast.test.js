@@ -72,3 +72,24 @@ describe('forecastModel: a fair comparison', () => {
     if (t.still) expect(t.stillTxt).toMatch(/^None of these numbers move/)
   })
 })
+
+describe('forecastModel: the whole life, led by the person’s goals', () => {
+  it('groups what the plan builds, and the headline follows the ranked objectives', async () => {
+    const { edit } = await import('./commands.js')
+    startEngine({trainingDays: 4, objectives: ['career', 'mind', 'lean']})
+    for (const a of ['career', 'learning', 'ai']) edit(`areas.${a}.on`, true)
+    const m = forecastModel()
+    const ids = m.groups.map(g => g.id)
+    expect(ids.slice(0, 3)).toEqual(['career', 'learning', 'focus'])
+    expect(ids).toEqual(expect.arrayContaining(['body', 'ai', 'mind', 'sleep']))
+    expect(m.groups.find(g => g.id === 'focus').items[0]).toMatchObject({id: 'deepwork', label: 'Deep work', txt: expect.stringMatching(/hours$/)})
+    expect(m.headline).toMatch(/career shots/)
+    expect(m.headline).toMatch(/hours of (study|reading)/)
+  })
+  it('a lean goal first puts the body first', () => {
+    startEngine({trainingDays: 4, objectives: ['lean']})
+    const m = forecastModel()
+    expect(m.groups[0].id).toBe('body')
+    expect(m.headline).toMatch(/^By [^:]+: about \d+\.\d kg/)
+  })
+})

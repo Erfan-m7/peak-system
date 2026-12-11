@@ -21,7 +21,7 @@ import { start, again, WeekStrip, Budget, Breakdown, Flags, Tuning, Drift } from
 import { usePeak, ui } from '../peak/store.js'
 import { vSimModel } from '../peak/sim.js'
 import { reviewModel } from '../peak/engine/index.js'
-import { vForecastModel, actFollow, actTry, actTryApply, vAskModel, actAskForecast, actAskClear, actAskApply, askByClaude, FORECAST_EXAMPLES } from '../peak/forecast.js'
+import { vForecastModel, actFollow, actTry, actTryApply, vAskModel, actAskForecast, actAskClear, actAskApply, askByClaude, forecastExamples } from '../peak/forecast.js'
 import { go } from '../lib/nav.js'
 import '../styles/simulate.css'
 import '../styles/forecast.css'
@@ -30,7 +30,7 @@ import '../styles/forecast.css'
 function Ask() {
   const [q, setQ] = useState('')
   const busy = !!ui.fcBusy
-  const asked = (ui.fcAsked && ui.fcAsked.length ? ui.fcAsked : FORECAST_EXAMPLES).slice(0, 3)
+  const asked = (ui.fcAsked && ui.fcAsked.length ? ui.fcAsked : forecastExamples()).slice(0, 3)
   const go = text => { const t = (text ?? q).trim(); if (t) { setQ(t); actAskForecast(t) } }
   return (
     <section className="fc-ask" aria-labelledby="fc-ask-h">
@@ -61,16 +61,7 @@ function Answer({ a }) {
           <>
             <h3 className="fc-ansh">{a.headline}</h3>
             <p className="fc-sub">{a.sub}</p>
-            {a.still ? <p className="small">None of these numbers move against your plan as it is.</p> : (
-              <ul className="fc-cmp">
-                <li className="fc-cmph"><span /><span>Your plan</span><span /><span>This</span></li>
-                {a.rows.map(r => (
-                  <li key={r.id} className={r.same ? 'same' : ''}>
-                    <span>{r.label}</span><span className="fc-from">{r.fromTxt}</span><Icon name="arrowRight" /><b>{r.toTxt}</b>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {a.still ? <p className="small">None of these numbers move against your plan as it is.</p> : <Moves rows={a.rows} />}
             {a.timeline.length > 0 && (
               <ol className="fc-mini">
                 {a.timeline.map(t => <li key={t.w}><b>{t.t}</b><span>{t.date}</span><span>{t.kgTxt}</span></li>)}
@@ -108,15 +99,7 @@ function Hero({ f }) {
         </div>
       </div>
 
-      <ul className="fc-outs">
-        {f.outcomes.map(o => (
-          <li key={o.id}>
-            <span className="fc-ol">{o.label}</span>
-            <span className="fc-ov">{o.txt}</span>
-            <span className="fc-od">{o.deltaTxt}</span>
-          </li>
-        ))}
-      </ul>
+      <Groups groups={f.groups} />
 
       {f.which === 'draft' && (
         <div className="fc-start">
@@ -130,7 +113,37 @@ function Hero({ f }) {
   )
 }
 
-// the weeks, with the weight range and what shows up in each
+// what the plan builds, by part of life, the person's goals first; three groups, then the rest on a tap
+const SHOWN = 3
+function Groups({ groups }) {
+  const [all, setAll] = useState(false)
+  const list = all ? groups : groups.slice(0, SHOWN)
+  return (
+    <div className="fc-groups">
+      {list.map(g => (
+        <div key={g.id} className="fc-group">
+          <h3 className="fc-gt">{g.t}</h3>
+          <ul className="fc-outs">
+            {g.items.map(o => (
+              <li key={o.id}>
+                <span className="fc-ol">{o.label}</span>
+                <span className="fc-ov">{o.txt}</span>
+                {o.deltaTxt && <span className="fc-od">{o.deltaTxt}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      {groups.length > SHOWN && (
+        <button type="button" className="sy-link fc-allg" onClick={() => setAll(v => !v)}>
+          {all ? 'Show less' : `Show all ${groups.length} parts of your life ›`}
+        </button>
+      )}
+    </div>
+  )
+}
+
+// the weeks, with what has built up by each and what shows up in it
 function Timeline({ f }) {
   return (
     <section className="sect" aria-labelledby="fc-tl">
@@ -140,6 +153,7 @@ function Timeline({ f }) {
           <li key={t.w}>
             <span className="fc-dot" aria-hidden="true" />
             <div className="fc-tlh"><b>{t.t}</b><span>{t.date}</span></div>
+            {t.sofar.map(x => <p key={x} className="fc-kg">{x} so far</p>)}
             {t.kgTxt && <p className="fc-kg">Body weight {t.kgTxt}</p>}
             {t.wins.length > 0 && <ul className="fc-wins">{t.wins.map(w => <li key={w}><Icon name="check" />{w}</li>)}</ul>}
           </li>
@@ -162,6 +176,22 @@ function NoPlan({ m }) {
   )
 }
 
+// what moves, plan → this, and one line for what does not
+function Moves({ rows }) {
+  const moved = rows.filter(r => !r.same), same = rows.filter(r => r.same)
+  return (
+    <>
+      <ul className="fc-cmp">
+        <li className="fc-cmph"><span /><span>Your plan</span><span /><span>This</span></li>
+        {moved.map(r => (
+          <li key={r.id}><span>{r.label}</span><span className="fc-from">{r.fromTxt}</span><Icon name="arrowRight" /><b>{r.toTxt}</b></li>
+        ))}
+      </ul>
+      {same.length > 0 && <p className="pk-tiny fc-same">No change to {same.map(r => r.label.toLowerCase()).join(', ')}.</p>}
+    </>
+  )
+}
+
 // a change to the plan, simulated beside the forecast at the same share kept
 function TryChange({ f }) {
   const t = f.tried
@@ -179,16 +209,7 @@ function TryChange({ f }) {
           <b className="fc-triedh">{t.t}</b>
           {t.refused ? <p className="small">{t.refused}</p> : (
             <>
-              {t.still ? <p className="small">{t.stillTxt}</p> : <ul className="fc-cmp">
-                {t.rows.map(r => (
-                  <li key={r.id} className={r.same ? 'same' : ''}>
-                    <span>{r.label}</span>
-                    <span className="fc-from">{r.fromTxt}</span>
-                    <Icon name="arrowRight" />
-                    <b>{r.toTxt}</b>
-                  </li>
-                ))}
-              </ul>}
+              {t.still ? <p className="small">{t.stillTxt}</p> : <Moves rows={t.rows} />}
               {t.warn.length > 0 && <p className="small fc-warn">{t.warn.join(' ')}</p>}
               {t.canApply
                 ? <Button variant="primary" size="sm" onClick={() => actTryApply(t)}>Make this part of my plan</Button>

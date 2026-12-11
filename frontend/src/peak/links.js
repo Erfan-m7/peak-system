@@ -161,50 +161,6 @@ export const linkTxt = x => {
 
 export const linkStrength = x => x.pooled ? 'early sign, may overlap with weekends' : x.t >= 3 ? 'clear' : 'early sign'
 
-/* The map: nodes on a ring, edges for links that show; thicker = stronger.
-   → {W, H, viewBox, label, edges: [{lv, oc, from, to, d, cls: 'clr'|'erl', width}],
-      nodes: [{name, x, y, r, on, key, ty}]}  (ty = y of the node's text label) */
-export function linkMapModel(L0) {
-  const nodes = ['Sleep', 'Energy', 'Mood', 'Training', 'Food', 'Daylight', 'People', 'Caffeine', 'Alcohol', 'Phone', 'Stress', 'Water']
-  const W = 300, H = 270, cx = W / 2, cy = H / 2 + 2, R = 100, pos = {}
-  nodes.forEach((nm, i) => {
-    const a = -Math.PI / 2 + i * 2 * Math.PI / nodes.length
-    pos[nm] = [cx + R * Math.cos(a) * 1.15, cy + R * Math.sin(a)]
-  })
-  const used = new Set()
-  for (const x of L0.shown) {
-    used.add(LEVERS[x.lv].node)
-    used.add(OUTCOMES[x.oc].node)
-  }
-  const kn = L0.keystone ? LEVERS[L0.keystone.lv].node : null
-  const edges = L0.shown.map(x => {
-    const from = LEVERS[x.lv].node, to = OUTCOMES[x.oc].node
-    const [x1, y1] = pos[from], [x2, y2] = pos[to]
-    if (x1 === x2 && y1 === y2) return null
-    const mx = (x1 + x2) / 2 + (cy - (y1 + y2) / 2) * .25
-    const my = (y1 + y2) / 2 + ((x1 + x2) / 2 - cx) * .25 * -1
-    return {
-      lv: x.lv, oc: x.oc, from, to,
-      d: `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`,
-      cls: x.t >= 3 ? 'clr' : 'erl',
-      width: +(1 + Math.min(x.t, 5) * .7).toFixed(1)
-    }
-  }).filter(Boolean)
-  const nd = nodes.map(nm => {
-    const [x, y] = pos[nm], on = used.has(nm)
-    return {
-      name: nm, x: +x.toFixed(1), y: +y.toFixed(1),
-      r: nm === kn ? 9 : on ? 6 : 4,
-      on, key: nm === kn,
-      ty: +(y + (y < cy ? -14 : 22)).toFixed(1)
-    }
-  })
-  const label = L0.shown.length
-    ? `Links found in your data: ${L0.shown.map(x => LEVERS[x.lv].t + ' with ' + OUTCOMES[x.oc].t).join('; ')}`
-    : 'No links found yet'
-  return { W, H, viewBox: `0 0 ${W} ${H}`, label, edges, nodes: nd }
-}
-
 // rows with identical numbers come from the same days: show them once
 export function linkRows(shown) {
   const m = new Map()

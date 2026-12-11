@@ -145,9 +145,6 @@ describe('system models', () => {
       ['people', 'people', '', '', 'No data this week'], ['limits', 'limits', 'Fair', 'sf', '9 drinks this week']
     ])
     expect(m.exps).toEqual({ summary: 'None yet. Start one on Week.', running: false, rows: [] })
-    expect(m.map.capKind).toBe('early')
-    expect(m.map.cap).toBe('Early signs only. Lines firm up as you run more days.')
-    expect(m.map.model.edges).toHaveLength(1)
     expect(m.links).toEqual([{
       lv: 'dry', oc: 'energy', lbl: 'No drinks the night before', outcome: 'energy', txt: 'energy 3.6 vs 3.0 of 5',
       nA: 14, nB: 6, days: '14+6 days', strength: 'early sign, may overlap with weekends'

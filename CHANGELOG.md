@@ -27,6 +27,16 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
   share, with "Make this part of my plan". `simulate()` takes `opts.follow`. The research-only
   what-if model, whose numbers ignored the plan, now shows only before a plan exists. The
   rehearsal's wording is forecast and preview throughout.
+- **The whole life, not the gym**: the Forecast leads with your own goals ("By March 5: 18
+  career shots, 40 hours of study and 135 hours of deep work") and shows what the plan builds in
+  each part of your life, your goals' parts first: deep work, study and reading, career shots
+  and hours on your goal, building with AI, body, energy and mood, sleep. Week by week tracks
+  what has built up. Ask the forecast and Try a change cover reading, career shots, hours on a
+  goal and starting a life area, and the examples and changes offered follow your goals. Plan's
+  tiles include every life area you work on, your goals first, each showing its key values. The
+  System hub puts Areas first. The sample person is now career-first.
+- The Human system map on Progress is gone (with its model and component); Links in your data
+  says the same in words.
 - **A new look, in the spirit of Apple's product pages**: light by default (a dark theme stays
   in Settings), near-white backgrounds, near-black text and one blue accent spent on actions and
   links; big tight headlines; section titles as headings; more space between sections; softer,

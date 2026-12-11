@@ -30,7 +30,6 @@ export const TODAY_MODULES = {
 export const SYSTEM_MODULES = {
   score: {t: 'System score', locked: true},
   season: {t: 'Current season'},
-  map: {t: 'Human system'},
   domains: {t: 'Scores by area'},
   experiments: {t: 'Links and experiments'},
   rhythm: {t: 'Energy rhythm'},
@@ -163,16 +162,16 @@ const UP = {
   muscle:       {today: ['session', 'targets'], system: ['since', 'domains'], nav: ['gym']},
   strength:     {today: ['session', 'targets'], system: ['since', 'momentum'], nav: ['gym']},
   fitness:      {today: ['session', 'water'], system: ['domains', 'rhythm'], nav: ['gym']},
-  mind:         {today: ['insights', 'adjust'], system: ['experiments', 'rhythm', 'map'], nav: ['know', 'playbook']},
+  mind:         {today: ['insights', 'adjust'], system: ['experiments', 'rhythm'], nav: ['know', 'playbook']},
   sleep:        {today: ['adjust', 'insights'], system: ['sleep', 'rhythm'], nav: ['areas']},
-  mood:         {today: ['insights'], system: ['rhythm', 'map'], nav: ['areas']},
-  social:       {today: ['insights'], system: ['map', 'domains'], nav: ['areas', 'character']},
+  mood:         {today: ['insights'], system: ['rhythm'], nav: ['areas']},
+  social:       {today: ['insights'], system: ['domains'], nav: ['areas', 'character']},
   career:       {today: ['insights', 'adjust'], system: ['experiments', 'season'], nav: ['know', 'playbook']},
   // identities
   athlete:      {today: ['session', 'water'], system: ['domains', 'since'], nav: ['gym']},
   shredded:     {today: ['targets', 'water'], system: ['since', 'momentum'], nav: ['gym']},
   strong:       {today: ['session', 'targets'], system: ['since', 'momentum'], nav: ['gym']},
-  intellectual: {today: ['insights', 'adjust'], system: ['experiments', 'rhythm', 'map'], nav: ['know', 'playbook']},
+  intellectual: {today: ['insights', 'adjust'], system: ['experiments', 'rhythm'], nav: ['know', 'playbook']},
   builder:      {today: ['insights', 'adjust'], system: ['season', 'experiments'], nav: ['playbook', 'know']},
   calm:         {today: ['insights'], system: ['rhythm', 'sleep'], nav: ['areas']},
 }

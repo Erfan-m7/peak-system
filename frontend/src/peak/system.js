@@ -1,14 +1,14 @@
 /* System overview: the whole picture from his own last 7 days.
    Scores are simple, stated rules (shown under "How scores work"), never wearable estimates. */
 import {
-  state, ui, save, touch, toast, L, TIME, SLOTS, FIELDS, AREA, key, addDays, fromKey, monday, nice, sum, avg, plural, esc,
+  state, ui, save, touch, toast, L, TIME, SLOTS, FIELDS, AREA, key, addDays, fromKey, monday, nice, sum, avg, plural,
   days, slept, hm, nums, fill, fmtTime, liftHist, score, engineLive
 } from './core.js'
 import { dMin, toMin } from './char.js'
 import { runKey } from './run.js'
 import { edit } from './engine/commands.js'
 import { EXP, EXP_STATUS, expActive, expEnd, expResult, expDiffTxt } from './exp.js'
-import { LEVERS, OUTCOMES, linkStats, linkMapModel, linkRowsModel } from './links.js'
+import { linkStats, linkRowsModel } from './links.js'
 
 export const DOMAINS = [
   {
@@ -253,7 +253,6 @@ export function sinceCardModel(e) {
     balance: [{id, t, s}],                 s = null when the domain has no score
     exps: {summary, running, rows: [{id, t, hyp, metric, result, status, statusTxt}]},
     domains: [{id, t, area, s, word, cls, m, m2}],
-    map: {model, cap, capKind: 'keystone'|'early'|'none'},   model = null when no link shows; cap is inline markup
     rhythm, sleep, since, momentum: {weeks, label, spark, series: [{k, v}]}, radar, links: [linkRowsModel rows]}
    series rows carry the day (k) each total ends on, for charts that plot against time */
 export function vSystemModel() {
@@ -270,12 +269,6 @@ export function vSystemModel() {
   const prio = (season.prio || []).filter(Boolean)
   const exps = state.exps || []
 
-  const capKind = L0.keystone ? 'keystone' : L0.shown.length ? 'early' : 'none'
-  const cap = L0.keystone
-    ? `Keystone: <b>${esc(LEVERS[L0.keystone.lv].t)}</b>. It goes with better ${L0.keystone.links.map(x => OUTCOMES[x.oc].t).join(' and ')} in your days.`
-    : L0.shown.length
-      ? 'Early signs only. Lines firm up as you run more days.'
-      : `No links yet · ${L0.daysIn} days logged. Morning check-ins draw the map.`
 
   return {
     e, sc, prev, L0, daily, mom, delta,
@@ -320,7 +313,6 @@ export function vSystemModel() {
         ? { id: D.id, t: D.t, area: D.area, s: x.s, word: SCORE_WORD(x.s), cls: SCORE_CLS(x.s), m: x.m[0], m2: x.m[1] }
         : { id: D.id, t: D.t, area: D.area, s: null, word: '', cls: '', m: 'No data this week', m2: '' }
     }),
-    map: { model: L0.shown.length ? linkMapModel(L0) : null, cap, capKind },
     rhythm: rhythmModel(e),
     sleep: sleepPanelModel(e),
     since: sinceCardModel(e),

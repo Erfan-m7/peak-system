@@ -346,12 +346,32 @@ export const FOLLOW_CHOICES = [0.5, 0.65, 0.8, 0.95]
 // Each is ops on the definition, through the schema's check like any edit; one the bounds refuse
 // says why instead of showing a number.
 const shift = (t, min) => { const m = (toMin(t) + min + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}` }
+const careerOps = (c, field, add) => {
+  const cur = c.areas && c.areas.career ? c.areas.career : {}
+  return (cur.on ? [] : [{path: 'areas.career.on', to: true}]).concat({path: `areas.career.${field}`, to: (fin(cur[field]) ? cur[field] : 0) + add})
+}
 export const TRY_CHANGES = [
-  {id: 'eat-less', t: 'Eat 200 kcal less a day', ops: c => [{path: 'food.kcal', to: c.food.kcal - 200}]},
-  {id: 'eat-more', t: 'Eat 200 kcal more a day', ops: c => [{path: 'food.kcal', to: c.food.kcal + 200}]},
-  {id: 'bed-earlier', t: 'Bed 30 minutes earlier', ops: c => [{path: 'sleep.bed', to: shift(c.sleep.bed, -30)}]},
-  {id: 'more-steps', t: '2,000 more steps a day', ops: c => [{path: 'train.steps', to: (fin(c.train.steps) ? c.train.steps : 8000) + 2000}]},
+  {id: 'read-more', group: 'learning', t: 'Read 15 minutes more a day', ops: c => {
+    const r = c.day && c.day.read
+    return [{path: 'day.read', to: r ? {at: shift(r.at, -15), minutes: r.minutes + 15} : {at: shift(c.sleep.bed, -60), minutes: 15}}]
+  }},
+  {id: 'more-shots', group: 'career', t: '2 more career shots a week', ops: c => careerOps(c, 'shots', 2)},
+  {id: 'goal-hours', group: 'career', t: '3 more hours a week on your goal', ops: c => careerOps(c, 'goalHours', 3)},
+  {id: 'bed-earlier', group: 'sleep', t: 'Bed 30 minutes earlier', ops: c => [{path: 'sleep.bed', to: shift(c.sleep.bed, -30)}]},
+  {id: 'eat-less', group: 'body', t: 'Eat 200 kcal less a day', ops: c => [{path: 'food.kcal', to: c.food.kcal - 200}]},
+  {id: 'eat-more', group: 'body', t: 'Eat 200 kcal more a day', ops: c => [{path: 'food.kcal', to: c.food.kcal + 200}]},
+  {id: 'more-steps', group: 'body', t: '2,000 more steps a day', ops: c => [{path: 'train.steps', to: (fin(c.train.steps) ? c.train.steps : 8000) + 2000}]},
 ]
+// four changes to offer, the person's goals first: one from each of their groups, then the rest
+function triesFor(tryId) {
+  const order = groupOrder().map(g => (g === 'focus' ? 'learning' : g === 'mind' ? 'sleep' : g))
+  const picked = []
+  for (const g of order) { const t = TRY_CHANGES.find(x => x.group === g && !picked.includes(x)); if (t) picked.push(t) }
+  for (const t of TRY_CHANGES) if (!picked.includes(t)) picked.push(t)
+  const four = picked.slice(0, 4), on = TRY_CHANGES.find(x => x.id === tryId)
+  // the one being tried always stays in the list
+  return on && !four.includes(on) ? four.slice(0, 3).concat(on) : four
+}
 
 const followCache = new Map()
 // a definition simulated at a share kept and a horizon, once per saved state
@@ -371,8 +391,54 @@ const mid = o => (o.lo + o.hi) / 2
 // an outcome's middle, as the person reads it
 const midTxt = o => (o.id === 'strength' ? `${sgn(o.lo)}${Math.abs(o.lo)} to ${sgn(o.hi)}${Math.abs(o.hi)}%` : o.id === 'sleep' ? hm(mid(o)) : o.id === 'weight' ? `${mid(o).toFixed(1)} kg` : `${mid(o).toFixed(1)} of 5`)
 
-// what a simulation says, the way the page shows it: the outcomes with how far each moves, the
-// weeks with the weight range and what arrives in each, and the answer in one sentence
+// The life a forecast covers, in groups. Each objective brings its groups forward; the rest follow
+// in this order. Body and mind outcomes come from the simulation's curves; the rest from what
+// accumulates (sim.returns: hours of deep work and study, career shots, AI builds).
+const GROUP_T = {body: 'Body', focus: 'Deep work', learning: 'Learning', career: 'Career', ai: 'AI skills', mind: 'Energy and mood', sleep: 'Sleep', other: 'More'}
+const GROUP_ORDER = ['body', 'focus', 'learning', 'career', 'ai', 'mind', 'sleep', 'other']
+const OBJ_GROUPS = {lean: ['body'], muscle: ['body'], strength: ['body'], fitness: ['body'], mind: ['focus', 'learning'], sleep: ['sleep'], mood: ['mind'], social: ['other'], career: ['career', 'learning']}
+const OUT_GROUP = {weight: 'body', strength: 'body', energy: 'mind', mood: 'mind', sleep: 'sleep'}
+const hrs = v => `${Math.round(v)} ${Math.round(v) === 1 ? 'hour' : 'hours'}`
+function groupOrder() {
+  const objs = (person() || {}).objectives || [], first = []
+  for (const o of objs) for (const g of OBJ_GROUPS[o] || []) if (!first.includes(g)) first.push(g)
+  return first.concat(GROUP_ORDER.filter(g => !first.includes(g)))
+}
+// what accumulates, one item per kind: deep work, study (with reading), career shots, AI builds, any other area's
+function lifeReturns(sim) {
+  const items = [], add = (id, group, label, v, unit, perWeek) => items.push({id, group, label, v, unit, perWeek})
+  const R = sim.returns || []
+  const focus = R.filter(r => r.area === 'focus' && r.id !== 'read' && r.unit === 'hours')
+  if (focus.length) add('deepwork', 'focus', 'Deep work', focus.reduce((a, r) => a + r.atHorizon, 0), 'hours', focus.reduce((a, r) => a + r.perWeek, 0))
+  const study = R.filter(r => (r.area === 'learning' || r.id === 'read') && r.unit === 'hours')
+  if (study.length) add('study', 'learning', study.some(r => r.id !== 'read') ? 'Study and reading' : 'Reading', study.reduce((a, r) => a + r.atHorizon, 0), 'hours', study.reduce((a, r) => a + r.perWeek, 0))
+  for (const r of R.filter(x => x.id === 'career-shots' || (x.area === 'career' && x.unit !== 'hours'))) add(r.id, 'career', 'Career shots taken', r.atHorizon, r.unit, r.perWeek)
+  for (const r of R.filter(x => x.area === 'career' && x.unit === 'hours')) add(r.id, 'career', 'Hours on your career goal', r.atHorizon, 'hours', r.perWeek)
+  for (const r of R.filter(x => x.area === 'ai' && x.unit === 'hours')) add(r.id, 'ai', 'Building with AI', r.atHorizon, 'hours', r.perWeek)
+  for (const r of R.filter(x => x.area && !['focus', 'learning', 'career', 'ai', 'train', 'sleep'].includes(x.area) && x.id !== 'read' && x.id !== 'trade')) add(r.id, 'other', r.t, r.atHorizon, r.unit, r.perWeek)
+  return items.map(x => ({
+    id: x.id, group: x.group, label: x.label, mid: x.v, perWeek: x.perWeek, unit: x.unit,
+    txt: x.unit === 'hours' ? hrs(x.v) : `${Math.round(x.v)} ${x.unit}`,
+    deltaTxt: x.unit === 'hours' ? `about ${Math.round(x.perWeek * 10) / 10} a week` : `${Math.round(x.perWeek * 10) / 10} a week`,
+  }))
+}
+// a group's lead item in the headline's words
+function headPart(item, outs) {
+  if (item.id === 'weight') { const o = outs.weight; return `about ${mid(o).toFixed(1)} kg (${sgn(mid(o) - o.now)}${Math.abs(mid(o) - o.now).toFixed(1)})` }
+  if (item.id === 'strength') { const o = outs.strength; return o.hi > 0 ? `${o.lo}–${o.hi}% stronger` : '' }
+  if (item.id === 'energy') { const o = outs.energy; return mid(o) - o.now >= 0.1 ? 'more energy' : '' }
+  if (item.id === 'mood') { const o = outs.mood; return mid(o) - o.now >= 0.1 ? 'a better mood' : '' }
+  if (item.id === 'sleep') return `${hm(mid(outs.sleep))} of sleep a night`
+  if (item.id === 'deepwork') return `${hrs(item.mid)} of deep work`
+  if (item.id === 'study') return `${hrs(item.mid)} of ${item.label === 'Reading' ? 'reading' : 'study'}`
+  if (item.group === 'career' && !/hours/.test(item.txt)) return `${Math.round(item.mid)} career shots`
+  if (item.group === 'ai') return `${hrs(item.mid)} building with AI`
+  return ''
+}
+
+// what a simulation says, the way the page shows it: the life it covers in groups, the weeks with
+// the weight range and what arrives in each, and the answer in one sentence, led by the
+// person's own goals
 function readSim(sim, now) {
   const weeks = sim.weeks, from = sim.from || key(now), until = key(addDays(fromKey(from), weeks * 7))
   const outs = Object.fromEntries((sim.outcomes || []).filter(o => !o.area).map(o => [o.id, o]))
@@ -389,21 +455,45 @@ function readSim(sim, now) {
   const W = sim.series && sim.series.weight ? sim.series.weight : []
   const wins = sim.firstBenefits || []
   const stops = [1, 2, 4, 8, 12, 26].filter(w => w < weeks).concat(weeks).filter((w, i, a) => a.indexOf(w) === i).slice(-6)
+  const order0 = groupOrder(), life0 = lifeReturns(sim).sort((a, b) => order0.indexOf(a.group) - order0.indexOf(b.group))
+  const bodyLeads = order0.indexOf('body') < 2
+  const lead = life0.slice(0, bodyLeads ? 1 : 2)
+  const sofar = (it, w) => (it.unit === 'hours' ? `${hrs(it.perWeek * w)} of ${it.label.toLowerCase()}` : `${Math.round(it.perWeek * w)} ${it.label.toLowerCase().replace(' taken', '')}`)
   const timeline = stops.map((w, i) => {
     const prev = i ? stops[i - 1] : 0, pt = W[w]
     return {w, t: `Week ${w}`, date: dayTxt(key(addDays(fromKey(from), w * 7))), kg: pt ? pt.v : null,
-      kgTxt: pt ? `${pt.lo.toFixed(1)} to ${pt.hi.toFixed(1)} kg` : '', wins: wins.filter(b => b.day > prev * 7 && b.day <= w * 7).map(b => b.t).slice(0, 4)}
+      kgTxt: pt && bodyLeads ? `${pt.lo.toFixed(1)} to ${pt.hi.toFixed(1)} kg` : '',
+      sofar: lead.map(it => sofar(it, w)),
+      wins: wins.filter(b => b.day > prev * 7 && b.day <= w * 7).map(b => b.t).slice(0, 4)}
   })
-  const wt = outs.weight, st = outs.strength, parts = []
-  if (wt) parts.push(`about ${mid(wt).toFixed(1)} kg (${sgn(mid(wt) - wt.now)}${Math.abs(mid(wt) - wt.now).toFixed(1)})`)
-  if (st && st.hi > 0) parts.push(`${st.lo}–${st.hi}% stronger`)
-  if (outs.energy && mid(outs.energy) - outs.energy.now >= 0.1) parts.push('more energy')
-  const headline = parts.length ? `By ${dayTxt(until)}: ${parts.join(', ')}.` : `By ${dayTxt(until)}, the plan holds its course.`
-  return {outs, proj, outcomes, timeline, headline, until: dayTxt(until), weeks}
+  // the life, in groups, the person's own goals first
+  const items = outcomes.map(o => Object.assign({}, o, {group: OUT_GROUP[o.id] || 'other', mid: o.id === 'strength' ? mid(outs[o.id]) : mid(outs[o.id])}))
+    .concat(lifeReturns(sim).map(x => Object.assign({nowTxt: ''}, x)))
+  const order = groupOrder()
+  const groups = order.map(g => ({id: g, t: GROUP_T[g], items: items.filter(x => x.group === g)})).filter(g => g.items.length)
+  // the headline: the lead of each of the first groups, three at most
+  const parts = []
+  for (const g of groups) {
+    for (const it of g.items) { const t = headPart(it, outs); if (t) { parts.push(t); break } }
+    if (parts.length === 3) break
+  }
+  const last = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0]
+  const headline = parts.length ? `By ${dayTxt(until)}: ${last}.` : `By ${dayTxt(until)}, the plan holds its course.`
+  return {outs, proj, outcomes, items, groups, timeline, headline, until: dayTxt(until), weeks, bodyLeads}
 }
 
 // two simulations side by side: [{id, label, fromTxt, toTxt, same}]
-const compare = (a, b) => ORDER.filter(id => a.outs[id] && b.outs[id]).map(id => ({id, label: a.proj[id].label, fromTxt: midTxt(a.outs[id]), toTxt: midTxt(b.outs[id]), same: midTxt(a.outs[id]) === midTxt(b.outs[id])}))
+const itemTxt = (R, it) => (R.outs[it.id] ? midTxt(R.outs[it.id]) : it.txt)
+// both forecasts' items, side by side; one that only the change brings in reads "None" before it
+// in the order of the person's goals
+const compare = (a, b) => {
+  const order = groupOrder()
+  return a.items.concat(b.items.filter(x => !a.items.some(y => y.id === x.id))).map(it => {
+    const was = a.items.find(x => x.id === it.id), is = b.items.find(x => x.id === it.id)
+    const from = was ? itemTxt(a, was) : 'None', to = is ? itemTxt(b, is) : 'None'
+    return {id: it.id, group: it.group, label: it.label, fromTxt: from, toTxt: to, same: from === to}
+  }).sort((x, y) => order.indexOf(x.group) - order.indexOf(y.group))
+}
 const newFlags = (a, b) => (b.flags || []).filter(f => f.level !== 'note' && !(a.flags || []).some(x => x.id === f.id)).map(f => f.text)
 const STILL_TXT = 'None of these numbers move with this change: the plan already has most of its benefit.'
 
@@ -452,9 +542,9 @@ export function forecastModel({follow = null, tryId = null, now = new Date()} = 
     which, simulated: true, rehearsal, weeks: R.weeks, until: R.until,
     follow: {v, likely, choices: [...new Set(FOLLOW_CHOICES.concat(likely))].sort((a, b) => a - b).map(c => ({v: c, txt: pct(c), likely: c === likely}))},
     headline: R.headline, sub: `If ${pct(v)} of the plan is kept${v === likely ? ', your likely share' : ''}. Estimates, not promises.`,
-    outcomes: R.outcomes, timeline: R.timeline, chart: weightChart(sim),
+    outcomes: R.outcomes, groups: R.groups, timeline: R.timeline, chart: R.bodyLeads ? weightChart(sim) : null,
     readiness: rehearsal.readiness, flags: rehearsal.flags, canStart: rehearsal.canStart, blocked: rehearsal.blocked,
-    tries: TRY_CHANGES.map(x => ({id: x.id, t: x.t, on: x.id === tryId})), tried,
+    tries: triesFor(tryId).map(x => ({id: x.id, t: x.t, on: x.id === tryId})), tried,
   }
 }
 

@@ -6,11 +6,10 @@ import { Link } from 'react-router-dom'
 import Header from '../components/Header.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, TextField } from '../components/ui.jsx'
-import Rich from '../components/peak/Rich.jsx'
 import Setup from '../components/peak/Setup.jsx'
 import { Facts } from '../components/peak/Vis.jsx'
 import { GoalBar, useArrive } from '../components/peak/Shared.jsx'
-import { LinkMap, LinkRows } from '../components/peak/Links.jsx'
+import { LinkRows } from '../components/peak/Links.jsx'
 import Arrange from '../components/peak/mentor/Arrange.jsx'
 import { Sec, DayBars, Radar, ScoreLine } from '../components/peak/system/Parts.jsx'
 import { usePeak, hm } from '../peak/core.js'
@@ -167,14 +166,6 @@ export default function System() {
   const SECTIONS = {
     score: () => <ScoreCard score={m.score} />,
     season: () => <SeasonCard season={m.season} />,
-    map: () => (
-      <Sec title="Human system" note="Last 7 days" className="sy-m-map">
-        <div className={'card sy-map' + (m.map.model ? '' : ' empty')}>
-          {m.map.model && <LinkMap L0={m.L0} model={m.map.model} />}
-          <Rich as="p" className="pk-tiny sy-cap" html={m.map.cap} />
-        </div>
-      </Sec>
-    ),
     domains: () => (
       <section className="sect sy-sec sy-m-domains" aria-label="Scores by area">
         <div className="sy-doms">{m.domains.map(d => <Domain key={d.id} d={d} />)}</div>

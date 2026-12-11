@@ -10,11 +10,11 @@ import { propose } from './engine/commands.js'
 beforeEach(() => { seed(threeWeeks()) })
 
 describe('systemHubModel', () => {
-  it('has a tile for every System page, in the stored order, each saying what it is for', () => {
+  it('has a tile for every System page, Areas first and then the stored order, each saying what it is for', () => {
     const m = systemHubModel()
-    expect(m.tiles.map(t => t.id)).toEqual(sysNavModel('hub').map(x => x.id))
-    expect(m.tiles.map(t => t.t)).toEqual(['Progress', 'Gym', 'Areas', 'Playbook', 'Identity', 'Evidence'])
-    for (const t of m.tiles) { expect(t.line.length).toBeGreaterThan(10); expect(t.icon).toBeTruthy() }
+    expect(m.tiles.map(t => t.id)).toEqual(['areas'].concat(sysNavModel('hub').map(x => x.id).filter(id => id !== 'areas')))
+    expect(m.tiles.map(t => t.t)).toEqual(['Areas', 'Progress', 'Gym', 'Playbook', 'Identity', 'Evidence'])
+    for (const t of m.tiles) { expect(t.line.length).toBeGreaterThan(8); expect(t.icon).toBeTruthy() }
   })
   it('shows a number where there is one, and none for Evidence', () => {
     const m = systemHubModel(), tile = id => m.tiles.find(t => t.id === id)

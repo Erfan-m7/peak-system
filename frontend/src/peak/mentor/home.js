@@ -337,6 +337,55 @@ export const hasHistory = () => !!state.setup || Object.keys(obj(state.log)).len
             confirm: {need, label, why} | null, acceptLabel, declineLabel, limits}
     plan row = {path, label, value, valueTxt, wide, why, hint, explain, kind, can, options?, link?, arrange?, …}
                kind 'form' (and 'trade') also carry areas/page.js formRow(): {propose, set, action, count, max} */
+// The values a tile shows first, where an area has better ones than its first two; and which
+// tiles each objective brings to the front.
+const TILE_KEYS = {
+  'area-career': ['areas.career.shots', 'areas.career.goalHours'],
+  'area-direction': ['areas.direction.goals', 'areas.direction.kpis'],
+  'area-ai': ['areas.ai.daily', 'areas.ai.buildDay'],
+  'area-money': ['areas.money.save', 'areas.money.cap'],
+}
+const TILE_FOR = {
+  lean: ['food', 'train'], muscle: ['train', 'food'], strength: ['train', 'food'], fitness: ['train', 'food'],
+  mind: ['day', 'area-learning'], sleep: ['sleep'], mood: ['sleep', 'day'], social: ['area-people', 'area-community'],
+  career: ['area-career', 'area-learning', 'area-direction'],
+}
+// a tile's two lines: its key values, else the first that read well in a line (no long text);
+// switches that are on read as one line
+function tileLines(id, rows) {
+  const keys = TILE_KEYS[id] || []
+  const keyed = keys.map(p => rows.find(r => r.path === p)).filter(Boolean)
+  const short = rows.filter(r => !keyed.includes(r) && !['long', 'text', 'list'].includes(r.kind) && r.kind !== 'bool' && String(r.valueTxt || '').length <= 28)
+  const on = rows.filter(r => r.kind === 'bool' && r.value === true).map(r => r.label)
+  const lines = keyed.concat(short).slice(0, 2).map(r => ({label: r.label, value: r.valueTxt}))
+  if (lines.length < 2 && on.length) lines.push({label: 'On', value: on.slice(0, 2).join(', ')})
+  return lines.slice(0, 2)
+}
+
+/** The Plan page's tiles: the parts of the plan a person reads, and each life area they are
+    working on, the person's goals first (a career goal brings Career, Learning and Direction to
+    the front; a body goal, Food and Training). Each tile is {id, kind: 'section' | 'area', t,
+    icon, rows: [row], lines: [{label, value}]}; a tap opens the rows. */
+export function planTiles(plan, objectives = []) {
+  if (!plan) return []
+  const sec = id => plan.sections.find(x => x.id === id)
+  const tile = (id, t, icon, rows) => (rows && rows.length ? {id, kind: 'section', t, icon, rows, lines: tileLines(id, rows)} : null)
+  const all = [
+    tile('day', 'Your day', 'sun', (sec('day') || {}).rows),
+    tile('sleep', 'Sleep', 'moon', (sec('sleep') || {}).rows),
+    tile('food', 'Food', 'fuel', (sec('food') || {}).rows),
+    tile('train', 'Training', 'dumbbell', (sec('train') || {}).rows),
+  ].filter(Boolean)
+  const areasSec = sec('areas')
+  const areas = (areasSec && areasSec.groups ? areasSec.groups : []).filter(g => g.on && g.rows.length)
+    .map(g => ({id: 'area-' + g.id, area: g.id, kind: 'area', t: g.t, icon: g.id, rows: g.rows, lines: tileLines('area-' + g.id, g.rows)}))
+  // the default order, then each objective's tiles brought forward, the first objective first
+  const base = [all[0], ...areas, ...all.slice(1)].filter(Boolean)
+  const first = []
+  for (const o of objectives) for (const id of TILE_FOR[o] || []) { const t = base.find(x => x.id === id); if (t && !first.includes(t)) first.push(t) }
+  return first.concat(base.filter(t => !first.includes(t)))
+}
+
 export function mentorHomeModel({now = new Date()} = {}) {
   const E = engineHomeModel({now}), status = E.status, live = status === 'live', cfg = config()
   const who = person(), ch = changesModel()
@@ -355,6 +404,7 @@ export function mentorHomeModel({now = new Date()} = {}) {
   const cal = calibrationModel({now})
   const rows = ch.history.map(c => historyRow(c, now))
   const miss = profileMissing(who)
+  const plan0 = status === 'default' ? null : planModel(live)
   return {
     status, statusTxt: E.statusTxt, live,
     mission: {
@@ -373,7 +423,8 @@ export function mentorHomeModel({now = new Date()} = {}) {
     } : null,
     open: ch.open.map(c => card(c, cfg, now)),
     openNote: live ? 'Nothing is waiting. Proposals from the weekly review, your mentor, the playbook and a re-plan land here.' : '',
-    plan: status === 'default' ? null : planModel(live),
+    plan: plan0,
+    tiles: planTiles(plan0, (person() || {}).objectives || []),
     forms: formActions(),
     history: {rows, first: rows.slice(0, 5), rest: rows.slice(5)},
     links: [

@@ -235,3 +235,24 @@ describe('editing the plan from the page', () => {
     expect(m.rest.length).toBe(m.rows.length - 5)
   })
 })
+
+describe('planTiles: the whole plan, the person’s goals first', () => {
+  it('a career goal puts Career, Learning and Direction first, with their key values', async () => {
+    const { startEngine } = await import('../testing/fixture.js')
+    const { edit } = await import('../engine/commands.js')
+    const { mentorHomeModel } = await import('./home.js')
+    startEngine({trainingDays: 3, objectives: ['career', 'mind', 'lean']})
+    for (const a of ['career', 'learning', 'direction']) edit(`areas.${a}.on`, true)
+    edit('areas.career.shots', 2)
+    const t = mentorHomeModel().tiles
+    expect(t.slice(0, 3).map(x => x.id)).toEqual(['area-career', 'area-learning', 'area-direction'])
+    expect(t.find(x => x.id === 'area-career').lines[0]).toMatchObject({label: expect.stringMatching(/shots/i)})
+    expect(t.map(x => x.id)).toEqual(expect.arrayContaining(['day', 'sleep', 'food', 'train']))
+  })
+  it('a lean goal puts Food and Training first', async () => {
+    const { startEngine } = await import('../testing/fixture.js')
+    const { mentorHomeModel } = await import('./home.js')
+    startEngine({trainingDays: 3, objectives: ['lean']})
+    expect(mentorHomeModel().tiles.slice(0, 2).map(x => x.id)).toEqual(['food', 'train'])
+  })
+})

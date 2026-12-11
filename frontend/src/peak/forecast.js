@@ -9,13 +9,21 @@ import { forecastModel, scenarioModel, editAll, config, draftOf, person } from '
 import { readQuestion, scenarioPrompt, cleanScenario, asksAnything, SCENARIO_BOUNDS } from './engine/scenario.js'
 import { SAMPLE } from './twin.js'
 
-/** What the ask box offers before anything is asked. */
-export const FORECAST_EXAMPLES = [
-  'What if I eat 1,800 kcal a day?',
-  'Train 5 days a week for 6 months',
-  'What if I only keep half the plan?',
-  'Sleep 8 hours and walk 12,000 steps',
-]
+/** What the ask box offers before anything is asked: a question for each of the person's goals,
+    then one about effort. */
+const EXAMPLES = {
+  lean: 'What if I eat 1,800 kcal a day?', muscle: 'What if I train 5 days a week?', strength: 'What if I train 5 days a week?',
+  fitness: 'What if I walk 12,000 steps a day?', mind: 'What if I read 45 minutes a day?', sleep: 'What if I sleep 8 hours?',
+  mood: 'What if I sleep 8 hours?', social: 'What if I start working on people?', career: 'What if I send 5 applications a week for 3 months?',
+}
+export function forecastExamples() {
+  const p = person() || {}, out = []
+  for (const o of p.objectives || []) if (EXAMPLES[o] && !out.includes(EXAMPLES[o])) out.push(EXAMPLES[o])
+  out.push('What if I only keep half the plan?')
+  for (const x of ['What if I read 45 minutes a day?', 'What if I send 5 applications a week for 3 months?']) if (!out.includes(x)) out.push(x)
+  return out.slice(0, 3)
+}
+export const FORECAST_EXAMPLES = Object.values(EXAMPLES)
 
 export const vForecastModel = () => forecastModel({
   follow: typeof ui.forecastFollow === 'number' ? ui.forecastFollow : null,
