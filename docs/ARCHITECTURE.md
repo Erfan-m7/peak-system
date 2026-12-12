@@ -117,7 +117,8 @@ The app uses a `HashRouter`. Paths are declared once, in `ROUTES` in `frontend/s
   that `questionOf()` recognises there, a what-if to the forecast's reader, anything else to the
   conversation. A what-if's answer leads with `scenarioModel().lead` (engine/tune.js `leadOf`).
 - **The life graph.** `peak/lifemodel.js` holds the research model: `NODES` in three layers
-  (do, feel, life), `EDGES` (sign, `sure`: strong | moderate | emerging | reasoned, `size`, a
+  (do: 15 lifestyle pillars and risks; feel: 10 states, some `bad` when high; life: 6 outcomes;
+  each with a short label `s` for the graph and a full name `t`), `EDGES` (sign, `sure`: strong | moderate | emerging | reasoned, `size`, a
   sentence, source ids) and `SOURCES`. `lifeModel({life, goals, seen})` is pure. It drops habits
   the person doesn't have, sets each habit's pull from `person.life` (the answers to `LIFE_QS` in
   engine/person.js, asked in Setup step 3 and on Settings, saved with `setLife`), marks links the

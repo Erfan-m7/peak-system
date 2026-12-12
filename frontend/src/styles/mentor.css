@@ -401,3 +401,5 @@ label.mn-ql{cursor:pointer}
 .lq-b{min-height:38px;padding:0 14px;border:1px solid var(--sep, rgba(0,0,0,.12));border-radius:var(--r-pill);background:var(--surface);color:var(--label);font:inherit;font-size:14px;cursor:pointer}
 .lq-b.on{background:var(--acc, #0a84ff);border-color:transparent;color:#fff;font-weight:600}
 .lq-pad{padding:14px 16px 6px}
+.lq-g{margin:10px 0 2px;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--label-2)}
+.lq-q:first-child .lq-g{margin-top:0}

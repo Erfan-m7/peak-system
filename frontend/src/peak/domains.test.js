@@ -147,10 +147,10 @@ describe('your life as a graph', () => {
     const R = dayRun(nums(), runKey())
     const g = lifeGraph(runKey(), {items: R.items, links: R.p.links})
     const ids = g.nodes.map(n => n.id)
-    expect(ids).toEqual(expect.arrayContaining(['sleep', 'caffeine', 'alcohol', 'screens', 'career', 'learning', 'health']))
+    expect(ids).toEqual(expect.arrayContaining(['food', 'sleep', 'caffeine', 'alcohol', 'screens', 'work', 'brain', 'health']))
     expect(ids).not.toContain('smoke')               // he never smoked
-    expect(g.answered).toBe(9)
-    expect(g.nodes.find(n => n.id === 'career').goal).toBe(true)
+    expect(g.answered).toBe(16)
+    expect(g.nodes.find(n => n.id === 'work').goal).toBe(true)
     expect(g.lever.id).toBe('sleep')
     // his late nights pull his energy down in the logs, and that shows on the research link
     expect(g.edges.find(e => e.a === 'sleep' && e.b === 'energy').seen).toMatch(/lower energy/)

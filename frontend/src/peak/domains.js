@@ -390,11 +390,13 @@ export function domainDays(id, e = runKey()) {
 
 /* ---------- your life as a graph ---------- */
 
-// the logs' levers and outcomes as nodes of the research graph (peak/lifemodel.js)
-const LV_NODE = {sleep: 'sleep', bed: 'sleep', dry: 'alcohol', caf: 'caffeine', phone: 'screens', train: 'train', out: 'light', people: 'people', protein: 'protein'}
-// levers whose good side is less of the habit: a link from them harms
-const LV_LESS = new Set(['dry', 'caf', 'phone'])
+// the logs' levers and outcomes as nodes of the research graph (peak/lifemodel.js); the app's
+// training is the gym program, so it is strength
+const LV_NODE = {sleep: 'sleep', bed: 'sleep', dry: 'alcohol', caf: 'caffeine', phone: 'screens', train: 'strength', out: 'light', people: 'people', protein: 'protein', water: 'water', calm: 'stress'}
+// levers whose good side is less of the node: a link from them goes the other way
+const LV_LESS = new Set(['dry', 'caf', 'phone', 'calm'])
 const OC_NODE = {energy: 'energy', mood: 'mood', sleepH: 'sleep', blocks: 'focus'}
+const KPI_NODE = {career: 'work', learning: 'brain'}
 const STEP_AREA = {focus: 'focus', fuel: 'fuel', train: 'train', sleep: 'sleep', career: 'career', learning: 'learning', ai: 'career', direction: 'career', week: 'career'}
 
 /** Your life as the research graph, with you over it: your habit answers (person.life) and goals
@@ -405,7 +407,7 @@ export function lifeGraph(k = runKey(), plan = null) {
   const seen = []
   for (const id of Object.keys(MOVES)) {
     for (const mv of domainMoves(id, k)) {
-      const a = LV_NODE[mv.lv], b = mv.oc === 'kpi' ? (['career', 'learning'].includes(id) ? id : null) : OC_NODE[mv.oc]
+      const a = LV_NODE[mv.lv], b = mv.oc === 'kpi' ? KPI_NODE[id] || null : OC_NODE[mv.oc]
       if (a && b && a !== b && !seen.some(x => x.a === a && x.b === b)) seen.push({a, b, txt: mv.txt, sign: LV_LESS.has(mv.lv) ? -1 : 1})
     }
   }

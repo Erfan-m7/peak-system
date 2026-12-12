@@ -1,6 +1,6 @@
-// Your life as a causal graph (Home), from research: what you do on the left, how you are in the
-// middle, your life on the right. A link is teal where more of one helps the other and coral where
-// it harms; solid for strong evidence, thinner for moderate, dashed for early, dotted where it is
+// Your life as a causal graph (Home), from research on how people live: what you do on the left
+// (food, drink, smoking, movement, rest, screens, outdoors, people, learning, purpose), how you are
+// in the middle, your life on the right. A link is teal where it helps and coral where it harms; solid for strong evidence, thinner for moderate, dashed for early, dotted where it is
 // reasoned rather than measured; gold where your own logs show it too. Your habits are coloured
 // by how you answered at the start (coral pulls the wrong way, teal works for you) and a habit
 // you do not have is not drawn. Tap a node: its links light up and the panel says what each does,
@@ -12,8 +12,8 @@ import Icon from '../Icon.jsx'
 import { areaPath, ROUTES } from '../../lib/nav.js'
 import { LAYERS, SOURCES, SURE_WORD, SIZE_WORD, nodeLinks, pullLine } from '../../peak/lifemodel.js'
 
-const W = 360, TOP = 22, ROW = 26, PH = 20
-const COL = {do: {x: 0, w: 100}, feel: {x: 130, w: 96}, life: {x: 254, w: 106}}
+const W = 360, TOP = 22, ROW = 25, PH = 20
+const COL = {do: {x: 0, w: 106}, feel: {x: 134, w: 90}, life: {x: 256, w: 104}}
 
 function place(nodes) {
   const by = l => nodes.filter(n => n.layer === l)
@@ -54,7 +54,7 @@ export default function LifeGraph({ g }) {
         <Link className="sy-link" to={ROUTES.areas}>All</Link>
       </header>
       {g.lever
-        ? <p className="lg-lead"><b>Biggest lever: {byId[g.lever.id].t}{g.lever.said ? ` (${g.lever.said.toLowerCase()})` : ''}.</b> {g.lever.why}</p>
+        ? <p className="lg-lead"><b>Biggest lever: {byId[g.lever.id].s}{g.lever.said ? ` (${g.lever.said.toLowerCase()})` : ''}.</b> {g.lever.why}</p>
         : <p className="lg-lead">How what you do reaches how you feel and your life, from research.</p>}
       {!g.answered && <p className="lg-ask"><Link to={ROUTES.settings + '#habits'}>Tell it how you live</Link> (smoking, drinking, sleep, caffeine) to fit the graph to you.</p>}
       <div className="lg-card">
@@ -66,7 +66,7 @@ export default function LifeGraph({ g }) {
             const on = S && (e.a === S.id || e.b === S.id)
             return (
               <path key={e.a + '>' + e.b} d={path(at[e.a], at[e.b])}
-                className={'lg-e' + (e.sign < 0 ? ' neg' : ' pos') + ' s-' + e.sure + (e.seen ? ' seen' : '') + (on ? ' on' : ' dim')}
+                className={'lg-e' + (e.help ? ' pos' : ' neg') + ' s-' + e.sure + (e.seen ? ' seen' : '') + (on ? ' on' : ' dim')}
                 strokeDasharray={dash[e.sure]} />
             )
           })}
@@ -74,11 +74,11 @@ export default function LifeGraph({ g }) {
             const p = at[n.id]
             return (
               <g key={n.id} className={'lg-n' + tone(n) + (n.goal ? ' goal' : '') + (S && n.id === S.id ? ' sel' : near.has(n.id) ? '' : ' dim')}
-                onClick={() => setSel(n.id)} role="button" tabIndex={0} aria-pressed={!!S && n.id === S.id} aria-label={n.t + (n.said ? `: ${n.said}` : '')}
+                onClick={() => setSel(n.id)} role="button" tabIndex={0} aria-pressed={!!S && n.id === S.id} aria-label={n.s + (n.said ? `: ${n.said}` : '')}
                 onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSel(n.id) } }}>
                 <rect x={p.x} y={p.y - PH / 2} width={p.w} height={PH} rx={PH / 2} />
                 {n.pull !== 0 && <circle className="lg-dot" cx={p.x + 9} cy={p.y} r={3} />}
-                <text x={p.x + (n.pull !== 0 ? 16 : 9)} y={p.y} dy="0.35em">{n.t}</text>
+                <text x={p.x + (n.pull !== 0 ? 16 : 9)} y={p.y} dy="0.35em">{n.s}</text>
                 {g.lever && g.lever.id === n.id && <circle className="lg-lever" cx={p.x + p.w - 4} cy={p.y - PH / 2 + 2} r={4} />}
               </g>
             )
@@ -102,7 +102,7 @@ export default function LifeGraph({ g }) {
           {S.id === 'career' && g.goals.length > 0 && (
             <div className="lg-pi"><b>Goals</b><ul>{g.goals.map(t => <li key={t}>{t}</li>)}</ul></div>
           )}
-          <Link className="lg-open" to={areaPath(S.area)}>Open {S.t} <Icon name="chevronRight" /></Link>
+          <Link className="lg-open" to={areaPath(S.area)}>Open {S.s} <Icon name="chevronRight" /></Link>
         </div>
       )}
     </section>
@@ -123,8 +123,8 @@ function Links({ title, list, other, byId, pick }) {
             <li key={e.a + '>' + e.b}>
               <button type="button" onClick={() => pick(o.id)}>
                 {other === 'b'
-                  ? <b><span className={'lg-sg' + (e.sign < 0 ? ' neg' : '')}>{e.sign < 0 ? 'harms' : 'helps'}</span>{o.t}</b>
-                  : <b>{o.t}<span className={'lg-sg after' + (e.sign < 0 ? ' neg' : '')}>{e.sign < 0 ? 'harms' : 'helps'}</span></b>}
+                  ? <b><span className={'lg-sg' + (e.help ? '' : ' neg')}>{e.verb}</span>{o.s}</b>
+                  : <b>{o.s}<span className={'lg-sg after' + (e.help ? '' : ' neg')}>{e.verb}</span></b>}
                 <span>{e.t}</span>
               </button>
               <p className="lg-ev">

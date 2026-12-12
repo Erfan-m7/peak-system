@@ -105,19 +105,27 @@ export const AVOID_OPTS = [
   {id: 'press', t: 'Press', sub: 'Overhead pressing'},
 ]
 
-// How you live now, asked at the start (Setup, step 3) and on Settings: each answer shapes the
-// life graph (peak/lifemodel.js), which shows a habit's links, and how loud they are, from it.
-// One option id per question; a question not answered is absent. Kept in the order asked.
+// How you live now, asked at the start (Setup, step 3) and on Settings, in groups (`g`): food,
+// substances, moving, sleep and stress, people and meaning. Each answer shapes the life graph
+// (peak/lifemodel.js): which habits are drawn and how hard each pulls. One option id per question;
+// a question not answered is absent. Kept in the order asked.
 export const LIFE_QS = [
-  {id: 'smoke', t: 'Smoke or vape', o: [['never', 'Never'], ['quit', 'Quit'], ['some', 'Sometimes'], ['daily', 'Daily']]},
-  {id: 'drink', t: 'Alcohol in a week', o: [['none', 'None'], ['few', '1–7'], ['some', '8–14'], ['lots', '15+']]},
-  {id: 'caf', t: 'Last coffee or energy drink', o: [['none', 'None'], ['am', 'Morning'], ['pm', 'Afternoon'], ['late', 'Evening']]},
-  {id: 'sleep', t: 'Sleep on a work night', o: [['u6', 'Under 6 h'], ['6', '6–7 h'], ['7', '7–8 h'], ['8', '8 h+']]},
-  {id: 'move', t: 'A normal day', o: [['sit', 'Mostly sitting'], ['some', 'Some walking'], ['feet', 'On my feet']]},
-  {id: 'food', t: 'Most meals', o: [['home', 'Cooked'], ['mix', 'A mix'], ['ready', 'Takeaway, packaged']]},
-  {id: 'phone', t: 'Phone in bed', o: [['rare', 'Rarely'], ['some', 'Some nights'], ['most', 'Most nights']]},
-  {id: 'light', t: 'Time outdoors in daylight', o: [['low', 'Under 30 min'], ['mid', '30–60 min'], ['high', 'Over an hour']]},
-  {id: 'people', t: 'Time with friends or family', o: [['rare', 'Rarely'], ['week', 'Once a week'], ['often', 'More often']]},
+  {id: 'food', g: 'Food', t: 'What you mostly eat', o: [['home', 'Cooked, whole foods'], ['mix', 'A mix'], ['ready', 'Takeaway, packaged']]},
+  {id: 'water', g: 'Food', t: 'Water a day', o: [['low', 'Under 1 L'], ['mid', '1–2 L'], ['high', '2 L+']]},
+  {id: 'smoke', g: 'Alcohol, smoking, caffeine', t: 'Smoke or vape', o: [['never', 'Never'], ['quit', 'Quit'], ['some', 'Sometimes'], ['daily', 'Daily']]},
+  {id: 'drink', g: 'Alcohol, smoking, caffeine', t: 'Alcohol in a week', o: [['none', 'None'], ['few', '1–7'], ['some', '8–14'], ['lots', '15+']]},
+  {id: 'caf', g: 'Alcohol, smoking, caffeine', t: 'Last coffee or energy drink', o: [['none', 'None'], ['am', 'Morning'], ['pm', 'Afternoon'], ['late', 'Evening']]},
+  {id: 'move', g: 'Moving', t: 'A normal day', o: [['sit', 'Mostly sitting'], ['some', 'Some walking'], ['feet', 'On my feet']]},
+  {id: 'cardio', g: 'Moving', t: 'Cardio: run, cycle, swim, sport', o: [['none', 'None'], ['some', '1–2 a week'], ['often', '3+ a week']]},
+  {id: 'strength', g: 'Moving', t: 'Strength training', o: [['none', 'None'], ['some', 'Once a week'], ['often', '2+ a week']]},
+  {id: 'sleep', g: 'Sleep and stress', t: 'Sleep on a work night', o: [['u6', 'Under 6 h'], ['6', '6–7 h'], ['7', '7–8 h'], ['8', '8 h+']]},
+  {id: 'stress', g: 'Sleep and stress', t: 'Stress on most days', o: [['low', 'Low'], ['some', 'Some'], ['high', 'High']]},
+  {id: 'unwind', g: 'Sleep and stress', t: 'Time to switch off: a walk, meditation, a hobby', o: [['rare', 'Rarely'], ['some', 'Sometimes'], ['most', 'Most days']]},
+  {id: 'phone', g: 'Sleep and stress', t: 'Phone in bed', o: [['rare', 'Rarely'], ['some', 'Some nights'], ['most', 'Most nights']]},
+  {id: 'light', g: 'People, outdoors, meaning', t: 'Time outdoors in daylight', o: [['low', 'Under 30 min'], ['mid', '30–60 min'], ['high', 'Over an hour']]},
+  {id: 'people', g: 'People, outdoors, meaning', t: 'Time with friends or family', o: [['rare', 'Rarely'], ['week', 'Once a week'], ['often', 'More often']]},
+  {id: 'learn', g: 'People, outdoors, meaning', t: 'Learning something new', o: [['rare', 'Rarely'], ['week', 'Weekly'], ['most', 'Most days']]},
+  {id: 'purpose', g: 'People, outdoors, meaning', t: 'Your days feel meaningful', o: [['rare', 'Rarely'], ['some', 'Sometimes'], ['most', 'Mostly']]},
 ]
 
 /** Any value → the habit answers that are real: {[questionId]: optionId}, unknown ones dropped. */

@@ -5,6 +5,26 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
 
 ## Unreleased
 
+- **The life graph now maps a human life, not the app.** The first research pass followed the
+  app's own areas (deep work, study technique, a career-first column). It is rebuilt from the
+  pillars of lifestyle medicine and the major risk-factor studies (GBD diet, the Lancet dementia
+  commission, DASH, the Diabetes Prevention Program, the Harvard adult development study and more).
+  - What you do (15): food quality, protein, water, alcohol, smoking, caffeine, phone and
+    screens, daylight and nature, switching off, time with people, purpose, learning, daily
+    movement, cardio, strength.
+  - How you are (10): cravings, body fat, metabolic health, sleep, energy, stress, mood, focus,
+    cardio fitness, muscle.
+  - Your life (6): health and lifespan, mental health, learning and memory, work, relationships,
+    life satisfaction.
+  - 80 links from 62 sources. Food reaches 8 parts of life (health, metabolism, cravings, body
+    fat, mental health, sleep, memory, life satisfaction), sleep 11. Nodes that are worse when
+    high (stress, cravings, body fat) say "lowers" and "raises".
+  - The start asks 16 questions in five groups (food; alcohol, smoking, caffeine; moving; sleep
+    and stress; people, outdoors, meaning), adding water, cardio, strength, stress, switching off,
+    learning and purpose.
+  - Removed: deep work, how you study, recovery, appetite control, and Career and Learning as the
+    only life outcomes.
+
 - **The life graph is now a causal map built on research** (`peak/lifemodel.js`,
   `components/peak/LifeGraph.jsx`, [docs/research/life-graph.md](docs/research/life-graph.md)).
   Three columns: what you do (12 habits), how you are (sleep, energy, focus, mood, appetite,

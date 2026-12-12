@@ -11,8 +11,9 @@ export default function LifeQs({ value = {}, onChange }) {
   }
   return (
     <div className="lq">
-      {LIFE_QS.map(q => (
+      {LIFE_QS.map((q, i) => (
         <div key={q.id} className="lq-q" role="group" aria-labelledby={'lq-' + q.id}>
+          {(i === 0 || LIFE_QS[i - 1].g !== q.g) && <h3 className="lq-g">{q.g}</h3>}
           <span className="lq-t" id={'lq-' + q.id}>{q.t}</span>
           <div className="lq-o">
             {q.o.map(([id, t]) => (
