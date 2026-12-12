@@ -5,6 +5,23 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
 
 ## Unreleased
 
+- **The life graph is now a causal map built on research** (`peak/lifemodel.js`,
+  `components/peak/LifeGraph.jsx`, [docs/research/life-graph.md](docs/research/life-graph.md)).
+  Three columns: what you do (12 habits), how you are (sleep, energy, focus, mood, appetite,
+  recovery, body) and your life (learning, career, relationships, health). 43 links, each helping
+  or harming, graded strong, moderate, early or reasoned, sized small, medium or large, with one
+  plain sentence and its source (33 studies: Van Dongen 2003, Palmer 2024, Gardiner 2023 and 2025,
+  Doll 2004, Noetel 2024, Morton 2018, Hall 2019, Holt-Lunstad 2010, Dunlosky 2013 and more). Links
+  your own logs show are drawn in gold, with your numbers. The **biggest lever** leads: the habit
+  pulling the wrong way whose links reach furthest into your goals (daily smoking always, as the
+  largest single health gain). Tap a node for what it changes and what changes it.
+- **The start asks how you live** (Setup step 3 of 4, and Settings › How you live): smoking or
+  vaping, alcohol a week, last caffeine, sleep on a work night, a normal day's movement, most
+  meals, phone in bed, daylight, time with people. One tap each, all optional, stored as
+  `person.life`. The graph is drawn from them: a habit you don't have is left out, one that pulls
+  the wrong way is marked. The sample person answered too.
+- The old area-and-satellite graph, its "serves" links and its force layout are gone.
+
 - **Your life as a graph** on Home (`components/peak/LifeGraph.jsx`, `lifeGraph` in
   `peak/domains.js`). The main areas are large nodes, the first goal's area at the centre; around
   each, small nodes for what it holds today: its planned steps (filled once done), what it tracks,

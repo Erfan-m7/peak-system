@@ -116,6 +116,14 @@ The app uses a `HashRouter`. Paths are declared once, in `ROUTES` in `frontend/s
   the week) from the logs and the plan, with no Claude; `views/Coach.jsx` sends a typed question
   that `questionOf()` recognises there, a what-if to the forecast's reader, anything else to the
   conversation. A what-if's answer leads with `scenarioModel().lead` (engine/tune.js `leadOf`).
+- **The life graph.** `peak/lifemodel.js` holds the research model: `NODES` in three layers
+  (do, feel, life), `EDGES` (sign, `sure`: strong | moderate | emerging | reasoned, `size`, a
+  sentence, source ids) and `SOURCES`. `lifeModel({life, goals, seen})` is pure. It drops habits
+  the person doesn't have, sets each habit's pull from `person.life` (the answers to `LIFE_QS` in
+  engine/person.js, asked in Setup step 3 and on Settings, saved with `setLife`), marks links the
+  logs show, and picks the biggest lever. `lifeGraph()` in `peak/domains.js` feeds it the person
+  and `domainMoves`, and adds today's steps and the dated goals. `components/peak/LifeGraph.jsx`
+  draws three columns. The evidence table is in docs/research/life-graph.md.
 - **Energy and mood** is a domain without an area (`VIRTUAL` in `peak/domains.js`): its page is
   the domain head alone. Each domain is tested only against its own outcome (an area's first
   KPI through `kpiReader` in engine/kpi.js for the newer areas). Magnesium, vitamin D and

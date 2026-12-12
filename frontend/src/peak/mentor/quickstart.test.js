@@ -20,6 +20,10 @@ describe('actQuickStart: three answers, a running plan', () => {
     expect(config().areas.learning.on).toBe(true)
     expect(config().train.days).toHaveLength(2)
   })
+  it('keeps how they live, which only the life graph reads', () => {
+    expect(actQuickStart({goals: ['mind'], body, life: {smoke: 'daily', drink: 'beer'}}).ok).toBe(true)
+    expect(person().life).toEqual({smoke: 'daily'})
+  })
   it('a body goal trains three days', () => {
     expect(actQuickStart({goals: ['lean'], work: {kind: 'none'}, body}).ok).toBe(true)
     expect(config().train.days).toHaveLength(3)

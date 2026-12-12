@@ -105,6 +105,33 @@ export const AVOID_OPTS = [
   {id: 'press', t: 'Press', sub: 'Overhead pressing'},
 ]
 
+// How you live now, asked at the start (Setup, step 3) and on Settings: each answer shapes the
+// life graph (peak/lifemodel.js), which shows a habit's links, and how loud they are, from it.
+// One option id per question; a question not answered is absent. Kept in the order asked.
+export const LIFE_QS = [
+  {id: 'smoke', t: 'Smoke or vape', o: [['never', 'Never'], ['quit', 'Quit'], ['some', 'Sometimes'], ['daily', 'Daily']]},
+  {id: 'drink', t: 'Alcohol in a week', o: [['none', 'None'], ['few', '1–7'], ['some', '8–14'], ['lots', '15+']]},
+  {id: 'caf', t: 'Last coffee or energy drink', o: [['none', 'None'], ['am', 'Morning'], ['pm', 'Afternoon'], ['late', 'Evening']]},
+  {id: 'sleep', t: 'Sleep on a work night', o: [['u6', 'Under 6 h'], ['6', '6–7 h'], ['7', '7–8 h'], ['8', '8 h+']]},
+  {id: 'move', t: 'A normal day', o: [['sit', 'Mostly sitting'], ['some', 'Some walking'], ['feet', 'On my feet']]},
+  {id: 'food', t: 'Most meals', o: [['home', 'Cooked'], ['mix', 'A mix'], ['ready', 'Takeaway, packaged']]},
+  {id: 'phone', t: 'Phone in bed', o: [['rare', 'Rarely'], ['some', 'Some nights'], ['most', 'Most nights']]},
+  {id: 'light', t: 'Time outdoors in daylight', o: [['low', 'Under 30 min'], ['mid', '30–60 min'], ['high', 'Over an hour']]},
+  {id: 'people', t: 'Time with friends or family', o: [['rare', 'Rarely'], ['week', 'Once a week'], ['often', 'More often']]},
+]
+
+/** Any value → the habit answers that are real: {[questionId]: optionId}, unknown ones dropped. */
+export function normLife(raw) {
+  const out = {}
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out
+  for (const q of LIFE_QS) {
+    let v
+    try { v = raw[q.id] } catch { continue }
+    if (typeof v === 'string' && q.o.some(([id]) => id === v)) out[q.id] = v
+  }
+  return out
+}
+
 /* ---------- bounds ---------- */
 
 // kg and cm are the limits the setup and details forms already use (char.js: actSetup, actProfile)
@@ -259,6 +286,9 @@ export function normProfile(raw) {
     // what the areas know: answers only, so the key exists only once there is one
     const areas = normAreaAnswers(r.areas)
     if (Object.keys(areas).length) out.areas = areas
+    // how they live now: answers only, like areas
+    const life = normLife(r.life)
+    if (Object.keys(life).length) out.life = life
     return out
   } catch {
     return d   // a hostile object (throwing getters and the like): a blank profile, not a crash

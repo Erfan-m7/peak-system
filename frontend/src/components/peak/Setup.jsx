@@ -1,6 +1,7 @@
-// First run: three short questions and a running plan, in about a minute. 1 what matters most (up
-// to three goals, in the order tapped), 2 the shape of the day (work hours, wake time), 3 the body
-// numbers food and training need. "Build my plan" builds, forecasts and starts it
+// First run: four short steps and a running plan, in about a minute. 1 what matters most (up to
+// three goals, in the order tapped), 2 the shape of the day (work hours, wake time), 3 how you live
+// now (smoking, drinking, caffeine, sleep, movement, food, phone, daylight, people: one tap each,
+// any can be skipped; they shape the life graph on Home), 4 the body numbers food and training need. "Build my plan" builds, forecasts and starts it
 // (peak/mentor/intake.js actQuickStart), then Today opens on the day's three. Everything else
 // takes the planner's defaults and is on Profile, as is the Mentor's full set-up.
 import { useState } from 'react'
@@ -8,13 +9,14 @@ import { Link } from 'react-router-dom'
 import Header from '../Header.jsx'
 import Icon from '../Icon.jsx'
 import { Button, NumberField } from '../ui.jsx'
+import LifeQs from './LifeQs.jsx'
 import { OBJECTIVES } from '../../peak/engine/person.js'
 import { actQuickStart, QUICK_BOUNDS } from '../../peak/mentor/intake.js'
 import { ROUTES, go } from '../../lib/nav.js'
 import '../../styles/today.css'
 import '../../styles/mentor.css'
 
-const STEPS = 3
+const STEPS = 4
 const WORK = [['fixed', 'Set hours'], ['flexible', 'Flexible'], ['none', 'No fixed work']]
 // the whole life first: work and mind, then rest and people, then the body
 const GOAL_ORDER = ['career', 'mind', 'sleep', 'mood', 'social', 'fitness', 'lean', 'muscle', 'strength']
@@ -25,6 +27,7 @@ export default function Setup() {
   const [goals, setGoals] = useState([])
   const [work, setWork] = useState({kind: 'fixed', start: '09:00', end: '17:00'})
   const [wake, setWake] = useState('07:00')
+  const [life, setLife] = useState({})
   const [body, setBody] = useState({age: null, sex: '', cm: null, kg: null})
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
@@ -36,17 +39,17 @@ export default function Setup() {
     setBusy(true)
     // a frame for "Building your plan" to show before the engine's work
     setTimeout(() => {
-      const r = actQuickStart({goals, work, wake, body})
+      const r = actQuickStart({goals, work, wake, life, body})
       setBusy(false)
       if (r.error) return setErr(r.error)
       go(r.live ? 'today' : 'simulate')
     }, 30)
   }
-  const can = step === 1 ? goals.length > 0 : step === 2 ? !!wake : body.age && body.sex && body.cm && body.kg
+  const can = step === 1 ? goals.length > 0 : step === 2 ? !!wake : step === 3 ? true : body.age && body.sex && body.cm && body.kg
 
   return (
     <div className="qs">
-      <Header title={step === 1 ? 'Welcome' : step === 2 ? 'Your day' : 'About you'} gear={false} />
+      <Header title={['Welcome', 'Your day', 'How you live', 'About you'][step - 1]} gear={false} />
       <p className="qs-step" aria-live="polite">Step {step} of {STEPS}</p>
 
       {step === 1 && (
@@ -90,7 +93,15 @@ export default function Setup() {
 
       {step === 3 && (
         <section aria-labelledby="qs3">
-          <h2 className="qs-q" id="qs3">A little about you</h2>
+          <h2 className="qs-q" id="qs3">How do you live now?</h2>
+          <p className="qs-hint">Honest answers build a truer picture: your life graph links each habit to what research says it does. Skip any you like.</p>
+          <LifeQs value={life} onChange={setLife} />
+        </section>
+      )}
+
+      {step === 4 && (
+        <section aria-labelledby="qs4">
+          <h2 className="qs-q" id="qs4">A little about you</h2>
           <p className="qs-hint">Used only to work out food and training. It stays on this device.</p>
           <div className="qs-seg" role="group" aria-label="Sex">
             {[['f', 'Female'], ['m', 'Male']].map(([id, t]) => (

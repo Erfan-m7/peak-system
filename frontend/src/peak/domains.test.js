@@ -140,22 +140,22 @@ describe('how the coach built today', () => {
 })
 
 describe('your life as a graph', () => {
-  it('has the main areas, what each holds, and links that come from the plan, the logs and the goals', async () => {
+  it('is the research graph with the sample person over it: habits, goals, logs, today and goals', async () => {
     const { lifeGraph } = await import('./domains.js')
     const { dayRun } = await import('./run.js')
     const { nums } = await import('./core.js')
     const R = dayRun(nums(), runKey())
     const g = lifeGraph(runKey(), {items: R.items, links: R.p.links})
-    const areas = g.nodes.filter(n => n.kind === 'area').map(n => n.id)
-    expect(areas[0]).toBe('career')
-    expect(areas).toEqual(expect.arrayContaining(['energy', 'train', 'fuel', 'sleep', 'learning']))
-    expect(g.nodes.filter(n => n.goal && n.area === 'career').length).toBe(5)
-    expect(g.links).toEqual(expect.arrayContaining([
-      expect.objectContaining({kind: 'align', t: expect.stringMatching(/fuel for training/)}),
-      expect.objectContaining({kind: 'log', b: 'energy'}),
-      expect.objectContaining({kind: 'serves', a: 'learning', b: 'career'}),
-    ]))
-    // every link joins two areas that are on the graph
-    for (const l of g.links) { expect(areas).toContain(l.a); expect(areas).toContain(l.b) }
+    const ids = g.nodes.map(n => n.id)
+    expect(ids).toEqual(expect.arrayContaining(['sleep', 'caffeine', 'alcohol', 'screens', 'career', 'learning', 'health']))
+    expect(ids).not.toContain('smoke')               // he never smoked
+    expect(g.answered).toBe(9)
+    expect(g.nodes.find(n => n.id === 'career').goal).toBe(true)
+    expect(g.lever.id).toBe('sleep')
+    // his late nights pull his energy down in the logs, and that shows on the research link
+    expect(g.edges.find(e => e.a === 'sleep' && e.b === 'energy').seen).toMatch(/lower energy/)
+    expect(g.goals.length).toBe(5)
+    expect(Object.keys(g.today).length).toBeGreaterThan(0)
+    for (const e of g.edges) { expect(ids).toContain(e.a); expect(ids).toContain(e.b) }
   })
 })

@@ -442,12 +442,13 @@ const GOAL_AREAS = {lean: ['fuel', 'train'], muscle: ['train', 'fuel'], strength
 const GOAL_LIFE = {career: ['career', 'direction'], mind: ['learning'], social: ['people']}
 export const QUICK_BOUNDS = {goals: 3}
 
-/** Three answers, a running plan: what matters most (up to three goals, ranked), the shape of the
-    day (work hours, wake time) and the body numbers the food and training plans need. Everything
+/** A few answers, a running plan: what matters most (up to three goals, ranked), the shape of the
+    day (work hours, wake time), how they live now (person.life, optional: the life graph's habits)
+    and the body numbers the food and training plans need. Everything
     else takes the planner's defaults and can be changed later on Profile. The plan is built,
     forecast and started in one go; one the forecast blocks is left previewing on the Forecast tab.
     → {ok: true, live: boolean} | {error, missing?} */
-export function actQuickStart({goals = [], work = {}, wake = '', body = {}} = {}) {
+export function actQuickStart({goals = [], work = {}, wake = '', life = {}, body = {}} = {}) {
   const ids = OBJECTIVES.map(o => o.id)
   const objectives = [...new Set((Array.isArray(goals) ? goals : []).filter(g => ids.includes(g)))].slice(0, QUICK_BOUNDS.goals)
   if (!objectives.length) return {error: 'Pick what matters most to you first.'}
@@ -459,6 +460,7 @@ export function actQuickStart({goals = [], work = {}, wake = '', body = {}} = {}
     work: Object.assign({kind}, kind === 'fixed' && isTime(work.start) && isTime(work.end) ? {start: work.start, end: work.end, days: [1, 2, 3, 4, 5]} : {}),
   }
   if (isTime(wake)) patch.sleep = {wake}
+  if (life && typeof life === 'object' && Object.keys(life).length) patch.life = life
   const r = setPerson(patch)
   if (r.error) return r
   if (r.missing && r.missing.length) {

@@ -1,8 +1,10 @@
-import { lazy, Suspense, useCallback, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { usePeak, save, exportState, replaceState, resetState } from '../peak/store.js'
 import { actProfile } from '../peak/char.js'
-import { engineHomeModel, stop } from '../peak/engine/commands.js'
+import { engineHomeModel, stop, person, setLife } from '../peak/engine/commands.js'
+import LifeQs from '../components/peak/LifeQs.jsx'
+import '../styles/mentor.css'
 import { useStore } from '../store/useStore.js'
 import { useUI, confirmSheet } from '../store/useUI.js'
 import { ACCENTS, todayISO } from '../lib/format.js'
@@ -47,6 +49,14 @@ function ProfileNumber({ label, unit, value, min, max, decimal, onCommit }) {
 export default function Settings() {
   const state = usePeak()
   const navigate = useNavigate()
+  const loc = useLocation()
+  // Home's life graph links here to the habit answers
+  useEffect(() => {
+    if (loc.hash !== '#habits') return
+    // after the route's own scroll to the top
+    const t = setTimeout(() => document.getElementById('habits')?.scrollIntoView({block: 'start'}), 60)
+    return () => clearTimeout(t)
+  }, [loc.hash])
   const { user, config, signOut, signOutAll } = useStore()
   const fileRef = useRef(null)
   const loading = useRef(false)
@@ -156,6 +166,12 @@ export default function Settings() {
         <input type="time" className="timef" aria-label="Usual wake time" value={p.wake || '07:00'} onChange={setTime('wake')} />
       </Row>
     </Section>
+
+    <div id="habits">
+      <Section title="How you live" footer="Your life graph on Home links each of these to what research says it does. Tap an answer again to clear it.">
+        <div className="lq-pad"><LifeQs value={(person() || {}).life || {}} onChange={setLife} /></div>
+      </Section>
+    </div>
 
     <Section title="Appearance" footer={user ? 'Synced with your profile.' : undefined}>
       <Row icon="moon" iconTint="var(--indigo)" title="Theme">

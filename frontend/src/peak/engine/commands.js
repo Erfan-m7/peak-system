@@ -159,6 +159,16 @@ export function setPerson(patch) {
   return {ok: true, person: next, missing}
 }
 
+/** Replace how the person lives now (person.life: the habit answers the life graph reads). Only
+    the graph uses them, so a live plan is left as it is. → {ok: true, life} */
+export function setLife(life) {
+  const E = eng(), base = Object.assign({}, E.person || profileDefaults())
+  delete base.life
+  E.person = normProfile(Object.assign(base, {life}))
+  save()
+  return {ok: true, life: E.person.life || {}}
+}
+
 /* ---------- plan and rehearse ---------- */
 
 /** Build a definition from the person and hold it as the draft: {config, sim: null, tuning: [],
