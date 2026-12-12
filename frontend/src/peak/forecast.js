@@ -14,13 +14,13 @@ import { SAMPLE } from './twin.js'
 const EXAMPLES = {
   lean: 'What if I eat 1,800 kcal a day?', muscle: 'What if I train 5 days a week?', strength: 'What if I train 5 days a week?',
   fitness: 'What if I walk 12,000 steps a day?', mind: 'What if I read 45 minutes a day?', sleep: 'What if I sleep 8 hours?',
-  mood: 'What if I sleep 8 hours?', social: 'What if I start working on people?', career: 'What if I make 3 career asks a week for 3 months?',
+  mood: 'What if I sleep 8 hours?', social: 'What if I start working on people?', career: 'What if I do 3 outreach a week for 3 months?',
 }
 export function forecastExamples() {
   const p = person() || {}, out = []
   for (const o of p.objectives || []) if (EXAMPLES[o] && !out.includes(EXAMPLES[o])) out.push(EXAMPLES[o])
   out.push('What if I only keep half the plan?')
-  for (const x of ['What if I read 45 minutes a day?', 'What if I make 3 career asks a week for 3 months?']) if (!out.includes(x)) out.push(x)
+  for (const x of ['What if I read 45 minutes a day?', 'What if I do 3 outreach a week for 3 months?']) if (!out.includes(x)) out.push(x)
   return out.slice(0, 3)
 }
 export const FORECAST_EXAMPLES = Object.values(EXAMPLES)

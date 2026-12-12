@@ -110,7 +110,7 @@ describe('readQuestion: the rest of a life', () => {
     expect(ch('send 5 applications a week for 3 months')).toEqual({shots: 5})
     expect(ch('10 hours a week on my side project')).toEqual({goalHours: 10})
     expect(ch('what if I also work on my money and start volunteering')).toEqual({areasOn: ['money', 'community']})
-    expect(describeScenario(readQuestion('read 30 minutes and send 3 cold emails a week'))).toBe('study and reading 30 minutes a day · 3 career asks a week')
+    expect(describeScenario(readQuestion('read 30 minutes and send 3 cold emails a week'))).toBe('study and reading 30 minutes a day · 3 outreach a week')
   })
   it('turns them into ops on the plan, switching career on when it is off', () => {
     startEngine({trainingDays: 4})

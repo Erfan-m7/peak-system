@@ -2,7 +2,7 @@
    up): 22, an eTrading engineer at a bank in Perth, working toward a quant developer role. A
    33-week fixed income plan (warm-up now: markets, the RBA, Hull chapters 1 and 2, then a bond
    pricer in Python) at about an hour a weekday, AI engineering as a 2-hour Saturday build, one
-   career ask a week, a weekly note, and four training days, all inside a 10 to 12 hour cap on
+   outreach a week, a weekly note, and four training days, all inside a 10 to 12 hour cap on
    study. Three weeks of logs (the test fixture), the plan built, rehearsed and running, and a
    short recorded Mentor conversation with the proposal it filed. Loaded only by the demo build. */
 import { state, ui, save, replaceState, quiet } from './store.js'
@@ -15,7 +15,7 @@ import { setPerson, draftFromApp, goLive, edit, propose } from './engine/command
 import { rehearse } from './engine/tune.js'
 
 const ASKED = 'Plan my week around my career plan.'
-const REPLY = 'I read your plan and your last three weeks. You are in week 4 of the fixed income warm-up: markets and the RBA, then the bond price on paper. Your study blocks are holding, 5 of 6 days, and the hard problem that opens each one is doing its job.\n\n- One change is worth making now: two career asks a week until your actions list is clear. Your manager on funding the Macquarie certificate, afma@mq.edu.au on whether the units cover swaps and DV01, and 30 minutes with a trader on what the desk does. It is waiting for your yes, here on Coach.\n- Keep the 10-minute market habit: RBA decisions and the 3- and 10-year yields.\n- In a bad week, drop the Saturday AI build first, never the fixed income gate work.\n- Late nights are what pull your energy down. I have left your bedtime for next week rather than start two things at once.'
+const REPLY = 'I read your plan and your last three weeks. You are in week 4 of the fixed income warm-up: markets and the RBA, then the bond price on paper. Your study blocks are holding, 5 of 6 days, and the hard problem that opens each one is doing its job.\n\n- One change is worth making now: outreach twice a week until your actions list is clear. Your manager on funding the Macquarie certificate, afma@mq.edu.au on whether the units cover swaps and DV01, and 30 minutes with a trader on what the desk does. It is waiting for your yes, here on Coach.\n- Keep the 10-minute market habit: RBA decisions and the 3- and 10-year yields.\n- In a bad week, drop the Saturday AI build first, never the fixed income gate work.\n- Late nights are what pull your energy down. I have left your bedtime for next week rather than start two things at once.'
 
 export function seedSample() {
   replaceState(Object.assign(threeWeeks(), {prefs: {theme: 'light', accent: 'sky', body: 'male'}}))
@@ -29,7 +29,7 @@ export function seedSample() {
   rehearse()
   goLive()
   for (const id of ['sleep', 'career', 'learning', 'direction', 'ai']) edit(`areas.${id}.on`, true)
-  // one ask a week (a manager, a trader, the certificate's provider) and an hour for the weekly note
+  // outreach once a week (a manager, a trader, the certificate's provider) and an hour for the weekly note
   edit('areas.career.shots', 1)
   edit('areas.career.goalHours', 1)
   // the fixed income plan: recall first, problems by hand, AI as a quiz and not an answer key
@@ -46,7 +46,7 @@ export function seedSample() {
     {t: 'Macquarie Financial Markets Certificate, AFMA accredited', by: '2028-05-31', stretch: false},
     {t: 'A quant developer role', by: '2029-12-31', stretch: true},
   ])
-  const id = propose({source: 'mentor', title: 'Two career asks a week, until your actions list is clear', why: 'Three asks are waiting in your career plan: your manager on funding the Macquarie certificate, afma@mq.edu.au on unit coverage, and 30 minutes with a trader.', ops: [{path: 'areas.career.shots', to: 2}]})
+  const id = propose({source: 'mentor', title: 'Outreach twice a week, until your actions list is clear', why: 'Three are waiting in your career plan: your manager on funding the Macquarie certificate, afma@mq.edu.au on unit coverage, and 30 minutes with a trader.', ops: [{path: 'areas.career.shots', to: 2}]})
   quiet(keptWeek)
   const at = Date.now()
   state.mentor = {chat: [{role: 'you', text: ASKED, at: at - 60000}, {role: 'mentor', text: REPLY, at, changes: id ? [id] : []}]}

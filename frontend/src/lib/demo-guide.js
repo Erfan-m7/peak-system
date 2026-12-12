@@ -18,7 +18,7 @@ export const PAGES = [
     try: 'Look at Your numbers this week to see which habits are holding and which are slipping.' },
   { path: ROUTES.mentor, title: 'Coach', short: 'Ask anything. Decide what changes.',
     what: 'Ask your coach anything; a what-if is forecast from this person’s own logs. Changes the coach suggests wait here for a yes or no, and nothing changes until then.',
-    try: 'Tap “What if I only keep half the plan?”, then accept or decline “Two career asks a week”.' },
+    try: 'Tap “What if I only keep half the plan?”, then accept or decline “Outreach twice a week”.' },
   { path: ROUTES.plan, title: 'Your plan', short: 'What is set, and why.',
     what: 'The mission and the plan part by part. Each tile opens its part of life.',
     try: 'Tap the Career tile.' },

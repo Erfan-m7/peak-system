@@ -246,7 +246,7 @@ describe('planTiles: the whole plan, the person’s goals first', () => {
     edit('areas.career.shots', 2)
     const t = mentorHomeModel().tiles
     expect(t.slice(0, 3).map(x => x.id)).toEqual(['area-career', 'area-learning', 'area-direction'])
-    expect(t.find(x => x.id === 'area-career').lines[0]).toMatchObject({label: expect.stringMatching(/career asks/i)})
+    expect(t.find(x => x.id === 'area-career').lines[0]).toMatchObject({label: expect.stringMatching(/outreach/i)})
     expect(t.map(x => x.id)).toEqual(expect.arrayContaining(['day', 'sleep', 'food', 'train']))
   })
   it('a lean goal puts Food and Training first', async () => {

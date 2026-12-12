@@ -114,7 +114,7 @@ export function describeScenario(sc) {
   if (fin(c.trainDays)) parts.push(`training ${c.trainDays} ${c.trainDays === 1 ? 'day' : 'days'} a week`)
   if (fin(c.minutes)) parts.push(`${c.minutes}-minute sessions`)
   if (fin(c.readMinutes)) parts.push(`study and reading ${c.readMinutes >= 60 && c.readMinutes % 30 === 0 ? (c.readMinutes / 60) + (c.readMinutes === 60 ? ' hour' : ' hours') : c.readMinutes + ' minutes'} a day`)
-  if (fin(c.shots)) parts.push(`${c.shots} career ${c.shots === 1 ? 'ask' : 'asks'} a week`)
+  if (fin(c.shots)) parts.push(`${c.shots} outreach a week`)
   if (fin(c.goalHours)) parts.push(`${c.goalHours} hours a week on your goal`)
   if (c.areasOn) parts.push(`working on ${c.areasOn.map(id => AREA_T[id] || id).join(' and ')}`)
   if (sc.follow !== null) parts.push(`${Math.round(sc.follow * 100)}% of the plan kept`)

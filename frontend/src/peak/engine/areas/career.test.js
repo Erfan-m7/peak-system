@@ -324,7 +324,7 @@ describe('career: shots', () => {
     expect(check('shots', 21)).toEqual({ok: false, why: 'Between 0 and 20 shots a week.'})
     expect(check('shots', -1).ok).toBe(false)
     expect(check('shots', 'many').ok).toBe(false)
-    expect(PATHS['areas.career.shots'].fmt(1)).toBe('1 career ask a week')
+    expect(PATHS['areas.career.shots'].fmt(1)).toBe('1 a week')
     expect(PATHS['areas.career.shots'].fmt(0)).toBe('None')
   })
   it('spread over the work days, fifteen minutes to find for each; none while the area is off', () => {
@@ -344,19 +344,19 @@ describe('career: shots', () => {
     const c = on(OFFICE, {shots: 7})
     expect(A.steps(c, '2026-11-30').map(s => s.id)).toEqual(['career-start', 'career-stop', 'career-week', 'career-shot'])
     expect(A.steps(c, '2026-11-30')[3]).toEqual({
-      id: 'career-shot', at: '11:30', label: 'Make 2 career asks',
+      id: 'career-shot', at: '11:30', label: 'Reach out to 2 people',
       do: '2 today: an application, a cold email, a pitch, or asking. Keep it short and send it. A no still counts.',
       why: 'Attempts that cost little and occasionally pay a great deal. Most miss, which is why the count is tracked and never the result.',
     })
-    expect(A.steps(c, '2026-12-01')[2]).toMatchObject({id: 'career-shot', label: 'Make one career ask', do: 'One today: an application, a cold email, a pitch, or asking. Keep it short and send it. A no still counts.'})
+    expect(A.steps(c, '2026-12-01')[2]).toMatchObject({id: 'career-shot', label: 'Reach out to one person', do: 'One today: an application, a cold email, a pitch, or asking. Keep it short and send it. A no still counts.'})
     expect(A.steps(c, '2026-12-05').map(s => s.id)).toEqual([])
     expect(A.steps(on(FREE, {shots: 1}), '2026-11-30', {person: FREE}).map(s => [s.id, s.at])).toEqual([['career-week', '08:15'], ['career-shot', '11:30']])
-    expect(A.fieldDefs.shots).toEqual({t: 'Career asks made', step: 1, unit: 'ask'})
+    expect(A.fieldDefs.shots).toEqual({t: 'Outreach', step: 1, unit: 'outreach'})
     expect(A.done['career-shot']).toEqual({field: 'shots', value: 1, skip: 0, area: 'career'})
   })
   it('the KPI is a shot taken today; the week’s count against the number is review’s', () => {
     const k = A.kpis.find(x => x.id === 'career-shots')
-    expect(k).toMatchObject({t: 'Career ask made', unit: 'ask', from: {field: 'shots'}, area: 'career'})
+    expect(k).toMatchObject({t: 'Outreach done', unit: '', from: {field: 'shots'}, area: 'career'})
     expect(k.target(on(OFFICE, {shots: 4}))).toBe(1)                    // a day counts when one was taken
     expect(k.target(on(OFFICE))).toBeNull()                             // none planned: not offered
     expect(A.kpis.find(x => x.id === 'career-stop').target(on(OFFICE))).toBe(3)
@@ -364,7 +364,7 @@ describe('career: shots', () => {
   })
   it('simulate counts attempts and assumes nothing about how many land', () => {
     const out = A.simulate(on(OFFICE, {shots: 3}), {person: OFFICE, today: MON, weeks: 4})
-    expect(out.outcomes.find(o => o.id === 'career.shots')).toEqual({id: 'career.shots', label: 'Career asks a week', value: 3, unit: 'attempts'})
+    expect(out.outcomes.find(o => o.id === 'career.shots')).toEqual({id: 'career.shots', label: 'Outreach a week', value: 3, unit: 'attempts'})
     expect(out.outcomes.find(o => o.id === 'career.shotsYear')).toEqual({
       id: 'career.shotsYear', label: 'Attempts in a year at this rate', value: 156, unit: 'attempts',
       text: '3 a week is 156 attempts in a year. Most will miss; nothing is assumed about how many land, and a no is counted like any other.',
@@ -377,7 +377,7 @@ describe('career: shots', () => {
     startEngine()
     const c = on(state.engine.person, {shots: 4})
     expect(A.review(c, state)).toEqual([{
-      title: '2 career asks a week, not 4',
+      title: 'Outreach 2 a week, not 4',
       why: 'You logged no shots in the last 2 weeks against 4 a week planned. One you send beats 4 you plan. Only the count is looked at: a no would have counted.',
       ops: [{path: 'areas.career.shots', to: 2}],
     }])
@@ -385,7 +385,7 @@ describe('career: shots', () => {
     expect(A.review(c, state)).toEqual([])                              // one taken: nothing to change
     for (const [k, v] of [['2026-11-27', 2], ['2026-11-24', 1], ['2026-11-20', 3], ['2026-11-17', 1]]) state.log[k].shots = v
     expect(A.review(c, state)).toEqual([{
-      title: '5 career asks a week, not 4',
+      title: 'Outreach 5 a week, not 4',
       why: 'You logged 4 and 4 shots in the last two weeks against 4 a week planned. One more a week keeps it a stretch. Only the count is looked at, never what came back.',
       ops: [{path: 'areas.career.shots', to: 5}],
     }])

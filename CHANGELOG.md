@@ -10,12 +10,12 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
   path through the system from memory, the WorldQuant MScFE entrance exam, the 33-week fixed
   income plan, the Macquarie Financial Markets Certificate, and a quant developer role as the
   stretch), an hour of fixed income study a day that opens with recall and one hard problem, a
-  2-hour Saturday AI engineering build, one career ask a week and an hour for the weekly note,
-  four training days, all within a 10 to 12 hour study cap. The coach proposes two asks a week
-  until the plan's actions are done (certificate funding, unit coverage, time with a trader).
-  Reseeded for every viewer (`peak-demo-v5`).
-- "Applications" are **career asks**: an application, a cold email, a pitch or a request to
-  someone who can help each count as one.
+  2-hour Saturday AI engineering build, outreach once a week and an hour for the weekly note,
+  four training days, all within a 10 to 12 hour study cap. The coach proposes outreach twice a
+  week until the plan's actions are done (certificate funding, unit coverage, time with a trader).
+  Reseeded for every viewer (`peak-demo-v6`).
+- "Applications" are **outreach**: an application, a cold email, a pitch or a request to someone
+  who can help each count as one. The daily number reads done or not yet.
 
 - **A new sample person**: 24, a physics graduate working toward a quant developer role. Goals:
   career, a sharper mind and general fitness; who he is becoming: intellectual, builder, athlete.

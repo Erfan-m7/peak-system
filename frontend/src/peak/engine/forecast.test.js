@@ -83,7 +83,7 @@ describe('forecastModel: the whole life, led by the person’s goals', () => {
     expect(ids.slice(0, 3)).toEqual(['career', 'learning', 'focus'])
     expect(ids).toEqual(expect.arrayContaining(['body', 'ai', 'mind', 'sleep']))
     expect(m.groups.find(g => g.id === 'focus').items[0]).toMatchObject({id: 'deepwork', label: 'Deep work', txt: expect.stringMatching(/hours$/)})
-    expect(m.headline).toMatch(/career asks/)
+    expect(m.headline).toMatch(/outreach/)
     expect(m.headline).toMatch(/hours of (study|reading)/)
   })
   it('a lean goal first puts the body first', () => {
