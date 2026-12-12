@@ -30,8 +30,12 @@ export function seedSample() {
       {d: key(addDays(new Date(), -21)), life: {food: 'mix', water: 'low', smoke: 'never', drink: 'few', caf: 'late', move: 'sit', cardio: 'none', strength: 'often', sleep: 'u6', bedtime: 'varies', stress: 'high', unwind: 'rare', phone: 'most', light: 'low', people: 'week', learn: 'most', purpose: 'some'}},
       {d: key(new Date()), life: {food: 'mix', water: 'mid', smoke: 'never', drink: 'few', caf: 'pm', move: 'sit', cardio: 'some', strength: 'often', sleep: '7', bedtime: 'some', stress: 'some', unwind: 'some', phone: 'most', light: 'low', people: 'week', learn: 'most', purpose: 'most'}},
     ],
-    // the habit he is building, as his life map suggested ten days ago: the days fill in from his sleep log
-    build: {id: 'bed', t: 'In bed by {time}', kind: 'bed', node: 'regular', time: '23:00', from: '23:00', start: key(addDays(new Date(), -9)), cue: 'When it is 10:30 pm, the phone goes on charge in the kitchen', days: {}},
+    // the protocols he runs: the bedtime his life map ranked first ten days ago (the days fill in
+    // from his sleep log), and morning daylight a week ago (from his daylight log)
+    protocols: [
+      {id: 'bed', t: 'In bed by {time}', kind: 'bed', node: 'regular', time: '23:00', from: '23:00', start: key(addDays(new Date(), -9)), cue: 'When it is 10:30 pm, the phone goes on charge in the kitchen', days: {}},
+      {id: 'morning', t: 'Daylight within an hour of waking', kind: 'check', node: 'light', start: key(addDays(new Date(), -6)), cue: 'After breakfast, I walk to the station the long way', days: {}},
+    ],
     areas: {
       direction: {mission: 'Become a quant developer: know the markets behind the trading software I build, and stay sharp and fit enough to keep learning.'},
       // the hour a week on the career goal is the weekly note

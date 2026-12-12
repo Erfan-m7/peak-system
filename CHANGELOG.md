@@ -5,6 +5,21 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
 
 ## Unreleased
 
+- **Protocols: an operating manual, ranked by your life map** (`peak/habit.js`, `ProtocolsCard`,
+  `views/Protocols.jsx`, `/protocols`; `/habit` redirects). It's shaped by a review of the popular
+  protocols, from Huberman's *Protocols*, against the primary research
+  ([docs/research/protocols-review.md](docs/research/protocols-review.md)).
+  - **The library:** 25 protocols in seven areas, each with dose, mechanism, evidence grade,
+    sources and a ready-made cue.
+  - **Caveats where the popular dose outruns the research:** delaying morning caffeine (no
+    trials), 11 minutes of cold a week (observed, not tested; never straight after strength
+    training), sauna (observational). Time-restricted eating is left out, since it was no better
+    than calorie restriction over 12 months.
+  - **Ranked by the map:** lever first, then what pulls the wrong way, off-map protocols last.
+  - **Up to three run at once** (`person.protocols`; an older single habit moves over). Wake and bed
+    protocols fill in from the sleep log; ten others from the day's log. Home shows "Your
+    protocols" and the next one to start. The Coach's note lists them.
+
 - **A habit builder replaces "This week's focus"** (`peak/habit.js`, `HabitCard`,
   `views/Habit.jsx`, `/habit`).
   - **One habit at a time:** a preset (wake up at 5 am, in bed by, phone out of the bedroom, 10

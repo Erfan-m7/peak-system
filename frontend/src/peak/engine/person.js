@@ -160,6 +160,19 @@ export function normBuild(raw) {
   }
 }
 
+export const PROTOCOLS_MAX = 3
+/** Any value → the protocols being run: real ones only, one of each id, PROTOCOLS_MAX at most. */
+export function normProtocols(raw) {
+  const out = [], ids = new Set()
+  for (const x of (Array.isArray(raw) ? raw : []).slice(0, 12)) {
+    const b = normBuild(x)
+    if (!b || ids.has(b.id + b.t)) continue
+    ids.add(b.id + b.t); out.push(b)
+    if (out.length >= PROTOCOLS_MAX) break
+  }
+  return out
+}
+
 export const LIFE_LOG_MAX = 24
 /** Any value → the history of the habit answers: [{d: 'YYYY-MM-DD', life}], one a day, oldest
     first, the last LIFE_LOG_MAX kept. */
@@ -346,9 +359,9 @@ export function normProfile(raw) {
     // the answers as they were, a dated entry for each day they changed, oldest first
     const hist = normLifeLog(r.lifeLog)
     if (hist.length) out.lifeLog = hist
-    // the habit being built (peak/habit.js), when there is one
-    const build = normBuild(r.build)
-    if (build) out.build = build
+    // the protocols being run (peak/habit.js), three at most; an older single `build` is the first
+    const runs = normProtocols(Array.isArray(r.protocols) ? r.protocols : r.build ? [r.build] : [])
+    if (runs.length) out.protocols = runs
     return out
   } catch {
     return d   // a hostile object (throwing getters and the like): a blank profile, not a crash

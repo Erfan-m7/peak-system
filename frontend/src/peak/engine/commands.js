@@ -175,13 +175,13 @@ export function setLife(life, {now = new Date()} = {}) {
   return {ok: true, life: E.person.life || {}}
 }
 
-/** Start, change or end (null) the habit being built (person.build, peak/habit.js). → {ok, build} */
-export function setBuild(build) {
+/** Replace the protocols being run (person.protocols, peak/habit.js). → {ok, protocols} */
+export function setProtocols(list) {
   const E = eng(), base = Object.assign({}, E.person || profileDefaults())
-  delete base.build
-  E.person = normProfile(build ? Object.assign(base, {build}) : base)
+  delete base.protocols; delete base.build
+  E.person = normProfile(Object.assign(base, {protocols: Array.isArray(list) ? list : []}))
   save()
-  return {ok: true, build: E.person.build || null}
+  return {ok: true, protocols: E.person.protocols || []}
 }
 
 /* ---------- plan and rehearse ---------- */

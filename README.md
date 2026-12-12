@@ -69,12 +69,12 @@ every page header.
 
 | Tab | What it does |
 | --- | --- |
-| **Home** | One thing at a time. The first visit is a 60-second start (goals, your day, how you live now: 16 one-tap questions on food, water, smoking, alcohol, caffeine, movement, cardio, strength, sleep, stress, switching off, phone, daylight, people, learning and purpose; then about you) that builds, forecasts and starts your plan. After that the first card is **the one thing to do now**, with Done and Not today (in the evening, a two-tap check-in for energy and mood). Then **your three for today** with Rough day. Then **the habit you're building** (`/habit`): one habit at a time, such as waking up at 5 am, built the way the research says habits form.
-  - It shows today's step, with one tap to mark the day. Wake and bed habits fill in from your sleep log.
-  - It counts days kept toward the ~66 it takes on average to become automatic, and a missed day never resets it (Lally 2010).
-  - Each habit has a "when, then what" plan (Gollwitzer & Sheeran 2006).
-  - A new wake or bed time is reached 15 minutes every two days, with morning daylight (Eastman & Burgess 2009). An earlier alarm comes with the bedtime it needs.
-  - With no habit yet, the card offers the one your life map suggests. The page also offers 13 others or your own, a four-week calendar, what the habit feeds on your map, and how habits form.
+| **Home** | One thing at a time. The first visit is a 60-second start (goals, your day, how you live now: 16 one-tap questions on food, water, smoking, alcohol, caffeine, movement, cardio, strength, sleep, stress, switching off, phone, daylight, people, learning and purpose; then about you) that builds, forecasts and starts your plan. After that the first card is **the one thing to do now**, with Done and Not today (in the evening, a two-tap check-in for energy and mood). Then **your three for today** with Rough day. Then **your protocols** (`/protocols`): an operating manual for the body and the day, ranked by your life map. It's shaped by a review of the popular protocols against the research ([docs/research/protocols-review.md](docs/research/protocols-review.md)).
+  - **The library:** 25 protocols in seven areas (sleep, light, movement, stress, food and drink, focus and learning, people and purpose). Examples: wake at 5 am, daylight within an hour of waking, last caffeine 9 hours before bed, cyclic sighing, strength training, test yourself.
+  - **Each one** has the dose, the mechanism, an evidence grade with sources, and a "Careful" note where a popular dose goes beyond the research.
+  - **Ranked for you:** your biggest lever first.
+  - **Up to three at once**, each built as a habit: a "when, then what" plan, days kept toward ~66, and no reset after a miss.
+  - **Wake and bed times move 15 minutes every two days.** Many protocols mark themselves from your logs.
 
 Then **your life map** ([docs/research/life-graph.md](docs/research/life-graph.md)), which the rest of the app is built around. It's a causal map of a human life, built from research on how people live, not from what the app tracks:
   - **Three columns.** What you do on the left: the lifestyle-medicine pillars and the big modifiable risks (food quality, protein, water, alcohol, smoking, caffeine, screens, outdoors, switching off, people, purpose, learning, movement, cardio, strength). How you are in the middle: cravings, body fat, metabolism, sleep, energy, stress, mood, focus, fitness, muscle. Your life on the right: health, mental health, memory, work, relationships, satisfaction.
@@ -84,7 +84,7 @@ Then **your life map** ([docs/research/life-graph.md](docs/research/life-graph.m
   - **The map page** (`/life`) adds an evidence filter, **What if** (pick a habit to improve and see which parts of life move, how much and through what), the chains from your habits into any part of life, and how the way you live has changed since you first answered.
 
 **Built around the map:**
-  - The habit builder's suggestion is the map's biggest lever.
+  - Protocols are ranked by the map, its biggest lever first.
   - The step on now says which parts of life it feeds.
   - Each area's page shows where it sits on the map.
   - The Coach answers "What's holding my work back?" with chains from your habits.

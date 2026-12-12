@@ -13,7 +13,7 @@ export const nav = to => _nav(to)
 // not listed here is an area id (`/area/<id>`); use areaPath(id) for a link to one.
 export const ROUTES = {
   // Home: the domains, the day, and what each domain holds
-  home: '/home', today: '/today', areas: '/domains', life: '/life', habit: '/habit',
+  home: '/home', today: '/today', areas: '/domains', life: '/life', protocols: '/protocols',
   gym: '/gym', workout: '/gym/workout',
   // Coach: ask, decide, and the plan beneath it
   mentor: '/coach', profile: '/coach/answers', playbook: '/coach/ideas', character: '/coach/identity',
@@ -38,13 +38,13 @@ export const REDIRECTS = {
   '/system/know': ROUTES.protocol, '/system/know/claims': ROUTES.verdicts,
   '/plan': ROUTES.mentor, '/plan/profile': ROUTES.profile, '/plan/gym': ROUTES.gym, '/plan/gym/workout': ROUTES.workout,
   '/plan/areas': ROUTES.areas, '/plan/playbook': ROUTES.playbook, '/plan/identity': ROUTES.character,
-  '/plan/evidence': ROUTES.protocol, '/plan/evidence/claims': ROUTES.verdicts, '/forecast': ROUTES.simulate,
+  '/plan/evidence': ROUTES.protocol, '/habit': '/protocols', '/plan/evidence/claims': ROUTES.verdicts, '/forecast': ROUTES.simulate,
 }
 
 // Route → the view id the engine reads from ui.route. The guided workout counts as the gym and
 // the profile page as the mentor.
 const ROUTE_ID = {
-  [ROUTES.home]: 'home', [ROUTES.today]: 'today', [ROUTES.plan]: 'plan', [ROUTES.life]: 'life', [ROUTES.habit]: 'habit',
+  [ROUTES.home]: 'home', [ROUTES.today]: 'today', [ROUTES.plan]: 'plan', [ROUTES.life]: 'life', [ROUTES.protocols]: 'protocols',
   [ROUTES.mentor]: 'mentor', [ROUTES.profile]: 'mentor', [ROUTES.week]: 'week',
   [ROUTES.system]: 'system', [ROUTES.gym]: 'gym', [ROUTES.workout]: 'gym',
   [ROUTES.areas]: 'areas', [ROUTES.playbook]: 'playbook', [ROUTES.simulate]: 'simulate', [ROUTES.character]: 'character',
@@ -70,7 +70,7 @@ export function tabOf(pathname) {
   let p = clean(pathname)
   if (Object.hasOwn(REDIRECTS, p)) p = REDIRECTS[p]
   const under = base => p === base || p.startsWith(base + '/')
-  if (under(ROUTES.home) || under(ROUTES.today) || under(ROUTES.areas) || under(ROUTES.life) || under(ROUTES.habit) || under(ROUTES.gym) || p.startsWith('/area/')) return 'home'
+  if (under(ROUTES.home) || under(ROUTES.today) || under(ROUTES.areas) || under(ROUTES.life) || under(ROUTES.protocols) || under(ROUTES.gym) || p.startsWith('/area/')) return 'home'
   if (under(ROUTES.mentor)) return 'mentor'
   if (under(ROUTES.week)) return 'progress'
   return null

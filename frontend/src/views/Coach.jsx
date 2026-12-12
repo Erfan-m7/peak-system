@@ -4,7 +4,7 @@
 // answers: a plain question ("why am I tired today?") is answered from your logs, a
 // what-if is forecast beside your plan. The box to write in stays at the bottom, with a few
 // things worth asking above it. Your plan and the forecast are one tap away under the title.
-// Models: peak/domains.js weekFocus, peak/mentor/home.js mentorHomeModel (proposals),
+// Models: peak/habit.js protocolsModel, peak/mentor/home.js mentorHomeModel (proposals),
 // peak/mentor/chat.js askModel, peak/coachq.js, peak/forecast.js.
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -21,8 +21,7 @@ import { askModel, actAskQ, actAsk } from '../peak/mentor/chat.js'
 import { vAskModel, actAskForecast, actAskClear, forecastExamples } from '../peak/forecast.js'
 import { readQuestion, asksAnything } from '../peak/engine/scenario.js'
 import { COACH_QS, questionOf, coachAnswer, actCoachQ, mapQuestion } from '../peak/coachq.js'
-import { weekFocus } from '../peak/domains.js'
-import { habitModel } from '../peak/habit.js'
+import { protocolsModel } from '../peak/habit.js'
 import { dayBuild } from '../peak/daybuild.js'
 import { runKey } from '../peak/run.js'
 import { ROUTES } from '../lib/nav.js'
@@ -91,7 +90,7 @@ export default function Coach() {
   const state = usePeak()
   useArrive()
   if (!state.setup) return <Setup />
-  const m = mentorHomeModel(), am = askModel(), a = vAskModel(), f = weekFocus(), b = dayBuild(runKey()), h = habitModel()
+  const m = mentorHomeModel(), am = askModel(), a = vAskModel(), b = dayBuild(runKey()), h = protocolsModel()
   const turns = am.can ? am.turns : (am.recorded || [])
   const r = ui.coachQ ? coachAnswer(ui.coachQ) : null
   return (
@@ -121,16 +120,17 @@ export default function Coach() {
               <div id="waiting"><Proposal c={c} compact /></div>
             </Says>
           ))}
-          <Says label="Your habit">
-            <span className="co-kicker">Your habit</span>
-            {h.active
-              ? <><p>{h.soon
-                  ? <><b>Starts tomorrow: {h.todayT.charAt(0).toLowerCase() + h.todayT.slice(1)}.</b> </>
-                  : <><b>{h.todayT}{h.ramp ? ' today' : ''}.</b> Day {h.day}: {h.kept} kept{h.missed ? `, ${h.missed} missed, which doesn’t set you back` : ''}. </>}
-                {h.ramp ? `You reach ${h.ramp.goal} by ${h.ramp.by}, 15 minutes at a time.` : `About ${Math.max(0, h.of - h.kept)} more days and it should run on its own.`}</p><Link className="co-more" to={ROUTES.habit}>Your habit ›</Link></>
-              : h.suggest
-                ? <><p>I’d build one habit next: <b>{h.suggest.t}</b>. {f ? f.why : ''}</p><Link className="co-more" to={ROUTES.habit}>Start it ›</Link></>
-                : <><p>Pick one habit to build, step by step.</p><Link className="co-more" to={ROUTES.habit}>Choose a habit ›</Link></>}
+          <Says label="Your protocols">
+            <span className="co-kicker">Your protocols</span>
+            {h.runs.length > 0 && (
+              <ul className="co-points">
+                {h.runs.map(r => <li key={r.id}><b>{r.todayT}{r.soon ? ' tomorrow' : r.ramp ? ' today' : ''}</b>{r.soon ? ': starts tomorrow' : `: day ${r.day}, ${r.kept} kept${r.missed ? `, ${r.missed} missed, which doesn’t set you back` : ''}`}.</li>)}
+              </ul>
+            )}
+            {h.suggest && h.room
+              ? <p>{h.runs.length ? 'Next' : 'Where I’d start'}: <b>{h.suggest.title}</b>. {h.suggest.forYou ? `${h.suggest.forYou}. ` : ''}{h.suggest.why}</p>
+              : !h.runs.length && <p>Pick a protocol to start with.</p>}
+            <Link className="co-more" to={ROUTES.protocols}>Your protocols ›</Link>
           </Says>
 
           {b && (

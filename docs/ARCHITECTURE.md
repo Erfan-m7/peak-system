@@ -126,14 +126,14 @@ The app uses a `HashRouter`. Paths are declared once, in `ROUTES` in `frontend/s
   and `domainMoves`, and adds today's steps and the dated goals. `components/peak/LifeGraph.jsx`
   draws three columns; with `full` it adds the filter, What if and chains (`views/Life.jsx`,
   `/life`). The evidence table is in docs/research/life-graph.md.
-- **The habit builder.** `peak/habit.js`:
-  - `HABIT_PRESETS`, each tied to a map node.
-  - `suggestHabit()` takes the map's lever.
-  - `targetOn` ramps a wake or bed time 15 minutes every 2 days.
-  - `keptOn` reads a day's mark, or the sleep log for wake and bed. A night is logged under the
-    morning it ends.
-  - `habitModel` feeds Home's `HabitCard`, the Coach note and `views/Habit.jsx`.
-  - Stored as `person.build` (`normBuild`, `setBuild`).
+- **Protocols.** `peak/habit.js`:
+  - `PROTOCOLS` (25, in `AREAS`), each with dose, mechanism, grade, sources, cue, map node and
+    optional `auto` log field.
+  - `rankedProtocols()` orders them by the life map.
+  - `protocolsModel(k)` gives the running ones (`person.protocols`, at most `PROTOCOLS_MAX` = 3,
+    `normProtocols`/`setProtocols`) and the next suggestion.
+  - `targetOn` ramps wake and bed times; `keptOn` reads a mark, the sleep log or the day's log.
+  - Views: `ProtocolsCard` on Home, `views/Protocols.jsx`, and the Coach note.
 - **Built around the map.**
   - `lifemodel.js` adds `whatIf`, `chainsInto`, `feedsOf`, `stepNode` and `stepFeeds`, and
     `habitCounts`.

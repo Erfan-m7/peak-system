@@ -360,3 +360,37 @@
 .hb-sci p{margin:0;font-size:14px;line-height:1.45;color:var(--label-2)}
 .hb-sci b{color:var(--label)}
 .hb-sci a{color:var(--acc-text);text-decoration:none;white-space:nowrap}
+/* protocols (ProtocolsCard, views/Protocols.jsx) */
+.pc{gap:10px}
+.pc-h{display:flex;align-items:baseline;justify-content:space-between}
+.pc-h h2{margin:0;font-size:20px;font-weight:700;letter-spacing:-.015em}
+.pc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.pc-run{display:grid;grid-template-columns:1fr auto;grid-template-areas:"t b" "d d";gap:6px 12px;padding:10px 0;border-bottom:1px solid var(--sep)}
+.pc-run:last-child{border-bottom:0}
+.pc-t{grid-area:t;display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--label)}
+.pc-t b{font-size:16px;font-weight:600}
+.pc-t span{font-size:13px;color:var(--label-2)}
+.pc-b{grid-area:b;width:40px;height:40px;border-radius:50%;border:2px solid var(--acc);background:none;color:#fff;font-size:18px;font-weight:700;cursor:pointer;align-self:center}
+.pc-b.on{background:var(--acc)}
+.pc-b.miss{border-color:#ff8a6b;color:#c2461f}
+.pc-run .hb-dots{grid-area:d}
+.pc-next{display:flex;flex-direction:column;gap:4px;padding-top:6px}
+.pc-next b{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.pc-why{font-size:14px;line-height:1.45;color:var(--label-2)}
+.pc-next.first b{font-size:22px}
+.pr-list{display:flex;flex-direction:column}
+.pr-item{border-bottom:1px solid var(--sep)}
+.pr-item:last-child{border-bottom:0}
+.pr-item .hb-opt{border-bottom:0;width:100%}
+.pr-item small{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.pr-rank{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;border-radius:6px;padding:1px 6px;background:var(--surface-3);color:var(--label-2)}
+.pr-rank.r-lever{background:#f5c84b;color:#3d2c00}
+.pr-rank.r-drag,.pr-rank.r-logs{background:rgba(255,138,107,.2);color:#b13e1c}
+.pr-rank.r-good{background:rgba(63,201,195,.18);color:#0f7f79}
+.pr-body{padding:0 16px 16px;display:flex;flex-direction:column;gap:8px}
+.pr-body p{margin:0;font-size:14px;line-height:1.45;color:var(--label-2)}
+.pr-body p b{color:var(--label)}
+.pr-for{font-weight:600;color:var(--acc-text)!important}
+.pr-cav{background:rgba(245,200,75,.14);border-radius:12px;padding:8px 10px}
+.pr-pad{padding:14px 16px}
+.hb-big .hb-grid{margin-top:8px}

@@ -1,7 +1,7 @@
 // Home: one thing at a time, with the water tracker under the greeting. People open the app for a few seconds, so the page answers one
 // question first, "what now?", with a single button, then what carries the day (your three),
-// then the habit you're building (peak/habit.js: today's step, one tap, days toward automatic; with
-// none, the one your life map suggests), then your
+// then your protocols (peak/habit.js: up to three, each with today's step, one tap and days toward
+// automatic; and the next one your life map ranks first), then your
 // life map (peak/lifemodel.js): what you do, how you are and your life, from research, with you
 // over it. The step on now says which parts of life it feeds. In the evening the first card is a
 // two-tap check-in instead. No grades: a week of dots says more than "Fair".
@@ -15,7 +15,7 @@ import WaterStrip from '../components/peak/WaterStrip.jsx'
 import { usePeak, state, L, setL, save, nums, key, nice } from '../peak/core.js'
 import { vRunModel, actTick } from '../peak/run.js'
 import { lifeGraph, phaseOf, greeting, lastNight } from '../peak/domains.js'
-import HabitCard from '../components/peak/HabitCard.jsx'
+import ProtocolsCard from '../components/peak/ProtocolsCard.jsx'
 import { stepFeeds } from '../peak/lifemodel.js'
 import LifeGraph from '../components/peak/LifeGraph.jsx'
 import { FIELDS } from '../peak/store.js'
@@ -95,7 +95,7 @@ export default function Home() {
       {m.water && <div className="hm-water"><WaterStrip k={m.k} /></div>}
       <Now m={m} phase={phase} g={g} />
       <Three m={m} />
-      <HabitCard k={m.k} />
+      <ProtocolsCard k={m.k} />
       <LifeGraph g={g} />
     </>
   )
