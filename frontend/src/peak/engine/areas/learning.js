@@ -18,13 +18,14 @@ import { checkChanges } from '../config.js'
 import { FIRST } from './plays8.js'
 import {
   obj, fin, r1, mTxt, DAY_NAMES, part, turnOn, told, pick, isDow, inRange,
-  bool, num, dow, dayOptions, text, shift, dowOf, past, logOf, reviewDay, personOf,
+  bool, num, dow, dayOptions, text, list, shift, dowOf, past, logOf, reviewDay, personOf,
 } from './kit.js'
 
 export const LEARNING_BOUNDS = {
   recall: 5,                                // minutes of recall before the block
   reviewMinutes: {lo: 10, hi: 60, step: 5}, // the weekly review
   topic: 80,                                // characters
+  session: 120,                             // characters, each day's session
   block: 20,                                // minutes a play plans when there is no study block yet
 }
 const B = LEARNING_BOUNDS
@@ -43,7 +44,14 @@ function read(def) {
     reviewDay: m.reviewDay === null ? null : pick(m.reviewDay, isDow, 0),
     reviewMinutes: pick(m.reviewMinutes, inRange(B.reviewMinutes.lo, B.reviewMinutes.hi), 20),
     topic: typeof m.topic === 'string' ? m.topic : '',
+    // what each weekday's block is for, Sunday first; '' where nothing is set
+    sessions: Array.from({length: 7}, (_, i) => (Array.isArray(m.sessions) && typeof m.sessions[i] === 'string' ? m.sessions[i] : '')),
   }
+}
+/** What a day's study block is for: that weekday's session, else the topic. */
+export function sessionOn(def, dowN) {
+  const mine = read(def)
+  return mine.sessions[dowN] || mine.topic
 }
 // what comes before the block on a weekday: the weekly review on its day, else the recall.
 // It ends as the block starts. With no room between waking and the block it is `soft`: its step
@@ -213,7 +221,7 @@ registerArea({
   },
   defaults(person) {
     const K = told(person, 'learning'), topics = obj(obj(person).mind).topics
-    return {on: false, recall: true, problem: false, tutor: false, reviewDay: 0, reviewMinutes: 20, topic: (K.what || (typeof topics === 'string' ? topics : '')).slice(0, B.topic)}
+    return {on: false, recall: true, problem: false, tutor: false, reviewDay: 0, reviewMinutes: 20, topic: (K.what || (typeof topics === 'string' ? topics : '')).slice(0, B.topic), sessions: []}
   },
   paths: {
     recall: {label: 'Recall first', hint: 'true | false: 5 minutes of recall from memory before the study block', fmt: v => (v ? 'On' : 'Off'), check: bool, why: 'Self-testing is one of the two study techniques rated high utility; rereading is rated low.'},
@@ -222,6 +230,9 @@ registerArea({
     reviewDay: {label: 'Weekly review day', hint: '0 (Sunday) to 6, or null for none; the review takes the place of that day’s recall', fmt: v => (v === null ? 'None' : DAY_NAMES[v]), check: v => dow(v, {none: true}), options: dayOptions({none: true}), why: 'Spaced practice is the other study technique rated high utility: a weekly return to the week’s material.'},
     reviewMinutes: {label: 'Weekly review length', hint: 'minutes, to the nearest 5; 10 to 60', fmt: v => `${v} min`, check: v => num(v, B.reviewMinutes, 'minutes')},
     topic: {label: 'What the block is for', hint: `plain text, up to ${B.topic} characters; may be empty`, fmt: v => String(v || 'Not set'), check: v => text(v, B.topic, {empty: true})},
+    sessions: {label: 'Each day’s session', hint: `up to 7 plain texts, Sunday first, up to ${B.session} characters each; what that day’s block is for; '' for none`,
+      fmt: v => (Array.isArray(v) && v.some(Boolean) ? `Set for ${v.filter(Boolean).length} days` : 'The same every day'),
+      check: v => list(v, 7, x => text(x, B.session, {empty: true}))},
   },
   blocks,
   // the recall (or, on its day, the weekly review) before the block, and the hard problem that

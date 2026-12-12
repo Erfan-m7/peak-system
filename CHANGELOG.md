@@ -5,6 +5,19 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
 
 ## Unreleased
 
+- **Busy is not productive: a planned day holds blocks, not rules.** With a plan running, the day
+  shown (Home, Your day, your three) leaves out what is a rule or a fragment of another block: the
+  caffeine cut-off, daylight, the afternoon dip, winding down, phone down, the drink limit, the
+  daily AI task, a second focus block, Stop work, and the study block's recall, hard problem and
+  weekly review. They stay in the plan, marked `quiet`, for the engine. A training Friday goes from
+  22 steps to 11. The caffeine alignment is gone: training is just training.
+- **The study block follows the plan's week.** Learning takes a session for each weekday
+  (`areas.learning.sessions`, Sunday first); the block is **Study** and says what that day is for.
+  The sample's week is its real study plan: read the sources and write a summary (Monday,
+  Tuesday), problems by hand (Wednesday), explain it to AI (Thursday), find it in the system at
+  work (Friday), the AI build (Saturday) and the Python build (Sunday). "Goal hours" is "Time on
+  your goal".
+
 - **The coach builds the day from your goals, and lines up the parts that depend on each other.**
   With a plan running, the day is lined up where body, food and sleep meet (`lineUp` in
   `peak/char.js`): the meal 1.5 to 3 hours before training is marked as its fuel, or a snack is

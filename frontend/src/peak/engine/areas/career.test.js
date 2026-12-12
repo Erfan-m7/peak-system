@@ -172,7 +172,7 @@ describe('career: steps', () => {
   it('goal hours and coursework on their days, in the person’s own words', () => {
     const p = person({}, GOAL), c = on(p, {goalHours: 3, courses: [{...COURSE, confirmed: true, status: 'accepted', days: [6]}]})
     const sat = A.steps(c, '2026-12-05', {person: p})
-    expect(sat.map(s => [s.id, s.at, s.label])).toEqual([['career-goal', '11:00', 'Goal hours'], ['career-course1', '11:00', 'Course A']])
+    expect(sat.map(s => [s.id, s.at, s.label])).toEqual([['career-goal', '11:00', 'Time on your goal'], ['career-course1', '11:00', 'Course A']])
     expect(sat[0].do).toBe('1 h 30 on your goal: Ship the portfolio.')
     expect(sat[1].do).toBe('6 h of coursework today.')
     expect(sat[1].why).toBe('6 h a week for 12 weeks, as you planned it. The engine keeps the time; it promises nothing about the result.')

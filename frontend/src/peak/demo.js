@@ -36,6 +36,17 @@ export function seedSample() {
   edit('areas.learning.topic', 'Fixed income warm-up: markets, the RBA, Hull ch. 1-2, then a bond pricer')
   edit('areas.learning.problem', true)
   edit('areas.learning.tutor', true)
+  // the plan's week of study, Sunday first ("How to study" in the plan): an hour a weekday and the
+  // weekend build
+  edit('areas.learning.sessions', [
+    'The weekend build: build or extend this stage’s Python project',
+    'Read or watch this stage’s sources, then a 5-line summary in your own words',
+    'Read or watch this stage’s sources, then a 5-line summary in your own words',
+    'This stage’s problems, by hand, before checking the answers',
+    'Explain the concept to AI as if to a junior, and ask it to find the gaps',
+    'Where this week’s concept shows up in your system at work',
+    'Catch up on what slipped this week, or rest: the AI build is today',
+  ])
   // AI engineering: a 2-hour Saturday build, one stage at a time
   edit('areas.ai.buildDay', 6)
   edit('areas.ai.buildMinutes', 120)

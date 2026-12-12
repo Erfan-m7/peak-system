@@ -31,8 +31,9 @@ export function dayBuild(k) {
     goals.push({area: 'career', t: 'Career', goal: careerGoal(c) || 'Your career goal', today: o ? `${o.label} today` : 'No outreach planned today'})
   }
   if (on(c, 'learning') || (c.day && c.day.read)) {
-    const r = at('read'), topic = (c.areas && c.areas.learning && c.areas.learning.topic) || 'Study and reading'
-    goals.push({area: 'learning', t: 'Mind', goal: topic, today: r ? `Study at ${tclock(r.m)}, ${(c.day.read && c.day.read.minutes) || 30} minutes` : 'No study block today'})
+    const r = at('read'), LN = (c.areas && c.areas.learning) || {}, topic = LN.topic || 'Study and reading'
+    const ses = Array.isArray(LN.sessions) ? LN.sessions[fromKey(k).getDay()] : ''
+    goals.push({area: 'learning', t: 'Mind', goal: topic, today: r ? `Study at ${tclock(r.m)}${ses ? `: ${ses.replace(/[.\s]+$/, '').toLowerCase()}` : `, ${(c.day.read && c.day.read.minutes) || 30} minutes`}` : 'No study block today'})
   }
   const bo = (who.objectives || []).find(x => BODY.includes(x)), bt = bo ? OBJECTIVES.find(o => o.id === bo).t : 'Train regularly'
   const days = c.train && Array.isArray(c.train.days) ? c.train.days.length : 0
@@ -47,7 +48,8 @@ export function dayBuild(k) {
     today: p.bedM !== pb ? `In bed ${tclock(p.bedM)} tonight, stepping toward ${tclock(pb)}` : `In bed ${tclock(p.bedM)}, up ${tclock(p.wm)}`})
   if (on(c, 'ai')) {
     const ai = c.areas.ai, build = ai.buildDay === fromKey(k).getDay()
-    goals.push({area: 'ai', t: 'AI', goal: 'Build with AI every week', today: build ? `Build block today, ${ai.buildMinutes || 60} minutes` : 'One small task with AI'})
+    const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+    goals.push({area: 'ai', t: 'AI', goal: 'Build with AI every week', today: build ? `Build block today, ${ai.buildMinutes || 60} minutes` : Number.isInteger(ai.buildDay) ? `Nothing today: the build is on ${DAYS[ai.buildDay]}` : 'Nothing planned today'})
   }
   return {goals, links: p.links || [], trainDay: p.trainDay}
 }

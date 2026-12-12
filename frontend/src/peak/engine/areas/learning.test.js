@@ -29,7 +29,7 @@ afterEach(() => { vi.useRealTimers() })
 
 describe('learning: the definition', () => {
   it('starts off, with recall and a Sunday review ready, and the topic from what the person said', () => {
-    expect(A.defaults(OFFICE)).toEqual({on: false, recall: true, problem: false, tutor: false, reviewDay: 0, reviewMinutes: 20, topic: ''})
+    expect(A.defaults(OFFICE)).toEqual({on: false, recall: true, problem: false, tutor: false, reviewDay: 0, reviewMinutes: 20, topic: '', sessions: []})
     expect(A.defaults(person({mind: {topics: 'History of science'}})).topic).toBe('History of science')
     expect(A.defaults(person({mind: {topics: 'History'}}, {what: 'Statistics'})).topic).toBe('Statistics')
   })

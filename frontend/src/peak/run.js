@@ -189,7 +189,7 @@ export function dayRun(n, k) {
   if (k === key(now) && nm < wm && nm >= 240) pos = nm - wm   // early morning, before wake-up
   if (k < runKey()) pos = 1e9                                  // a past day: everything was due
   const from = k === state.started && state.startedAt != null && state.startedAt >= wm ? rel(state.startedAt) - 45 : -1e9
-  const items = p.items.filter(x => rel(x.m) >= from).map(x => Object.assign({}, x, {r: rel(x.m), st: stepState(k, x.id)}))
+  const items = p.items.filter(x => !x.quiet && rel(x.m) >= from).map(x => Object.assign({}, x, {r: rel(x.m), st: stepState(k, x.id)}))
   const due = items.filter(x => x.r <= pos), fut = items.filter(x => x.r > pos)
   const win = due[due.length - 1]
   let hero = null, mode = ''

@@ -113,7 +113,7 @@ describe('the eight wrappers', () => {
     startEngine()
     const day = '2026-11-30', items = dayPlan(nums(), day).items
     expect(area('sleep').steps(null, day).map(s => [s.id, s.at])).toEqual([['wake', '07:30'], ['wind', '22:30'], ['phone', '23:00'], ['bed', '23:30']])
-    expect(area('train').steps(null, day)).toEqual([{id: 'train', at: '18:00', label: 'Train', do: 'Your session is below. Stop 1 to 2 reps short of failure. No pre-workout with caffeine: it is past 2:30 pm.', why: expect.stringContaining('Progressive overload')}])
+    expect(area('train').steps(null, day)).toEqual([{id: 'train', at: '18:00', label: 'Train', do: 'Your session is below. Stop 1 to 2 reps short of failure.', why: expect.stringContaining('Progressive overload')}])
     expect(area('fuel').steps(null, day).map(s => s.id)).toEqual(['breakfast', 'lunch', 'snack', 'dinner'])
     let n = 0
     for (const id of CORE_IDS) n += area(id).steps(null, day).length

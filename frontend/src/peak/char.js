@@ -150,7 +150,18 @@ export function dayPlan(n, k) {
   if (sched) {
     for (const b of blocks('focus')) at(toMin(b.at), b.id, b.id === 'focus' ? 'Focus block' : 'Second focus block', 'focus', `${b.minutes} minutes on one task. Notifications off.`, 'Fewer interruptions means more deep work. Keep breaks under 10 minutes.')
     // the reading block itself; anything else an area lays out as reading time (Learning's weekly review) is that area's own step
-    for (const b of blocks('read').filter(x => x.id === 'read').slice(0, 1)) at(toMin(b.at), 'read', 'Read', b.area, `${b.minutes} minutes of reading.`, (cfg.why && cfg.why['day.read']) || 'A little every day adds up to a book or two a month.')
+    // with Learning on, the block is study: that weekday's session from the plan (else its topic),
+    // with the recall and the hard problem it opens with folded in rather than steps of their own
+    const LN = cfg.areas && cfg.areas.learning && cfg.areas.learning.on ? cfg.areas.learning : null
+    for (const b of blocks('read').filter(x => x.id === 'read').slice(0, 1)) {
+      if (!LN) { at(toMin(b.at), 'read', 'Read', b.area, `${b.minutes} minutes of reading.`, (cfg.why && cfg.why['day.read']) || 'A little every day adds up to a book or two a month.'); continue }
+      const own = Array.isArray(LN.sessions) && typeof LN.sessions[dow] === 'string' && LN.sessions[dow]
+      const ses = own || LN.topic || 'your study'
+      // the method, where the plan has not said what the day's session is
+      const how = own ? '' : [LN.recall !== false ? 'start with a few minutes of recall from memory' : '', LN.problem ? 'then one problem you cannot do yet' : ''].filter(Boolean).join(', ')
+      at(toMin(b.at), 'read', 'Study', b.area, `${b.minutes} minutes: ${ses.replace(/[.\s]+$/, '')}.${how ? ' ' + how.charAt(0).toUpperCase() + how.slice(1) + '.' : ''}`,
+        'Recall before rereading, and practice with feedback, are the study methods with the best evidence.')
+    }
     if (fed) for (const id of Object.keys(MEAL_STEP)) if (meal[id] !== undefined) at(meal[id], id, MEAL_STEP[id][0], 'fuel', `About ${n.meal} g of protein. ${MEAL_STEP[id][1]}`, MEAL_WHY)
   } else if (on('focus') || weekPri) at(morningTrain ? tm + 120 : wm + 120, 'focus', 'Focus block', 'focus', '90 minutes on one task. Notifications off.', 'Fewer interruptions means more deep work. Keep breaks under 10 minutes.')
   at(meal && meal.lunch !== undefined ? meal.lunch : wm + 330, 'lunch', fed ? 'Lunch, then a walk' : 'Walk after lunch', 'fuel', fed ? `About ${n.meal} g of protein, then walk 10 minutes.` : '10 minutes outside after you eat.', 'A walk after eating lowers the blood-sugar rise.')
@@ -190,7 +201,8 @@ export function dayPlan(n, k) {
   }
 
   // the coach lines the day up once a plan is running; without one the day is as it always was
-  const links = !cfg ? [] : lineUp(it, {trainDay, fed, tm, wm, bedM, n, len: cfg && cfg.train && Number.isFinite(cfg.train.minutes) ? cfg.train.minutes : 60, caf: it.find(x => x.id === 'caf')})
+  const links = !cfg ? [] : lineUp(it, {trainDay, fed, tm, wm, bedM, n, len: cfg && cfg.train && Number.isFinite(cfg.train.minutes) ? cfg.train.minutes : 60})
+
 
   for (const a of AD.add) {
     const i = it.findIndex(x => x.id === a.id)
@@ -210,6 +222,12 @@ export function dayPlan(n, k) {
       x.note = x.do + ' ' + x.why
     }
   }
+  // With a plan running the day shown holds blocks, not rules: the caffeine cut-off, daylight, the
+  // afternoon dip, winding down, the phone and the drink limit are rules (Who you are becoming),
+  // and the study block's recall, hard problem and weekly review are part of the block. A busy
+  // day is not a productive one.
+  // They stay in the plan (the engine reads them) and are marked quiet; the day shown leaves them out (run.js dayRun).
+  if (cfg) for (const x of it) if (QUIET.has(x.id)) x.quiet = true
   return {
     items: it.sort((a, b) => ((a.m - wm + 1440) % 1440) - ((b.m - wm + 1440) % 1440)),
     win, trainDay, wm, bedM, adapt: AD, links,
@@ -218,15 +236,17 @@ export function dayPlan(n, k) {
 
 /* The coach lines the day up where parts of it depend on each other: food around training (fuel
    1.5 to 3 hours before, a recovery meal with carbs and a little more protein within 2 hours
-   after), no caffeine in a pre-workout after the cut-off, and the study block kept clear of the
-   session. A step it moves or changes gets `fit` (a short tag for the timeline); each link it
+   after) and the study block kept clear of the session. Rules such as the caffeine cut-off are
+   not part of the day (Who you are becoming holds them). A step it moves or changes gets `fit` (a short tag for the timeline); each link it
    makes is returned as {from, to, t} for "How it fits together". */
 const FOOD = ['breakfast', 'snack2', 'lunch', 'snack', 'dinner']
-function lineUp(it, {trainDay, fed, tm, wm, bedM, n, len, caf}) {
+// rules and fragments that stay off a planned day (see dayPlan)
+const QUIET = new Set(['out', 'caf', 'dip', 'wind', 'phone', 'drinks', 'ai-task', 'focus2', 'learning-recall', 'learning-problem', 'learning-review', 'career-stop'])
+function lineUp(it, {trainDay, fed, tm, wm, bedM, n, len}) {
   const links = []
   const tr = it.find(x => x.id === 'train')
   if (!trainDay || !tr) return links
-  const rel = m => (((m - wm) % 1440) + 1440) % 1440, end = tm + len, T = clock(pad(Math.floor(tm / 60)) + ':' + pad(tm % 60), 0).txt
+  const rel = m => (((m - wm) % 1440) + 1440) % 1440, end = tm + len
   const set = (x, m) => { x.m = ((m % 1440) + 1440) % 1440 }
   const tclk = m => clock(pad(Math.floor((((m % 1440) + 1440) % 1440) / 60)) + ':' + pad((((m % 1440) + 1440) % 1440) % 60), 0).txt
   if (fed && rel(tm) >= 150) {
@@ -266,11 +286,6 @@ function lineUp(it, {trainDay, fed, tm, wm, bedM, n, len, caf}) {
       after.why = 'A meal with protein and carbs within a couple of hours of training helps you recover, and the extra protein goes where it is used.'
       links.push({from: 'train', to: after.id, t: `${after.label} ${moved ? 'moved to' : 'at'} ${tclk(after.m)}, ${g} minutes after training ends: your recovery meal, about ${n.meal + 10} g of protein with carbs.`})
     }
-  }
-  if (caf && rel(tm) > rel(caf.m)) {
-    tr.do = `${tr.do} No pre-workout with caffeine: it is past ${tclk(caf.m)}.`
-    tr.fit = 'caffeine-free'
-    links.push({from: 'caf', to: 'train', t: `Training at ${T} is after your ${tclk(caf.m)} caffeine cut-off, so no pre-workout with caffeine: it would cost you sleep.`})
   }
   // the study block kept clear of the session: not within 30 minutes of its end
   const rd = it.find(x => x.id === 'read')

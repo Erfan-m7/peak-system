@@ -401,7 +401,7 @@ describe('the app’s own edits go through the engine while it is live', () => {
 })
 
 describe('the coach lines the day up', () => {
-  it('fuels training, makes the next meal the recovery meal, and keeps a late session caffeine-free', async () => {
+  it('fuels training, makes the next meal the recovery meal, and keeps rules off the day', async () => {
     const { dayPlan } = await import('../char.js')
     startEngine({trainingDays: 3, wake: '07:30'})
     // a training day of the definition
@@ -415,6 +415,8 @@ describe('the coach lines the day up', () => {
     expect(gap).toBeLessThanOrEqual(120)
     expect(after.do).toMatch(/g of protein, with rice, potatoes or pasta/)
     expect(p.links.some(l => l.to === after.id && /recovery meal/.test(l.t))).toBe(true)
-    if (train.m > at('caf').m) expect(p.links.some(l => l.from === 'caf' && /no pre-workout with caffeine/.test(l.t))).toBe(true)
+    // rules stay off the day: no caffeine link, and the rule steps are quiet
+    expect(p.links.some(l => l.from === 'caf')).toBe(false)
+    for (const id of ['caf', 'phone', 'wind', 'out', 'dip']) if (at(id)) expect(at(id).quiet).toBe(true)
   })
 })
