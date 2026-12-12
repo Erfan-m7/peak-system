@@ -1,8 +1,10 @@
-/* The sample person the demo build starts with: a 24-year-old physics graduate working toward a
-   quant developer role, who keeps his maths sharp, reads every evening and trains four days a
-   week to stay well rounded. Three weeks of made-up logs (the test fixture), a profile, a plan
-   built and rehearsed by the engine and running, the areas that goal needs, and a short recorded
-   Mentor conversation with the proposal it filed. Loaded only by the demo build. */
+/* The sample person the demo build starts with, set up from a real career plan (the logs are made
+   up): 22, an eTrading engineer at a bank in Perth, working toward a quant developer role. A
+   33-week fixed income plan (warm-up now: markets, the RBA, Hull chapters 1 and 2, then a bond
+   pricer in Python) at about an hour a weekday, AI engineering as a 2-hour Saturday build, one
+   career ask a week, a weekly note, and four training days, all inside a 10 to 12 hour cap on
+   study. Three weeks of logs (the test fixture), the plan built, rehearsed and running, and a
+   short recorded Mentor conversation with the proposal it filed. Loaded only by the demo build. */
 import { state, ui, save, replaceState, quiet } from './store.js'
 import { key, addDays } from './util.js'
 import { nums } from './core.js'
@@ -12,32 +14,39 @@ import { threeWeeks } from './testing/fixture.js'
 import { setPerson, draftFromApp, goLive, edit, propose } from './engine/commands.js'
 import { rehearse } from './engine/tune.js'
 
-const ASKED = 'Tailor my plan for the quant dev goal.'
-const REPLY = 'I read your plan and your last three weeks. Your study blocks are holding, 5 of 6 days, and the hard probability problem that opens each one is doing its job. The gap is the applications: one of two this week.\n\n- One change is worth making now: three applications a week instead of two. Quant firms hire in cycles and most applications miss, so the count is what moves the odds: about 20 minutes each, and 52 more chances a year. It is waiting for your yes, here on Coach.\n- Keep a list of the problems you miss in the study block. That list is your interview prep.\n- Your bedtime drifts about 40 minutes late at weekends, and late nights are what pulls your energy down. I have left that for next week rather than start two things at once.'
+const ASKED = 'Plan my week around my career plan.'
+const REPLY = 'I read your plan and your last three weeks. You are in week 4 of the fixed income warm-up: markets and the RBA, then the bond price on paper. Your study blocks are holding, 5 of 6 days, and the hard problem that opens each one is doing its job.\n\n- One change is worth making now: two career asks a week until your actions list is clear. Your manager on funding the Macquarie certificate, afma@mq.edu.au on whether the units cover swaps and DV01, and 30 minutes with a trader on what the desk does. It is waiting for your yes, here on Coach.\n- Keep the 10-minute market habit: RBA decisions and the 3- and 10-year yields.\n- In a bad week, drop the Saturday AI build first, never the fixed income gate work.\n- Late nights are what pull your energy down. I have left your bedtime for next week rather than start two things at once.'
 
 export function seedSample() {
   replaceState(Object.assign(threeWeeks(), {prefs: {theme: 'light', accent: 'sky', body: 'male'}}))
   setPerson({
-    body: {age: 24, sex: 'm', cm: 180, kg: 76},
-    objectives: ['career', 'mind', 'fitness'], identities: ['intellectual', 'builder', 'athlete'], pace: 'hard',
-    training: {daysPerWeek: 4}, mind: {read: 30, readAt: 'evening', topics: 'Probability, statistics and C++ for quant interviews'},
-    areas: {direction: {mission: 'Become a quant developer: sharp maths and physics, clean fast code, and a body and mind that keep up with both.'}},
+    body: {age: 22, sex: 'm', cm: 180, kg: 76},
+    objectives: ['career', 'mind', 'fitness'], identities: ['intellectual', 'builder', 'athlete'], pace: 'steady',
+    training: {daysPerWeek: 4}, mind: {read: 60, readAt: 'evening', topics: 'Fixed income: bonds, the yield curve and swaps'},
+    areas: {direction: {mission: 'Become a quant developer: know the markets behind the trading software I build, and stay sharp and fit enough to keep learning.'}},
   })
   draftFromApp()
   rehearse()
   goLive()
   for (const id of ['sleep', 'career', 'learning', 'direction', 'ai']) edit(`areas.${id}.on`, true)
-  edit('areas.career.shots', 2)
-  edit('areas.career.goalHours', 5)
-  edit('areas.learning.topic', 'Probability, statistics and C++ for quant interviews')
+  // one ask a week (a manager, a trader, the certificate's provider) and an hour for the weekly note
+  edit('areas.career.shots', 1)
+  edit('areas.career.goalHours', 1)
+  // the fixed income plan: recall first, problems by hand, AI as a quiz and not an answer key
+  edit('areas.learning.topic', 'Fixed income warm-up: markets, the RBA, Hull ch. 1-2, then a bond pricer')
   edit('areas.learning.problem', true)
   edit('areas.learning.tutor', true)
+  // AI engineering: a 2-hour Saturday build, one stage at a time
+  edit('areas.ai.buildDay', 6)
+  edit('areas.ai.buildMinutes', 120)
   edit('areas.direction.goals', [
-    {t: 'A quant developer offer at a trading firm', by: '2027-09-30', stretch: false},
-    {t: 'Solve 300 probability and brainteaser problems', by: '2027-04-30', stretch: false},
-    {t: 'Read 24 books this year, physics and beyond', by: '2027-12-31', stretch: true},
+    {t: 'Explain a trade’s full path through our system from memory', by: '2027-03-15', stretch: false},
+    {t: 'Pass the WorldQuant MScFE entrance exam (75% or more)', by: '2027-10-31', stretch: false},
+    {t: 'Finish the 33-week fixed income plan: bonds to swap streaming', by: '2028-01-31', stretch: false},
+    {t: 'Macquarie Financial Markets Certificate, AFMA accredited', by: '2028-05-31', stretch: false},
+    {t: 'A quant developer role', by: '2029-12-31', stretch: true},
   ])
-  const id = propose({source: 'mentor', title: 'Three applications a week', why: 'Quant firms hire in cycles and most applications miss: about 20 minutes each, and 52 more chances a year at the role you ranked first.', ops: [{path: 'areas.career.shots', to: 3}]})
+  const id = propose({source: 'mentor', title: 'Two career asks a week, until your actions list is clear', why: 'Three asks are waiting in your career plan: your manager on funding the Macquarie certificate, afma@mq.edu.au on unit coverage, and 30 minutes with a trader.', ops: [{path: 'areas.career.shots', to: 2}]})
   quiet(keptWeek)
   const at = Date.now()
   state.mentor = {chat: [{role: 'you', text: ASKED, at: at - 60000}, {role: 'mentor', text: REPLY, at, changes: id ? [id] : []}]}

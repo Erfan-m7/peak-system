@@ -74,7 +74,7 @@ export function domainStatus(id, e = runKey()) {
   if (rows.length) {
     const hits = rows.reduce((s, r) => s + r.hits, 0), logged = rows.reduce((s, r) => s + r.logged, 0), s = Math.round(hits / logged * 100)
     return {word: SCORE_WORD(s), cls: CLS(s), why: `${rows[0].t} on ${rows[0].hits} of ${rows[0].logged} days this week`, s,
-      short: `${plural1(rows[0].t.replace(/ (done|sent|hit|taken)$/i, ''))} ${rows[0].hits} of ${rows[0].logged}`}
+      short: `${plural1(rows[0].t.replace(/ (done|sent|hit|taken|made)$/i, ''))} ${rows[0].hits} of ${rows[0].logged}`}
   }
   return {word: isOn(id) ? 'Not tracked' : 'Off', cls: 'none', why: isOn(id) ? 'Nothing logged for it yet' : 'Not part of your plan yet', s: null, short: ''}
 }

@@ -114,7 +114,7 @@ export function describeScenario(sc) {
   if (fin(c.trainDays)) parts.push(`training ${c.trainDays} ${c.trainDays === 1 ? 'day' : 'days'} a week`)
   if (fin(c.minutes)) parts.push(`${c.minutes}-minute sessions`)
   if (fin(c.readMinutes)) parts.push(`study and reading ${c.readMinutes >= 60 && c.readMinutes % 30 === 0 ? (c.readMinutes / 60) + (c.readMinutes === 60 ? ' hour' : ' hours') : c.readMinutes + ' minutes'} a day`)
-  if (fin(c.shots)) parts.push(`${c.shots} ${c.shots === 1 ? 'application' : 'applications'} a week`)
+  if (fin(c.shots)) parts.push(`${c.shots} career ${c.shots === 1 ? 'ask' : 'asks'} a week`)
   if (fin(c.goalHours)) parts.push(`${c.goalHours} hours a week on your goal`)
   if (c.areasOn) parts.push(`working on ${c.areasOn.map(id => AREA_T[id] || id).join(' and ')}`)
   if (sc.follow !== null) parts.push(`${Math.round(sc.follow * 100)}% of the plan kept`)
@@ -203,7 +203,7 @@ export function readQuestion(text) {
     const n = m[1] ? num(m[1]) : 1
     c.readMinutes = /^h/.test(m[2]) ? n * 60 : n
   }
-  if ((m = q.match(new RegExp(`${NUM}\\s*(?:more\\s*)?(?:career\\s*)?(?:shots|applications|cold emails|emails|pitches|attempts|outreach(?:es)?)\\s*(?:a|per|each)?\\s*week`)))) c.shots = num(m[1])
+  if ((m = q.match(new RegExp(`${NUM}\\s*(?:more\\s*)?(?:career\\s*)?(?:shots|asks|applications|cold emails|emails|pitches|attempts|outreach(?:es)?)\\s*(?:a|per|each)?\\s*week`)))) c.shots = num(m[1])
   if ((m = q.match(new RegExp(`${NUM}\\s*(?:hours?|hrs?|h)\\s*(?:a|per|each)\\s*week\\s*(?:on|to|towards?|for)\\s*(?:my\\s*)?(?:goal|career|side project|business|startup|skill)`)))) c.goalHours = num(m[1])
   for (const h of q.matchAll(/\b(?:work on|start|add|focus on|take up|improve)\s+(?:my\s+)?([a-z]+)/g)) {
     const id = AREA_WORDS[h[1]]
