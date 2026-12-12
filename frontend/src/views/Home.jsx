@@ -12,7 +12,6 @@ import { Three } from './Today.jsx'
 import { usePeak, state, L, setL, save, nums, key, nice } from '../peak/core.js'
 import { vRunModel, tclock } from '../peak/run.js'
 import { homeDomains, phaseOf, greeting, lastNight } from '../peak/domains.js'
-import { fabModel } from '../peak/mentor/chat.js'
 import { FIELDS } from '../peak/store.js'
 import { ROUTES, areaPath, go } from '../lib/nav.js'
 import '../styles/today.css'
@@ -40,56 +39,32 @@ function Scale({ f, k, label }) {
   )
 }
 
-// the strip at the top: what matters at this time of day
+// the strip at the top: one sentence for this time of day (the evening adds the two-tap check-in)
 function Strip({ m, phase }) {
   const k = m.k, R = m.R, items = R.items, nowM = new Date().getHours() * 60 + new Date().getMinutes()
   const mode = m.head.mode ? m.head.mode.mode : 'steady'
-  const focus = items.filter(x => /^focus/.test(x.id))
-  const nextFocus = focus.find(x => !x.st && x.m >= nowM - 30)
   const caf = items.find(x => x.id === 'caf')
-  if (phase === 'morning') {
+  const next = R.hero || items.find(x => !x.st && x.m >= nowM)
+  if (phase !== 'evening') {
     const sl = lastNight(k)
-    const first = R.hero || items.find(x => !x.st)
+    const line = phase === 'morning'
+      ? `${sl ? `${sl} of sleep. ` : ''}${MODE_LINE[mode] || MODE_LINE.steady}`
+      : `${next ? `Next: ${next.label.toLowerCase()} at ${tclock(next.m)}.` : 'Nothing else planned until evening.'}${caf && nowM < caf.m && next !== caf ? ` Coffee is fine until ${tclock(caf.m)}.` : ''}`
     return (
-      <section className="card hm-strip" aria-label="This morning">
-        <span className="hm-eyebrow"><Icon name="sun" /> This morning</span>
-        <p className="hm-line">{sl ? `${sl} of sleep. ` : ''}{MODE_LINE[mode] || MODE_LINE.steady}</p>
-        <p className="hm-sub">
-          {nextFocus ? `Best focus: ${tclock(nextFocus.m)}.` : ''}{first ? ` First up: ${first.label.toLowerCase()} at ${tclock(first.m)}.` : ''}
-        </p>
-        <Link className="sy-link" to={ROUTES.today}>See your whole day ›</Link>
-      </section>
-    )
-  }
-  if (phase === 'day') {
-    const en = L(k).energy
-    const cafDone = caf && nowM > caf.m
-    const three = m.three || [], threeDone = three.filter(x => x.done).length
-    return (
-      <section className="card hm-strip" aria-label="Right now">
-        <span className="hm-eyebrow"><Icon name="bolt" /> Right now</span>
-        <div className="hm-stats">
-          <div><span>Focus block</span><b>{nextFocus ? tclock(nextFocus.m) : focus.length ? 'All done' : 'None today'}</b></div>
-          <div><span>Caffeine</span><b>{caf ? (cafDone ? 'Stop now' : `Until ${tclock(caf.m)}`) : 'Any time'}</b></div>
-          <div><span>Your three</span><b>{threeDone} of {three.length}</b></div>
-        </div>
-        {en === undefined
-          ? <Scale f="energy" k={k} label="How is your energy?" />
-          : <p className="hm-sub">Energy logged: {FIELDS.energy.o.find(o => o[0] === en)[1].toLowerCase()}. {mode === 'recover' ? 'A lighter day.' : ''}</p>}
-        <Link className="sy-link" to={ROUTES.today}>See your whole day ›</Link>
+      <section className="card hm-strip" aria-label={phase === 'morning' ? 'This morning' : 'Right now'}>
+        <span className="hm-eyebrow"><Icon name={phase === 'morning' ? 'sun' : 'bolt'} /> {phase === 'morning' ? 'This morning' : 'Right now'}</span>
+        <p className="hm-line">{line}</p>
+        <Link className="sy-link" to={ROUTES.today}>Your day ›</Link>
       </section>
     )
   }
   const done = L(k).energy !== undefined && L(k).mood !== undefined
   return (
     <section className="card hm-strip" aria-label="Check in">
-      <span className="hm-eyebrow"><Icon name="moon" /> {done ? 'Checked in' : 'Ten-second check-in'}</span>
-      {done
-        ? <p className="hm-line">Thanks. That is today logged.</p>
-        : <p className="hm-sub">How was today? Two taps.</p>}
+      <span className="hm-eyebrow"><Icon name="moon" /> {done ? 'Checked in. Thanks.' : 'How was today?'}</span>
       <Scale f="energy" k={k} />
       <Scale f="mood" k={k} />
-      <button type="button" className="sy-link" onClick={() => go('today', 'close')}>Close the day in full ›</button>
+      <button type="button" className="sy-link" onClick={() => go('today', 'close')}>Close the day ›</button>
     </section>
   )
 }
@@ -106,8 +81,9 @@ function Domains({ list }) {
           <Link key={d.id} className={'hm-dom ' + d.cls} to={areaPath(d.id)}>
             <span className="hm-domt"><span className="hm-domi" aria-hidden="true"><Icon name={d.id === 'energy' ? 'bolt' : d.id} /></span>{d.t}</span>
             <b className="hm-word">{d.word}</b>
-            <span className="hm-basis">{d.basis}</span>
-            {d.pull && <span className="hm-pull down"><Icon name="arrowDown" />{d.pull.t}</span>}
+            {d.pull
+              ? <span className="hm-pull down"><Icon name="arrowDown" />{d.pull.short}</span>
+              : <span className="hm-basis">{d.short}</span>}
           </Link>
         ))}
       </div>
@@ -121,19 +97,11 @@ export default function Home() {
   if (!state.setup) return <Setup />
   const now = new Date(), phase = phaseOf(now)
   const m = vRunModel(nums(), key(now))
-  const waiting = fabModel().open
   return (
     <>
       <Header title={greeting(phase)} subtitle={nice(m.k, {weekday: 'long', day: 'numeric', month: 'long'})} />
       <Strip m={m} phase={phase} />
       <Domains list={homeDomains()} />
-      {waiting > 0 && (
-        <Link className="card hm-wait" to={ROUTES.mentor}>
-          <span className="hm-waitd" aria-hidden="true" />
-          <span><b>{waiting} {waiting === 1 ? 'change' : 'changes'} from your coach</b><span className="hm-sub">Nothing changes until you say yes.</span></span>
-          <Icon name="chevronRight" />
-        </Link>
-      )}
       <Three m={m} />
     </>
   )

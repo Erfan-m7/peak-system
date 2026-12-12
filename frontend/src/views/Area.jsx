@@ -285,7 +285,7 @@ export default function Area() {
   useArrive()
   // Energy and mood is a domain without an area of its own: the head is the whole page
   if (VIRTUAL[id]) return <>
-    <Header title={domainName(id)} subtitle={VIRTUAL[id].sub} back={ROUTES.home} backLabel="Home" />
+    <Header title={domainName(id)} back={ROUTES.home} backLabel="Home" />
     <DomainHead id={id} />
   </>
   const pm = areaPageModel(id)
@@ -294,7 +294,7 @@ export default function Area() {
   // the domain's head first: status, what moves it, what is not checked, advice. Everything the
   // area page has always held is one tap below it.
   return <>
-    <Header title={domainName(id)} subtitle={pm.sub} back={ROUTES.home} backLabel="Home" />
+    <Header title={domainName(id)} back={ROUTES.home} backLabel="Home" />
     <DomainHead id={id} />
     <details className="fold dm-more" id="more">
       <summary><b>Your plan for {domainName(id).toLowerCase()}</b><span className="pk-tiny">Goal, today’s steps, what is set and why, the evidence</span></summary>

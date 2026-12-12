@@ -52,13 +52,10 @@ function AskBox({ am }) {
         <TextField id="co-q" value={q} maxLength={300} onChange={e => setQ(e.target.value)} placeholder="Ask your coach…" aria-label="Your question" enterKeyHint="send" />
         <Button variant="primary" type="submit" disabled={busy || !q.trim()}>{busy ? 'Working…' : 'Ask'}</Button>
       </form>
-      <div className="fc-askx co-qs" role="group" aria-label="Ask about today">
+      <div className="fc-askx co-qs" role="group" aria-label="Try asking">
         {COACH_QS.map(x => <button key={x.id} type="button" className={'chip nocap co-q' + (ui.coachQ === x.id ? ' on' : '')} disabled={busy} onClick={() => send(x.q)}>{x.q}</button>)}
+        {forecastExamples().slice(0, 1).map(x => <button key={x} type="button" className="chip nocap co-q" disabled={busy} onClick={() => send(x)}>{x}</button>)}
       </div>
-      <div className="fc-askx" role="group" aria-label="Ask what if">
-        {forecastExamples().slice(0, 2).map(x => <button key={x} type="button" className="chip nocap" disabled={busy} onClick={() => send(x)}>{x}</button>)}
-      </div>
-      <p className="pk-tiny co-hint">Answered from your own logs. A what-if is forecast beside your plan; nothing changes until you say yes.</p>
     </section>
   )
 }
@@ -109,13 +106,13 @@ export default function Coach() {
       )}
 
       {turns.length > 0 && (
-        <section className="sect ak" aria-labelledby="co-talk-h">
-          <h2 className="sect-t" id="co-talk-h">Your conversation</h2>
+        <details className="fold ak">
+          <summary><b>Your conversation</b></summary>
           <div className="ak-in">
             <ol className="ak-log" aria-label="Conversation" tabIndex={0}>{turns.map((t, i) => <Turn key={i} t={t} onWaiting={toWaiting} />)}</ol>
             {!am.can && am.notice && <p className="small muted ak-note">{am.notice}</p>}
           </div>
-        </section>
+        </details>
       )}
 
       {!m.first && (
@@ -123,12 +120,12 @@ export default function Coach() {
           <h2 className="sect-t" id="co-plan-h">Your plan</h2>
           <div className="sect-b">
             {[
-              ['plan', 'clipboard', 'Your plan', m.mission.set ? m.mission.text : 'What is set, and why'],
-              ['character', 'personCircle', 'Who you are becoming', m.who || 'Your rules, and how you keep them'],
-              ['playbook', 'book', 'Ideas to try', 'What to start next, best return first'],
-              ['profile', 'person', 'Your answers', 'What the plan is built from'],
-              ['protocol', 'shield', 'Why the plan looks this way', 'The evidence behind it'],
-            ].map(([v, icon, t, sub]) => <Row key={v} icon={icon} title={t} subtitle={sub} accessory="chevron" onClick={() => go(v)} />)}
+              ['plan', 'clipboard', 'Your plan'],
+              ['character', 'personCircle', 'Who you are becoming'],
+              ['playbook', 'book', 'Ideas to try'],
+              ['profile', 'person', 'Your answers'],
+              ['protocol', 'shield', 'Why the plan looks this way'],
+            ].map(([v, icon, t]) => <Row key={v} icon={icon} title={t} accessory="chevron" onClick={() => go(v)} />)}
           </div>
         </nav>
       )}

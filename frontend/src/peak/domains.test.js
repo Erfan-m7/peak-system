@@ -54,7 +54,7 @@ describe('a domain’s page', () => {
     expect(domainUnchecked('mood').map(u => u.f)).not.toContain('stress')
   })
   it('food’s advice uses the person’s own protein numbers', () => {
-    expect(domainHead('fuel').advice.data).toMatch(/^Your target is \d+ g of protein a day/)
+    expect(domainHead('fuel').advice.data).toMatch(/^Your target: \d+ g of protein a day/)
     expect(domainHead('fuel').moving).toEqual([])
   })
   it('magnesium, vitamin D and omega-3 are a yes or no a day', () => {

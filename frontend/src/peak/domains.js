@@ -61,19 +61,29 @@ export function domainStatus(id, e = runKey()) {
     const d = sysScores(e).d, en = d.energy, mo = d.mind
     const a = k => days(e, 7).filter(x => x >= state.started).map(x => L(x)[k]).filter(v => v !== undefined)
     const ea = a('energy'), ma = a('mood')
-    if (!en && !mo) return {word: 'Not tracked', cls: 'none', why: 'Log energy and mood to see this', s: null}
+    if (!en && !mo) return {word: 'Not tracked', cls: 'none', why: 'Log energy and mood to see this', s: null, short: ''}
     const sc = Math.round(((en ? en.s : mo.s) + (mo ? mo.s : en.s)) / 2), f = v => (v.reduce((x, y) => x + y, 0) / v.length).toFixed(1)
-    return {word: SCORE_WORD(sc), cls: CLS(sc), why: [ea.length ? `Energy ${f(ea)} of 5` : '', ma.length ? `mood ${f(ma)} of 5` : ''].filter(Boolean).join(', ') + ' this week', s: sc}
+    return {word: SCORE_WORD(sc), cls: CLS(sc), why: [ea.length ? `Energy ${f(ea)} of 5` : '', ma.length ? `mood ${f(ma)} of 5` : ''].filter(Boolean).join(', ') + ' this week', s: sc,
+      short: [ea.length ? `Energy ${f(ea)}` : '', ma.length ? `mood ${f(ma)}` : ''].filter(Boolean).join(' · ')}
   }
   const sc = SCORE_OF[id] && sysScores(e).d[SCORE_OF[id]]
-  if (sc) return {word: SCORE_WORD(sc.s), cls: CLS(sc.s), why: id === 'fuel' ? proteinWhy(e) || sc.m[0] : sc.m[0], s: sc.s}
+  if (sc) return {word: SCORE_WORD(sc.s), cls: CLS(sc.s), why: id === 'fuel' ? proteinWhy(e) || sc.m[0] : sc.m[0], s: sc.s, short: SHORT[id] ? SHORT[id](sc, e) : sc.m[0]}
   // a newer area: its tracked numbers this week
   const rows = kpiWeekModel().rows.filter(r => listArea(r.id) === id && r.logged)
   if (rows.length) {
     const hits = rows.reduce((s, r) => s + r.hits, 0), logged = rows.reduce((s, r) => s + r.logged, 0), s = Math.round(hits / logged * 100)
-    return {word: SCORE_WORD(s), cls: CLS(s), why: `${rows[0].t} on ${rows[0].hits} of ${rows[0].logged} days this week`, s}
+    return {word: SCORE_WORD(s), cls: CLS(s), why: `${rows[0].t} on ${rows[0].hits} of ${rows[0].logged} days this week`, s,
+      short: `${plural1(rows[0].t.replace(/ (done|sent|hit|taken)$/i, ''))} ${rows[0].hits} of ${rows[0].logged}`}
   }
-  return {word: isOn(id) ? 'Not tracked' : 'Off', cls: 'none', why: isOn(id) ? 'Nothing logged for it yet' : 'Not part of your plan yet', s: null}
+  return {word: isOn(id) ? 'Not tracked' : 'Off', cls: 'none', why: isOn(id) ? 'Nothing logged for it yet' : 'Not part of your plan yet', s: null, short: ''}
+}
+// a status in a few words, for a card on Home
+const plural1 = t => t.replace(/(\w+)$/, w => (w.endsWith('s') ? w : w + 's'))
+const SHORT = {
+  sleep: sc => sc.m[0].replace(' average', ' a night'),
+  train: sc => sc.m[0].replace(' this week', ''),
+  fuel: (sc, e) => { const a = days(e, 7).filter(d => d >= state.started).map(d => L(d).protein).filter(v => v !== undefined); return a.length ? `Protein ${a.filter(v => v === 2).length} of ${a.length} days` : sc.m[0] },
+  focus: sc => sc.m[0].replace(/ days$/, ''), mood: sc => sc.m[0], people: sc => sc.m[0], limits: sc => sc.m[0],
 }
 // food's score counts a close day as half, so its line says so too
 function proteinWhy(e) {
@@ -214,10 +224,8 @@ const plain = h => String(h || '').replace(/<[^>]+>/g, '')
 // a domain's own numbers, where no link stands out yet
 function ownLine(id, e) {
   if (id === 'fuel') {
-    const n = nums(), a = days(e, 7).filter(d => d >= state.started).map(d => L(d).protein).filter(v => v !== undefined)
-    if (!a.length) return `Your target is ${n.protein} g of protein a day.`
-    const hit = a.filter(v => v === 2).length
-    return `Your target is ${n.protein} g of protein a day, about ${n.meal} g a meal. You hit it on ${hit} of ${a.length} days; the meals that miss are where the gap is.`
+    const n = nums()
+    return `Your target: ${n.protein} g of protein a day, about ${n.meal} g a meal.`
   }
   return ''
 }
@@ -237,9 +245,9 @@ export function domainAdvice(id, moves = domainMoves(id), e = runKey()) {
 
 // the nutrients a log does not answer: a yes or no a day, kept in the day's log under these keys
 export const NUTRIENTS = {
-  mag: {t: 'Magnesium', ask: 'Nuts, seeds, legumes or leafy greens today?', need: 5, food: 'Nuts, seeds, legumes, leafy greens and wholegrains cover it.', src: '41% of young Australian men fall short (ABS 2023)'},
-  vitd: {t: 'Vitamin D', ask: 'Sun on your skin, or a vitamin D supplement, today?', need: 4, food: 'In winter or indoors, a supplement is worth it only after a low test.', src: 'Guide: supplements'},
-  omega: {t: 'Omega-3', ask: 'Fish today?', need: 2, food: 'Two serves of fish a week, one of them oily (salmon, sardines, mackerel).', src: 'Heart Foundation and American Heart Association advice'},
+  mag: {t: 'Magnesium', short: 'Nuts, seeds, legumes, greens.', ask: 'Nuts, seeds, legumes or greens today?', need: 5, food: 'Nuts, seeds, legumes, leafy greens and wholegrains cover it.', src: '41% of young Australian men fall short (ABS 2023)'},
+  vitd: {t: 'Vitamin D', short: 'Sun, or a supplement in winter.', ask: 'Sun, or a supplement, today?', need: 4, food: 'In winter or indoors, a supplement is worth it only after a low test.', src: 'Guide: supplements'},
+  omega: {t: 'Omega-3', short: 'Fish twice a week, one oily.', ask: 'Fish today?', need: 2, food: 'Two serves of fish a week, one of them oily (salmon, sardines, mackerel).', src: 'Heart Foundation and American Heart Association advice'},
 }
 
 /** One tap: yes (1) or no (0) for a nutrient today. */
@@ -260,13 +268,14 @@ export function foodGaps(e = runKey()) {
     const N = NUTRIENTS[f], a = ds.map(d => L(d)[f]).filter(v => v !== undefined), yes = a.filter(v => v === 1).length
     return {t: N.t, status: !a.length ? 'unknown' : yes >= N.need ? 'ok' : 'low',
       line: a.length ? `Yes on ${yes} of ${a.length} days logged. ${N.food}` : N.food, src: N.src,
+      short: a.length ? `Yes on ${yes} of ${a.length} days.` : N.short, tag: a.length ? `Yes ${yes} of ${a.length} days` : '',
       ask: {f, q: N.ask, today: L(e)[f] === undefined ? null : L(e)[f]}}
   }
   return [
-    {t: 'Fibre', status: !veg.length ? 'unknown' : vegOk >= 5 ? 'ok' : 'low',
+    {t: 'Fibre', status: !veg.length ? 'unknown' : vegOk >= 5 ? 'ok' : 'low', short: veg.length ? `Veg and fruit 4+ serves on ${vegOk} of ${veg.length} days.` : 'Veg, fruit, legumes, wholegrains.',
       line: veg.length ? `4 or more serves of veg and fruit on ${vegOk} of ${veg.length} days. Aim for about 30 g of fibre a day.` : 'Not logged. Aim for about 30 g a day: veg, fruit, legumes, wholegrains.', src: 'Guide: gut health'},
     nutrient('mag'), nutrient('vitd'), nutrient('omega'),
-    {t: 'Creatine', status: !crea.length ? 'unknown' : creaOk >= 5 ? 'ok' : 'low',
+    {t: 'Creatine', status: !crea.length ? 'unknown' : creaOk >= 5 ? 'ok' : 'low', short: crea.length ? `Taken on ${creaOk} of ${crea.length} days.` : '3 to 5 g a day, if you train.',
       line: crea.length ? `Taken on ${creaOk} of ${crea.length} days logged. 3 to 5 g a day.` : 'Not logged. 3 to 5 g of creatine monohydrate a day, if you train.', src: 'Strength gains over placebo in meta-analyses'},
   ]
 }
@@ -282,9 +291,9 @@ export function homeDomains(e = runKey()) {
     const st = domainStatus(id, e)
     const mv = domainMoves(id, e).find(x => !named.has(x.lv) && days(e, 7).filter(d => LV[x.lv](d) === false).length >= 2)
     if (mv) named.add(mv.lv)
-    const pull = mv ? {dir: 'down', t: `Pulled down by ${PULL[mv.lv]}`, lv: mv.lv} : null
-    return {id, t: domainName(id), word: st.word, cls: st.cls, basis: st.why, pull}
-  })
+    const pull = mv ? {dir: 'down', t: `Pulled down by ${PULL[mv.lv]}`, short: PULL[mv.lv].charAt(0).toUpperCase() + PULL[mv.lv].slice(1), lv: mv.lv} : null
+    return {id, t: domainName(id), word: st.word, cls: st.cls, basis: st.why, short: st.short, pull}
+  }).filter(d => d.cls !== 'none')   // nothing tracked yet: it waits under All domains
 }
 
 /** The top of a domain's page. */

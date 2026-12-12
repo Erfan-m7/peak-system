@@ -5,6 +5,16 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
 
 ## Unreleased
 
+- **A calmer pass: one thing per card.** Home's strip is one sentence (the evening keeps its
+  two-tap check-in); a domain card is its name, its word and one short line ("Late nights" when
+  something pulls it down, else "Focus blocks 5 of 5"); domains with nothing tracked wait under
+  All domains; your three show only their times; the extra "change from your coach" row is gone
+  (the Coach tab's dot says it). Coach drops its hint text, offers four questions, folds the
+  conversation and lists the plan's pages without subtitles. A domain page drops its subtitle,
+  keeps the data line and puts the guide's quotation behind "Where this comes from"; water logs in
+  one row of numbers; magnesium, vitamin D and omega-3 are one question each with Yes and No;
+  sources sit behind a tap.
+
 - **Review round 3: answers that fit the question, statuses that explain themselves.**
   - A what-if on Coach leads with what was asked ("+16 hours of study and reading by March 5,
     40 hours now → 56"), shows how it builds week by week with values, and lists only the other

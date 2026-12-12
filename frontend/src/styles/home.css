@@ -91,3 +91,12 @@
 .co-points{margin:4px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.4}
 .co-tip{margin:6px 0 0;font-size:15px;line-height:1.4}
 .co-reply .dm-src{font-size:13px;color:var(--label-2);margin:4px 0 0;line-height:1.4}
+/* calmer domain head: the data line, the source behind a tap */
+.dm-status .dm-adv{display:block;margin:10px 0 0;padding-top:12px;border-top:var(--hair) solid var(--sep);font-size:15px;line-height:1.4}
+.dm-why2{margin-top:8px}
+.dm-why2 summary{font-size:14px;color:var(--acc-text);cursor:pointer;list-style:none}
+.dm-why2 summary::-webkit-details-marker{display:none}
+.dm-why2 .dm-src{margin:6px 0 0;font-size:13px;color:var(--label-2);line-height:1.4}
+.dm-row{display:grid;gap:4px}
+.dm-row .chip{padding:9px 0;text-align:center;font-size:14px;min-width:0;background:var(--surface-2)}
+.dm-srcs{margin:8px 2px 0}

@@ -20,11 +20,12 @@ export default function DomainHead({ id }) {
       <section className={'card dm-status ' + m.cls} aria-label="How it is going">
         <span className="dm-word">{m.word}</span>
         <p className="dm-why">{m.why}</p>
-        {(m.advice.data || m.advice.src) && (
-          <div className="dm-adv">
-            {m.advice.data && <p>{m.advice.data}</p>}
-            {m.advice.src && <p className="dm-src"><b>{m.advice.from}:</b> {m.advice.src}</p>}
-          </div>
+        {m.advice.data && <p className="dm-adv">{m.advice.data}</p>}
+        {m.advice.src && (
+          <details className="dm-why2">
+            <summary>Where this comes from</summary>
+            <p className="dm-src">{m.advice.src}</p>
+          </details>
         )}
       </section>
 
@@ -61,11 +62,11 @@ export default function DomainHead({ id }) {
           <div className="sect-b">
             {m.unchecked.map(u => (
               <div key={u.f} className="dm-un">
-                <span className="dm-unt"><b>{u.t}</b>: you don’t log it yet. Today’s, in one tap:</span>
-                <div className="hm-scaleo">
+                <span className="dm-unt"><b>{u.t}</b> · not logged yet{u.o ? '' : `, ${plural(u.unit)} today`}</span>
+                <div className="hm-scaleo dm-row" style={{gridTemplateColumns: `repeat(${u.o ? u.o.length : 5}, 1fr)`}}>
                   {u.o
                     ? u.o.map(([v, l]) => <button key={v} type="button" className="chip nocap" onClick={() => actLogField(u.f, v)}>{l}</button>)
-                    : [0, 2, 4, 6, 8].map(v => <button key={v} type="button" className="chip nocap" onClick={() => actLogField(u.f, v)}>{v}{v === 8 ? '+' : ''} {plural(u.unit)}</button>)}
+                    : [0, 2, 4, 6, 8].map(v => <button key={v} type="button" className="chip nocap" onClick={() => actLogField(u.f, v)}>{v}{v === 8 ? '+' : ''}</button>)}
                 </div>
               </div>
             ))}
@@ -79,8 +80,8 @@ export default function DomainHead({ id }) {
           <div className="sect-b">
             {m.gaps.map(g => (
               <div key={g.t} className="dm-gap">
-                <span className="dm-gapt">{g.t}<span className={'pk-ts ' + GAP_TAG[g.status][0]}>{GAP_TAG[g.status][1]}</span></span>
-                <p>{g.line}</p>
+                <span className="dm-gapt">{g.t}<span className={'pk-ts ' + GAP_TAG[g.status][0]}>{g.tag || GAP_TAG[g.status][1]}</span></span>
+                {!g.ask && <p>{g.short}</p>}
                 {g.ask && (
                   <div className="dm-ask">
                     <span>{g.ask.q}</span>
@@ -91,10 +92,13 @@ export default function DomainHead({ id }) {
                     </div>
                   </div>
                 )}
-                <span className="dm-src">{g.src}</span>
               </div>
             ))}
           </div>
+          <details className="dm-why2 dm-srcs">
+            <summary>Sources</summary>
+            <p className="dm-src">{[...new Set(m.gaps.map(g => g.src))].join('; ')}.</p>
+          </details>
         </section>
       )}
     </>
