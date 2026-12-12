@@ -394,3 +394,11 @@
 .pr-cav{background:rgba(245,200,75,.14);border-radius:12px;padding:8px 10px}
 .pr-pad{padding:14px 16px}
 .hb-big .hb-grid{margin-top:8px}
+/* the goal the Peak System is set around */
+.lg-goal{margin:-4px 0 6px;font-size:15px;color:var(--label-2)}
+.lg-goal b{color:var(--label)}
+.lg-goal a{color:var(--acc-text);text-decoration:none;font-weight:600;margin-left:4px}
+.lg-goalset{display:flex;flex-direction:column;gap:6px;margin:0 0 12px}
+.lg-goalset .lg-sh{margin:0}
+.lg-n.target rect{stroke:#f5c84b;stroke-width:2.4}
+.lg-n.target text{fill:#fff}

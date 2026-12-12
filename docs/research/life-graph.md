@@ -201,6 +201,26 @@ fine. The sample person's lever is sleep, from his logs; see below.
   late nights were followed by a low-energy day 9 times out of 9. Sleep is his lever from the logs,
   which fits the research on regular sleep times (Windred 2024).
 
+## Set around your goal
+
+You choose a goal: one of the six parts of life, or energy, a leaner body, more muscle, fitness,
+sleep, mood, focus or less stress.
+
+- **How strongly each habit reaches it.** Every route to the goal counts, each link weighted by how
+  sure and how big it is, and each step further on worth 0.6 of the last.
+- **The biggest lever.** The habit pulling the wrong way that reaches the goal hardest. Different
+  goals start in different places for the same person. One test profile gets:
+  - food quality for health and for a leaner body;
+  - strength training for more muscle;
+  - time with people for relationships;
+  - switching off for less stress.
+- **When sleep comes first for every goal.** Someone sleeping 6–7 hours with everything else roughly
+  fine starts with sleep whatever the goal, because sleep reaches almost everything.
+
+Time with people → relationships is sourced now. It takes about 50 hours together to become casual
+friends, 90 to become friends and 200 or more to become close
+([Hall 2018](https://news.ku.edu/2018/03/06/study-reveals-number-hours-it-takes-make-friend)).
+
 ## Regular sleep times
 
 Sleep times is a habit of its own, separate from how long you sleep:

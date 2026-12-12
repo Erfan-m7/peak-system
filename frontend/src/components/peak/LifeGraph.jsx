@@ -1,4 +1,4 @@
-// Your life map, from research on how people live: what you do on the left (food, drink, smoking,
+// The Peak System: your life map, from research on how people live, set around a goal you choose: what you do on the left (food, drink, smoking,
 // movement, rest, screens, outdoors, people, learning, purpose), how you are in the middle, your
 // life on the right. A link is teal where it helps and coral where it harms; solid for strong
 // evidence, thinner for moderate, dashed for early, dotted where it is reasoned rather than
@@ -16,8 +16,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icon from '../Icon.jsx'
 import { areaPath, ROUTES } from '../../lib/nav.js'
-import { LAYERS, SOURCES, SURE_WORD, SIZE_WORD, nodeLinks, pullLine, whatIf, chainsInto, betterAnswers } from '../../peak/lifemodel.js'
-import { person, setLife } from '../../peak/engine/commands.js'
+import { LAYERS, SOURCES, SURE_WORD, SIZE_WORD, nodeLinks, pullLine, whatIf, chainsInto, betterAnswers, GOAL_IDS, GOAL_T } from '../../peak/lifemodel.js'
+import { person, setLife, setMapGoal } from '../../peak/engine/commands.js'
 
 const W = 360, TOP = 22, ROW = 25, PH = 20
 const COL = {do: {x: 0, w: 106}, feel: {x: 134, w: 90}, life: {x: 256, w: 104}}
@@ -77,10 +77,20 @@ export default function LifeGraph({ g, full = false, start = null }) {
         ? <h2 className="sr-only" id="lg-h">The map</h2>
         : (
           <header className="hm-lifeh">
-            <h2 id="lg-h">Your life</h2>
+            <h2 id="lg-h">Your Peak System</h2>
             <Link className="sy-link" to={ROUTES.life}>Open map</Link>
           </header>
         )}
+      {g.goal && (full
+        ? (
+          <div className="lg-goalset">
+            <span className="lg-sh">Your goal</span>
+            <div className="lg-wib" role="group" aria-label="Your goal">
+              {GOAL_IDS.map(id => <button key={id} type="button" className={'chip nocap' + (g.goal.id === id ? ' on' : '')} aria-pressed={g.goal.id === id} onClick={() => { setMapGoal(id); setSel(id) }}>{GOAL_T[id].charAt(0).toUpperCase() + GOAL_T[id].slice(1)}</button>)}
+            </div>
+          </div>
+        )
+        : <p className="lg-goal">Your goal: <b>{GOAL_T[g.goal.id]}</b> <Link to={`${ROUTES.life}?n=${g.goal.id}`}>Change</Link></p>)}
       {g.lever
         ? <p className="lg-lead"><b>Biggest lever: {byId[g.lever.id].s}{g.lever.said ? ` (${g.lever.said.toLowerCase()})` : g.lever.basis === 'logs' ? ' (from your logs)' : ''}.</b> {g.lever.why}</p>
         : <p className="lg-lead">How what you do reaches how you are and your life, from research.</p>}
@@ -104,7 +114,7 @@ export default function LifeGraph({ g, full = false, start = null }) {
             const p = at[n.id], u = up && up[n.id]
             const isSel = sim ? n.id === wi : !!S && n.id === S.id
             return (
-              <g key={n.id} className={'lg-n' + tone(n) + (n.goal ? ' goal' : '') + (isSel ? ' sel' : near.has(n.id) ? '' : ' dim')}
+              <g key={n.id} className={'lg-n' + tone(n) + (n.goal ? ' goal' : '') + (n.target ? ' target' : '') + (isSel ? ' sel' : near.has(n.id) ? '' : ' dim')}
                 onClick={() => pick(n.id)} role="button" tabIndex={0} aria-pressed={isSel} aria-label={n.s + (n.said ? `: ${n.said}` : '') + (n.now ? `, ${n.now.txt}` : '')}
                 onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(n.id) } }}>
                 {u && <rect className="lg-glow" x={p.x - 3} y={p.y - PH / 2 - 3} width={p.w + 6} height={PH + 6} rx={(PH + 6) / 2} style={{opacity: Math.min(1, 0.3 + u.amount * 0.6)}} />}
@@ -141,7 +151,7 @@ export default function LifeGraph({ g, full = false, start = null }) {
         <div className="lg-panel" aria-live="polite" key={S.id}>
           <div className="lg-ph">
             <span className="lg-pt">{S.t}</span>
-            <span className="lg-pw">{LAYERS.find(l => l.id === S.layer).t}{S.goal ? ' · your goal' : ''}</span>
+            <span className="lg-pw">{LAYERS.find(l => l.id === S.layer).t}{S.target ? ' · your goal' : S.toGoal && S.layer === 'do' ? ' · reaches your goal' : ''}</span>
           </div>
           {S.said && <p className={'lg-pb' + tone(S)}>{pullLine(S)}</p>}
           {S.fromLogs && (

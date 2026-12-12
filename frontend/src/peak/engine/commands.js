@@ -175,6 +175,15 @@ export function setLife(life, {now = new Date()} = {}) {
   return {ok: true, life: E.person.life || {}}
 }
 
+/** Set the goal the life map is set around (a node id from GOAL_IDS), or clear it (''). */
+export function setMapGoal(id) {
+  const E = eng(), base = Object.assign({}, E.person || profileDefaults())
+  delete base.mapGoal
+  E.person = normProfile(id ? Object.assign(base, {mapGoal: id}) : base)
+  save()
+  return {ok: true}
+}
+
 /** Replace the protocols being run (person.protocols, peak/habit.js). → {ok, protocols} */
 export function setProtocols(list) {
   const E = eng(), base = Object.assign({}, E.person || profileDefaults())

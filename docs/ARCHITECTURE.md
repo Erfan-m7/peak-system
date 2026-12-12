@@ -126,6 +126,13 @@ The app uses a `HashRouter`. Paths are declared once, in `ROUTES` in `frontend/s
   and `domainMoves`, and adds today's steps and the dated goals. `components/peak/LifeGraph.jsx`
   draws three columns; with `full` it adds the filter, What if and chains (`views/Life.jsx`,
   `/life`). The evidence table is in docs/research/life-graph.md.
+- **The goal.**
+  - `lifeModel({goal})` sets the map around one node from `GOAL_IDS` (`goalOf` falls back to the
+    first objective, then health).
+  - `toGoal` is the flow of evidence from each node to the goal (sure × size per link, 0.6 per
+    step, three steps); `goalVia` is the best route.
+  - The lever is the dragging habit with the largest drag × toGoal × (1 + links seen in logs).
+  - Stored as `person.mapGoal` (`setMapGoal`).
 - **Protocols.** `peak/habit.js`:
   - `PROTOCOLS` (25, in `AREAS`), each with dose, mechanism, grade, sources, cue, map node and
     optional `auto` log field.

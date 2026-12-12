@@ -1,4 +1,4 @@
-// Your life map, full size: the research map of what you do, how you are and your life, with you
+// The Peak System, full size: you choose a goal and the map is set around it. the research map of what you do, how you are and your life, with you
 // over it. A filter for which links to show, "What if" for any habit you could improve, the chains
 // from your habits into what you tap, and every link with its source. Below: how you live as you
 // answered it, how that has changed, and a way to change it. Opens on the node in `?n=` (Home's
@@ -28,7 +28,7 @@ export default function Life() {
   const c = habitCounts(g), ch = lifeChanges()
   return (
     <>
-      <Header title="Your life map" subtitle="From research on how people live, with you over it" back={ROUTES.home} backLabel="Home" />
+      <Header title="The Peak System" subtitle="How your whole life fits together, set around your goal" back={ROUTES.home} backLabel="Home" />
       <LifeGraph g={g} full start={q.get('n')} key={q.get('n') || 'map'} />
       <section className="sect lm-you" aria-labelledby="lm-you-h">
         <h2 className="sect-t" id="lm-you-h">How you live</h2>

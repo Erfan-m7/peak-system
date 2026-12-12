@@ -5,6 +5,20 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
 
 ## Unreleased
 
+- **The Peak System: set a goal and everything follows it.** The map page is now "The Peak System:
+  how your whole life fits together, set around your goal". Home shows "Your Peak System" with your
+  goal.
+  - **14 goals:** the six parts of life plus energy, a leaner body, more muscle, fitness, sleep,
+    mood, focus and less stress. Stored as `person.mapGoal`; it defaults to your first objective.
+  - **A goal-specific lever.** The lever is the habit pulling the wrong way that reaches the goal
+    hardest: every route there, weighted by how sure and how big each link is, discounted 0.6 per
+    step. Where nothing reaches the goal, it's the habit that reaches most of your life. The lever
+    says how it reaches the goal ("through your sleep").
+  - **Protocols rank for the goal** ("Ranked for your goal: a leaner body"), and the goal node is
+    outlined on the map.
+  - **A new research link:** time with people → relationships is now sourced. It takes about 50
+    hours to make a casual friend, 90 a friend and 200 or more a close friend (Hall 2018).
+
 - **Protocols: an operating manual, ranked by your life map** (`peak/habit.js`, `ProtocolsCard`,
   `views/Protocols.jsx`, `/protocols`; `/habit` redirects). It's shaped by a review of the popular
   protocols, from Huberman's *Protocols*, against the primary research

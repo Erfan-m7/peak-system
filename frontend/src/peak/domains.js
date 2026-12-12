@@ -441,7 +441,7 @@ export function lifeGraph(k = runKey(), plan = null) {
       if (a && b && a !== b && !seen.some(x => x.a === a && x.b === b)) seen.push({a, b, txt: mv.txt, sign: LV_LESS.has(mv.lv) ? -1 : 1, n: mv.n})
     }
   }
-  const g = lifeModel({life: who.life || {}, goals: who.objectives || [], seen})
+  const g = lifeModel({life: who.life || {}, goals: who.objectives || [], seen, goal: who.mapGoal})
   const today = {}
   for (const x of (plan && plan.items) || []) {
     if (x.quiet) continue

@@ -115,8 +115,9 @@ describe('the week’s focus and each domain’s week', () => {
   it('picks the one habit that lowered a domain’s own outcome and slipped lately, and says why', () => {
     const f = weekFocus()
     // the map's lever is sleep; of the levers that measure it, the logs say most about late nights
-    expect(f).toMatchObject({lv: 'bed', node: 'regular', t: 'Be in bed by 11:00 pm', to: 'sleep'})
-    expect(f.why).toMatch(/^Your biggest lever is sleep times\. Your answer looks fine, but your logs show it pulling the wrong way\. Improving it would move \d+ parts of your life, most of all your health, sleep and energy\. In your logs, \d+ of your last \d+ late nights were followed by a low-energy day\.$/)
+    // for his goal, work and career, the lever is drinking: it reaches work through sleep, and his logs show it
+    expect(f).toMatchObject({lv: 'dry', node: 'alcohol', t: 'Keep to 2 drinks or fewer', to: 'limits'})
+    expect(f.why).toMatch(/^Your biggest lever is alcohol\. Your answer looks fine, but your logs show it pulling the wrong way\. For your goal of work and career, start here: it reaches it through your sleep\. .* In your logs, \d+ of your last \d+ nights with 3 or more drinks were followed by a low-energy day\.$/)
     expect(f.days).toHaveLength(7)
     expect(f.days[0].k < f.days[6].k).toBe(true)   // oldest first
   })
@@ -152,7 +153,8 @@ describe('your life as a graph', () => {
     expect(ids).not.toContain('smoke')               // he never smoked
     expect(g.answered).toBe(17)
     expect(g.nodes.find(n => n.id === 'work').goal).toBe(true)
-    expect(g.lever.id).toBe('regular')
+    expect(g.lever.id).toBe('alcohol')
+    expect(g.goal.id).toBe('work')
     // his late nights pull his energy down in the logs, and that shows on the research link
     expect(g.edges.find(e => e.a === 'regular' && e.b === 'energy')).toMatchObject({sure: 'yours', seen: expect.stringMatching(/lower energy/)})
     expect(g.goals.length).toBe(5)

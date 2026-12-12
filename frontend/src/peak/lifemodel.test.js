@@ -85,10 +85,10 @@ describe('the person over it', () => {
     // ultra-processed food with otherwise fine habits: food is the lever, it reaches so much
     expect(lifeModel({life: {food: 'ready', sleep: '7', phone: 'most'}}).lever.id).toBe('food')
     const g = lifeModel({life: SAMPLE, goals: ['career', 'mind', 'fitness']})
-    expect(g.lever).toMatchObject({id: 'sleep', basis: 'answer', said: '6–7 h', why: expect.stringMatching(/^Improving it would move \d+ parts of your life, most of all your focus, energy and mood, on strong evidence\.$/)})
+    expect(g.lever).toMatchObject({id: 'sleep', basis: 'answer', said: '6–7 h', forGoal: true, why: expect.stringMatching(/^For your goal of work and career, start here: it reaches it directly\. Improving it would move \d+ parts of your life, most of all your focus, energy and mood, on strong evidence\.$/)})
     // answered 7–8 h, but the logs show sleep pulling energy down: still the lever, from the logs
     const l = lifeModel({life: Object.assign({}, SAMPLE, {sleep: '7'}), goals: ['career'], seen: [{a: 'sleep', b: 'energy', txt: 'A late night → lower energy'}]})
-    expect(l.lever).toMatchObject({id: 'sleep', basis: 'logs', said: '', why: expect.stringMatching(/^Your answer looks fine, but your logs show it pulling the wrong way\. Improving it/)})
+    expect(l.lever).toMatchObject({id: 'sleep', basis: 'logs', said: '', why: expect.stringMatching(/^Your answer looks fine, but your logs show it pulling the wrong way\. For your goal of work and career, start here/)})
     expect(lifeModel({}).lever).toBe(null)
   })
   it('a link seen in the logs is marked on the research link, or added as their own', () => {
@@ -171,3 +171,27 @@ describe('the day on the map', () => {
     expect(stepFeeds(g, {id: 'goal', area: 'career'})).toEqual(['Work'])
   })
 })
+
+import { goalOf } from './lifemodel.js'
+describe('set around a goal', () => {
+  const VARIED = {food: 'ready', water: 'mid', smoke: 'never', drink: 'some', caf: 'am', move: 'sit', cardio: 'none', strength: 'none', sleep: '7', bedtime: 'same', stress: 'high', unwind: 'rare', phone: 'some', light: 'mid', people: 'rare', learn: 'week', purpose: 'some'}
+  it('starts from the first objective, or health, unless a goal is chosen', () => {
+    expect(goalOf('', ['career'])).toBe('work')
+    expect(goalOf('', [])).toBe('health')
+    expect(goalOf('fat', ['career'])).toBe('fat')
+    expect(goalOf('nonsense', ['lean'])).toBe('fat')
+    const g = lifeModel({life: VARIED, goal: 'mental'})
+    expect(g.goal).toMatchObject({id: 'mental'})
+    expect(g.nodes.find(n => n.id === 'mental').target).toBe(true)
+  })
+  it('picks the lever that reaches the goal hardest, so different goals start in different places', () => {
+    const lev = goal => lifeModel({life: VARIED, goal}).lever.id
+    expect(lev('health')).toBe('food')
+    expect(lev('fat')).toBe('food')
+    expect(lev('muscle')).toBe('strength')
+    expect(lev('relations')).toBe('people')
+    expect(lev('stress')).toBe('unwind')
+    expect(lifeModel({life: VARIED, goal: 'fat'}).lever.why).toBe('For your goal of a leaner body, start here: it reaches it directly. Improving it would move 15 parts of your life, most of all your health, metabolism and cravings, on strong evidence.')
+  })
+})
+

@@ -34,7 +34,7 @@ describe('the protocol library', () => {
 describe('ranked by the life map', () => {
   it('puts the biggest lever first, then what pulls the wrong way, the off-map ones last', () => {
     const r = rankedProtocols()
-    expect(r[0]).toMatchObject({node: 'regular', rank: 'lever'})
+    expect(r[0]).toMatchObject({node: 'alcohol', rank: 'lever'})      // for his goal, work, through sleep
     const ranks = r.map(p => p.rank)
     expect(ranks.lastIndexOf('lever')).toBeLessThan(ranks.indexOf('drag'))
     expect(ranks.slice(ranks.indexOf('off')).every(x => x === 'off')).toBe(true)

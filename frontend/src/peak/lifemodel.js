@@ -96,6 +96,7 @@ export const SOURCES = {
   // people, purpose, learning, work
   sun2020: {cite: 'Sun, Harris & Vazire 2020, J Pers Soc Psychology', what: 'Recordings and check-ins, 1 week', url: 'https://www.pubmed.gov/31647273/'},
   holtlunstad2010: {cite: 'Holt-Lunstad et al. 2010, PLoS Medicine', what: 'Meta-analysis, 148 studies', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2910600'},
+  hall2018: {cite: 'Hall 2018, J Social and Personal Relationships', what: 'Two studies of new friendships', url: 'https://news.ku.edu/2018/03/06/study-reveals-number-hours-it-takes-make-friend'},
   waldinger: {cite: 'Harvard Study of Adult Development (Waldinger)', what: '85 years, 724 men and their families', url: 'https://news.harvard.edu/gazette/story/2017/04/over-nearly-80-years-harvard-study-has-been-showing-how-to-live-a-healthy-and-happy-life/'},
   alimujiang2019: {cite: 'Alimujiang et al. 2019, JAMA Network Open', what: 'Cohort, 6,985 adults over 50', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6632139/'},
   lyubomirsky2005: {cite: 'Lyubomirsky, King & Diener 2005, Psychological Bulletin', what: 'Meta-analysis, 225 studies', url: 'https://pubmed.ncbi.nlm.nih.gov/16351326/'},
@@ -190,7 +191,7 @@ export const EDGES = [
   E('people', 'health', 1, 'moderate', 'large', ['holtlunstad2010'], 'Strong social ties went with 50% better odds of survival, on a par with not smoking.'),
   E('people', 'satisfaction', 1, 'moderate', 'large', ['waldinger'], 'Over 85 years, close relationships kept people happier than money or fame, and satisfaction with them at 50 predicted health at 80.'),
   E('people', 'brain', 1, 'moderate', 'small', ['livingston2024'], 'Social isolation is one of the 14 risks behind about 45% of dementia.'),
-  E('people', 'relations', 1, 'reasoned', null, [], 'Relationships are kept by time together.'),
+  E('people', 'relations', 1, 'moderate', 'large', ['hall2018'], 'Friendships are built by hours together: about 50 to become casual friends, 90 to become friends and 200 or more to become close.'),
   E('purpose', 'health', 1, 'moderate', 'medium', ['alimujiang2019'], 'Over-50s with the least purpose in life died at 2.4 times the rate of those with the most.'),
   E('purpose', 'satisfaction', 1, 'reasoned', null, [], 'Meaning is a large part of how satisfied people are with their lives.'),
   E('learn', 'brain', 1, 'moderate', 'medium', ['livingston2024'], 'Less education is one of the 14 dementia risks: keeping the mind challenged builds a reserve against decline.'),
@@ -291,6 +292,17 @@ const GOAL_NODES = {
   fitness: ['fitness', 'health', 'energy'], lean: ['fat', 'cravings'], muscle: ['muscle'], strength: ['muscle'],
 }
 
+// the goals you can set the map around: your life on the right, and the states people most often
+// aim at in the middle
+export const GOAL_IDS = ['work', 'health', 'mental', 'brain', 'relations', 'satisfaction', 'energy', 'fat', 'muscle', 'fitness', 'sleep', 'mood', 'focus', 'stress']
+// the map goal an objective from the start stands for
+const GOAL_OF = {career: 'work', mind: 'brain', sleep: 'sleep', mood: 'mood', social: 'relations', fitness: 'fitness', lean: 'fat', muscle: 'muscle', strength: 'muscle'}
+/** The goal the map is set around: the one chosen, else the first objective's, else health. */
+// how a goal reads in a sentence: "for your goal of a leaner body"
+export const GOAL_T = {work: 'work and career', health: 'health and lifespan', mental: 'mental health', brain: 'learning and memory', relations: 'relationships',
+  satisfaction: 'life satisfaction', energy: 'more energy', fat: 'a leaner body', muscle: 'more muscle', fitness: 'fitness', sleep: 'better sleep', mood: 'a better mood', focus: 'focus', stress: 'less stress'}
+export const goalOf = (goal, goals = []) => (GOAL_IDS.includes(goal) ? goal : GOAL_OF[(goals || [])[0]] || 'health')
+
 const Q = q => LIFE_QS.find(x => x.id === q)
 const answerT = (q, v) => { const o = Q(q) && Q(q).o.find(([id]) => id === v); return o ? o[1] : '' }
 
@@ -298,19 +310,22 @@ const answerT = (q, v) => { const o = Q(q) && Q(q).o.find(([id]) => id === v); r
     the links in their own logs: [{a, b, txt, sign?}] by node id (sign -1 where the habit's good
     side is less of it: no drinks, no late caffeine, phone down, a calm day).
     → {nodes: [{id, layer, s, t, area, pull, said, ask, goal, w}], edges: [{...EDGE, help, verb, seen?}], lever: {id, said, why} | null} */
-export function lifeModel({life = {}, goals = [], seen = []} = {}) {
+export function lifeModel({life = {}, goals = [], seen = [], goal = ''} = {}) {
   const gl = Array.isArray(goals) ? goals : []
+  const target = goalOf(goal, gl)
   // how much each node matters: 1, plus for each goal that names it (the first goal most);
   // health and lifespan underlie every other goal, so it starts at 2
   const matter = {health: 2}
   gl.forEach((g, i) => { for (const id of GOAL_NODES[g] || []) matter[id] = (matter[id] || 1) + (i === 0 ? 1.2 : 0.7) })
+  // the goal you set counts most of all
+  matter[target] = (matter[target] || 1) + 2
   const nodes = []
   for (const n of NODES) {
     const v = n.habit ? life[n.habit] : undefined
     const pull = v !== undefined && PULL[n.habit] ? PULL[n.habit][v] : 0
     if (pull === null) continue
     if (v === undefined && OFF_UNLESS_SAID.has(n.habit)) continue
-    nodes.push(Object.assign({}, n, {pull, ans: v, said: v !== undefined ? answerT(n.habit, v) : '', ask: n.habit ? Q(n.habit).t : '', goal: gl.some(g => (GOAL_NODES[g] || []).includes(n.id)), w: matter[n.id] || 1}))
+    nodes.push(Object.assign({}, n, {pull, ans: v, said: v !== undefined ? answerT(n.habit, v) : '', ask: n.habit ? Q(n.habit).t : '', goal: n.id === target || gl.some(g => (GOAL_NODES[g] || []).includes(n.id)), target: n.id === target, w: matter[n.id] || 1}))
   }
   const on = new Set(nodes.map(n => n.id))
   const edges = EDGES.filter(e => on.has(e.a) && on.has(e.b)).map(e => Object.assign({}, e))
@@ -328,7 +343,44 @@ export function lifeModel({life = {}, goals = [], seen = []} = {}) {
   let lever = null
   // a habit whose answer looks fine but whose logs show it pulling the wrong way
   for (const n of nodes) if (n.pull >= 0 && edges.some(e => e.a === n.id && e.seen)) n.logs = true
+  // how strongly each node reaches the goal: every route there, link by link (sure × size), each
+  // step on worth 0.6 of the last, three steps deep; and the best single route, to say how
+  const outOf = id => edges.filter(x => x.a === id)
+  const wE = e => (SURE_W[e.sure] || 0.5) * (SIZE_W[e.size] || 0.6)
+  const flow = (id, depth, path) => outOf(id).reduce((sum, e) => {
+    if (path.includes(e.b)) return sum
+    if (e.b === target) return sum + wE(e)
+    return depth > 1 ? sum + wE(e) * 0.6 * flow(e.b, depth - 1, path.concat(e.b)) : sum
+  }, 0)
+  const route = (id, depth, path) => {
+    let bestR = null
+    for (const e of outOf(id)) {
+      if (path.includes(e.b)) continue
+      const r = e.b === target ? {score: wE(e), via: path.concat(e.b)} : depth > 1 ? route(e.b, depth - 1, path.concat(e.b)) : null
+      const sc = r ? (e.b === target ? r.score : wE(e) * 0.6 * r.score) : 0
+      if (r && (!bestR || sc > bestR.score)) bestR = {score: sc, via: e.b === target ? r.via : r.via}
+    }
+    return bestR
+  }
   for (const n of nodes) {
+    if (n.id === target) continue
+    const f = flow(n.id, 3, [n.id])
+    if (f > 0) { n.toGoal = f; const r = route(n.id, 3, [n.id]); n.goalVia = r ? r.via : null }
+  }
+  // the biggest lever: the habit pulling the wrong way that reaches your goal hardest; where none
+  // reaches it, the one that reaches most of your life
+  let forGoal = false
+  for (const n of nodes) {
+    if (n.layer === 'feel' && n.id !== 'sleep') continue
+    const own0 = edges.filter(e => e.a === n.id && e.seen).length
+    const logN0 = Math.max(0, ...edges.filter(e => e.a === n.id && e.seen).map(e => e.seenN || 8))
+    const drag0 = n.pull < 0 ? -n.pull : own0 > 0 ? 0.75 * Math.min(1, logN0 / 8) : 0
+    if (!drag0 || !n.toGoal) continue
+    const score = drag0 * n.toGoal * (1 + own0)
+    if (!lever || score > lever.score) { lever = {id: n.id, score, basis: n.pull < 0 ? 'answer' : 'logs'}; forGoal = true }
+  }
+  for (const n of nodes) {
+    if (forGoal) break
     if (n.layer === 'feel' && n.id !== 'sleep') continue
     const own = edges.filter(e => e.a === n.id && e.seen).length
     // the answer's pull, or, where the answer looks fine but the logs show the habit pulling the
@@ -350,11 +402,15 @@ export function lifeModel({life = {}, goals = [], seen = []} = {}) {
     const names = w.changes.slice(0, 3).map(c => nodes.find(x => x.id === c.id).s.toLowerCase())
     const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0] || ''
     const moves = `Improving it would move ${w.changes.length} parts of your life, most of all your ${list}${w.strong ? ', on strong evidence' : ''}.`
-    lever = {id: n.id, basis: lever.basis, said: lever.basis === 'answer' ? n.said : '', why: n.id === 'smoke' && life.smoke === 'daily'
+    const G = nodes.find(x => x.id === target)
+    const route = n.goalVia && n.goalVia.length > 2 ? ` through your ${n.goalVia.slice(1, -1).map(id => nodes.find(x => x.id === id).s.toLowerCase()).join(' and ')}` : ' directly'
+    const forIt = forGoal && G ? `For your goal of ${GOAL_T[G.id] || G.s.toLowerCase()}, start here: it reaches it${route}. ` : ''
+    lever = {id: n.id, basis: lever.basis, forGoal, said: lever.basis === 'answer' ? n.said : '', why: n.id === 'smoke' && life.smoke === 'daily'
       ? `Stopping is the largest single health gain in the research, and it would move your ${list} too.`
-      : lever.basis === 'logs' ? `Your answer looks fine, but your logs show it pulling the wrong way. ${moves}` : moves}
+      : (lever.basis === 'logs' ? 'Your answer looks fine, but your logs show it pulling the wrong way. ' : '') + forIt + moves}
   }
-  return {nodes, edges, lever}
+  const G = nodes.find(x => x.id === target)
+  return {nodes, edges, lever, goal: G ? {id: G.id, s: G.s, t: G.t} : null}
 }
 
 /** What links into and out of a node, for the panel: {into: [edge], from: [edge]}, strongest first. */

@@ -192,9 +192,10 @@ export function rankedProtocols(g = lifeGraph()) {
     // a habit you said you don't have (no alcohol, never smoked, no caffeine) leaves its protocol out
     if (p.node && !n && ['alcohol', 'smoke', 'caffeine'].includes(p.node)) return null
     const rank = !p.node || !n ? 'off' : n.id === lever ? 'lever' : n.pull < 0 ? 'drag' : n.logs ? 'logs' : n.pull > 0 ? 'good' : 'fine'
-    const order = {lever: 0, drag: 1, logs: 2, fine: 3, good: 4, off: 5}[rank] * 100 + (n ? n.pull * 10 : 0) + i / 100
+    // within a rank, the ones that reach your goal hardest first
+    const order = {lever: 0, drag: 1, logs: 2, fine: 3, good: 4, off: 5}[rank] * 100 + (n ? n.pull * 10 : 0) - (n && n.toGoal ? Math.min(9, n.toGoal * 10) : 0) + i / 100
     const forYou = {lever: 'Your biggest lever', drag: n && n.said ? `You said ${n.said.toLowerCase()}` : 'Pulls the wrong way for you', logs: 'Your logs show it pulling the wrong way',
-      fine: '', good: 'Already working for you', off: 'Not on your map: the research is too early for a link'}[rank]
+      fine: n && n.toGoal ? 'Reaches your goal' : '', good: 'Already working for you', off: 'Not on your map: the research is too early for a link'}[rank]
     return Object.assign({}, p, {rank, order, forYou, feeds: n ? feedsOf(g, n.id) : [], running: running.has(p.id)})
   }).filter(Boolean).sort((a, b) => a.order - b.order)
 }
@@ -264,7 +265,7 @@ export function protocolsModel(k = key(new Date())) {
   const runs = ((person() || {}).protocols || []).map(b => runModel(b, k, g))
   const ranked = rankedProtocols(g)
   const next = ranked.find(p => !p.running && p.rank !== 'off')
-  return {runs, room: runs.length < PROTOCOLS_MAX, suggest: next ? Object.assign({title: protocolTitle(next)}, next) : null, ranked}
+  return {runs, room: runs.length < PROTOCOLS_MAX, suggest: next ? Object.assign({title: protocolTitle(next)}, next) : null, ranked, goal: g.goal}
 }
 
 /** Start a protocol from the library (with a time for wake and bed), or your own words. */

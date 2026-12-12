@@ -9,6 +9,7 @@ import { Link } from 'react-router-dom'
 import { usePeak, state } from '../peak/store.js'
 import { protocolsModel, actStartProtocol, actStopProtocol, actProtocolDay, protocolTitle, AREAS, SOURCES, GRADE_WORD, AUTOMATIC_DAYS, PROTOCOLS_MAX } from '../peak/habit.js'
 import { ROUTES } from '../lib/nav.js'
+import { GOAL_T } from '../peak/lifemodel.js'
 import { useArrive } from '../components/peak/Shared.jsx'
 import { confirmSheet } from '../store/useUI.js'
 import Header from '../components/Header.jsx'
@@ -17,6 +18,7 @@ import '../styles/mentor.css'
 
 const DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 const RANK = {lever: 'Biggest lever', drag: 'For you', logs: 'From your logs', good: 'Working', fine: '', off: 'Off the map'}
+const rankWord = p => RANK[p.rank] || (p.forYou ? 'For your goal' : '')
 
 export default function Protocols() {
   usePeak()
@@ -26,7 +28,7 @@ export default function Protocols() {
   const [own, setOwn] = useState(false)
   return (
     <>
-      <Header title="Protocols" subtitle="Your operating manual, ranked by your life map" back={ROUTES.home} backLabel="Home" />
+      <Header title="Protocols" subtitle={m.goal ? `Ranked for your goal: ${GOAL_T[m.goal.id]}` : 'Your operating manual, ranked by your life map'} back={ROUTES.home} backLabel="Home" />
       {m.runs.length > 0 && (
         <section className="sect" aria-labelledby="pr-run-h">
           <h2 className="sect-t" id="pr-run-h">Running · {m.runs.length} of {PROTOCOLS_MAX}</h2>
@@ -93,7 +95,7 @@ function Item({ p, open, onOpen, room }) {
     <div className={'pr-item' + (open ? ' open' : '')}>
       <button type="button" className="hb-opt" aria-expanded={open} onClick={onOpen}>
         <span>{protocolTitle(p)}{p.running ? ' · running' : ''}</span>
-        <small>{RANK[p.rank] && <b className={'pr-rank r-' + p.rank}>{RANK[p.rank]}</b>}{GRADE_WORD[p.grade]}{p.feeds.length ? ` · feeds your ${p.feeds.slice(0, 2).map(x => x.toLowerCase()).join(' and ')}` : ''}</small>
+        <small>{rankWord(p) && <b className={'pr-rank r-' + p.rank}>{rankWord(p)}</b>}{GRADE_WORD[p.grade]}{p.feeds.length ? ` · feeds your ${p.feeds.slice(0, 2).map(x => x.toLowerCase()).join(' and ')}` : ''}</small>
       </button>
       {open && (
         <div className="pr-body">

@@ -360,6 +360,8 @@ export function normProfile(raw) {
     const hist = normLifeLog(r.lifeLog)
     if (hist.length) out.lifeLog = hist
     // the protocols being run (peak/habit.js), three at most; an older single `build` is the first
+    // the goal the life map is set around (peak/lifemodel.js GOAL_IDS), when one was chosen
+    if (typeof r.mapGoal === 'string' && /^[a-z]{3,16}$/.test(r.mapGoal)) out.mapGoal = r.mapGoal
     const runs = normProtocols(Array.isArray(r.protocols) ? r.protocols : r.build ? [r.build] : [])
     if (runs.length) out.protocols = runs
     return out
