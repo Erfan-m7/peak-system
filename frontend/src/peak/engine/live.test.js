@@ -2,7 +2,7 @@
 // definition, and every edit the app already allowed goes through the engine as a change by "you".
 // (The same actions in the default state are covered, unchanged, by each module's own tests.)
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { state, ui, nums, setToast, exportState, policy, L } from '../core.js'
+import { state, ui, nums, setToast, exportState, policy, L, key } from '../core.js'
 import { seed, threeWeeks, startEngine, PERSON } from '../testing/fixture.js'
 import { CAP_CACHE } from '../cap.js'
 import { LINK_CACHE } from '../links.js'
@@ -67,7 +67,7 @@ describe('dayPlan', () => {
     expect(config().food.meals).toBe(4)
     expect(plan(K)).toEqual([
       ['wake', hm(7, 30)], ['out', hm(7, 40)], ['breakfast', hm(8, 0)], ['focus', hm(9, 15)], ['lunch', hm(13, 0)], ['caf', hm(14, 30)], ['dip', hm(15, 30)],
-      ['snack', hm(16, 0)], ['train', hm(18, 0)], ['dinner', hm(19, 0)], ['read', hm(22, 10)], ['wind', hm(22, 30)], ['phone', hm(23, 0)], ['bed', hm(23, 30)],
+      ['snack', hm(16, 0)], ['train', hm(18, 0)], ['dinner', hm(19, 30)], ['read', hm(22, 10)], ['wind', hm(22, 30)], ['phone', hm(23, 0)], ['bed', hm(23, 30)],
     ])
     expect(step(K, 'focus')).toMatchObject({label: 'Focus block', area: 'focus', do: '90 minutes on one task. Notifications off.'})
     expect(step(K, 'read')).toMatchObject({label: 'Read', area: 'focus', do: '20 minutes of reading.', why: 'Ends as your wind-down starts. Paper or an e-reader keeps the light low.'})
@@ -397,5 +397,24 @@ describe('the app’s own edits go through the engine while it is live', () => {
     expect(setProgram({v: 1})).toEqual({error: 'That program has no session that can be used.'})
     expect(state.engine.changes).toHaveLength(before)
     expect(state.updated).toBe(updated)
+  })
+})
+
+describe('the coach lines the day up', () => {
+  it('fuels training, makes the next meal the recovery meal, and keeps a late session caffeine-free', async () => {
+    const { dayPlan } = await import('../char.js')
+    startEngine({trainingDays: 3, wake: '07:30'})
+    // a training day of the definition
+    let k = null
+    for (let i = 0; i < 7 && !k; i++) { const d = new Date(2026, 10, 30 + i); if (dayPlan(nums(), key(d)).trainDay) k = key(d) }
+    const p = dayPlan(nums(), k), at = id => p.items.find(x => x.id === id)
+    const train = at('train'), after = p.items.find(x => x.fit === 'after training' && x.id !== 'read')
+    expect(after).toBeTruthy()
+    const gap = (after.m - (train.m + 60) + 1440) % 1440
+    expect(gap).toBeGreaterThanOrEqual(30)
+    expect(gap).toBeLessThanOrEqual(120)
+    expect(after.do).toMatch(/g of protein, with rice, potatoes or pasta/)
+    expect(p.links.some(l => l.to === after.id && /recovery meal/.test(l.t))).toBe(true)
+    if (train.m > at('caf').m) expect(p.links.some(l => l.from === 'caf' && /no pre-workout with caffeine/.test(l.t))).toBe(true)
   })
 })

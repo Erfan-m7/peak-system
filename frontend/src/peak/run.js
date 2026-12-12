@@ -251,6 +251,7 @@ export function stepRowModel(x, k) {
     time: tclock(x.m),
     label: x.label,
     adj: !!x.adj,
+    fit: x.fit || '',
     rule: rule ? rule.t : '',
     pressed: st === 'd',
     aria: `${x.label}: ${st === 'd' ? 'Done' : st === 's' ? 'Skipped' : 'Mark done'}`,
@@ -292,7 +293,7 @@ export function curStepModel(R, k, n) {
   const eb = R.mode === 'now' ? `Now · ${tclock(x.m)}` : R.mode === 'next' ? `Next · ${inTxt}` : `Still to do · ${tclock(x.m)}`
   const r = ruleFor(x.id, k)
   return {
-    kind: 'step', mode: R.mode, id: x.id, k, area: x.show || x.area,
+    kind: 'step', mode: R.mode, id: x.id, k, area: x.show || x.area, fit: x.fit || '',
     aria: `${R.mode === 'now' ? 'Now' : 'Next'}: ${x.label}`,
     eyebrow: eb,
     title: x.label,

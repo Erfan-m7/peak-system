@@ -356,7 +356,7 @@ describe('stepRowModel', () => {
   it('describes a timeline row', () => {
     const x = dayRun(nums(), K).items[0]
     expect(stepRowModel(x, K)).toEqual({
-      id: 'wake', k: K, st: '', time: '7:00 am', label: 'Wake up', adj: false, rule: 'Same wake time every day',
+      id: 'wake', k: K, st: '', time: '7:00 am', label: 'Wake up', adj: false, fit: '', rule: 'Same wake time every day',
       pressed: false, aria: 'Wake up: Mark done', tick: { act: 'tick', id: 'wake', k: K }, liftFix: false
     })
   })
@@ -377,7 +377,7 @@ describe('curStepModel', () => {
 
   it('opens the next step with a countdown', () => {
     expect(cur()).toEqual({
-      kind: 'step', mode: 'next', id: 'lunch', k: K, area: 'fuel', aria: 'Next: Lunch, then a walk',
+      kind: 'step', mode: 'next', id: 'lunch', k: K, area: 'fuel', fit: '', aria: 'Next: Lunch, then a walk',
       eyebrow: 'Next · in 30 min', title: 'Lunch, then a walk', do: 'About 28 g of protein, then walk 10 minutes.', adj: '',
       drinkChain: false, rule: null, targets: false, feel: null,
       done: { label: 'Done', act: { act: 'tick', id: 'lunch', k: K, how: 'd' } },

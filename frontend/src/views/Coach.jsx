@@ -22,6 +22,8 @@ import { vAskModel, actAskForecast, actAskClear, forecastExamples } from '../pea
 import { readQuestion, asksAnything } from '../peak/engine/scenario.js'
 import { COACH_QS, questionOf, coachAnswer, actCoachQ } from '../peak/coachq.js'
 import { weekFocus } from '../peak/domains.js'
+import { dayBuild } from '../peak/daybuild.js'
+import { runKey } from '../peak/run.js'
 import { ROUTES } from '../lib/nav.js'
 import '../styles/mentor.css'
 import '../styles/forecast.css'
@@ -87,7 +89,7 @@ export default function Coach() {
   const state = usePeak()
   useArrive()
   if (!state.setup) return <Setup />
-  const m = mentorHomeModel(), am = askModel(), a = vAskModel(), f = weekFocus()
+  const m = mentorHomeModel(), am = askModel(), a = vAskModel(), f = weekFocus(), b = dayBuild(runKey())
   const turns = am.can ? am.turns : (am.recorded || [])
   const r = ui.coachQ ? coachAnswer(ui.coachQ) : null
   return (
@@ -123,6 +125,15 @@ export default function Coach() {
               ? <p><b>{f.t}.</b> {f.why} That is the one thing I would work on.</p>
               : <p>Nothing in your logs is pulling you down this week. Keep the plan as it is.</p>}
           </Says>
+
+          {b && (
+            <Says label="Today">
+              <span className="co-kicker">Today</span>
+              <p>I built today around your goals{b.links.length ? ' and lined the parts up:' : '.'}</p>
+              {b.links.length > 0 && <ul className="co-points co-lined">{b.links.slice(0, 4).map(l => <li key={l.t}>{l.t}</li>)}</ul>}
+              <Link className="co-more" to={ROUTES.today}>See your day ›</Link>
+            </Says>
+          )}
 
           {r && <><You text={r.q} /><Says label="Answer"><Reply r={r} /></Says></>}
           {a && <><You text={a.q} /><Says label="Forecast"><Answer a={a} /></Says></>}

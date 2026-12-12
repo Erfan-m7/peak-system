@@ -18,6 +18,7 @@ import PastDay from '../components/peak/today/PastDay.jsx'
 import Arrange from '../components/peak/mentor/Arrange.jsx'
 import { usePeak, ui, touch, key, nums } from '../peak/core.js'
 import { vRunModel, runKey, actTick, actRough } from '../peak/run.js'
+import { dayBuild } from '../peak/daybuild.js'
 import { todayModules, adjJoined, TODAY_MODULES } from '../peak/engine/layout.js'
 import { go, ROUTES } from '../lib/nav.js'
 import '../styles/today.css'
@@ -25,6 +26,41 @@ import '../styles/today.css'
 const typing = () => {
   const a = document.activeElement
   return !!a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)
+}
+
+/* How the coach built today: the goal behind each part of life and what it asks of today, then
+   where the parts were lined up with each other. */
+const AREA_ICON = {career: 'career', learning: 'learning', train: 'train', fuel: 'fuel', sleep: 'sleep', ai: 'ai'}
+function Built({ b }) {
+  if (!b) return null
+  return (
+    <>
+      <section className="sect td-built" aria-labelledby="td-built-h">
+        <h2 className="sect-t" id="td-built-h">Built around your goals</h2>
+        <ul className="td-goals">
+          {b.goals.map(g => (
+            <li key={g.area}>
+              <span className="hm-rowi" aria-hidden="true"><Icon name={AREA_ICON[g.area] || g.area} /></span>
+              <span className="td-goalm">
+                <span className="td-goalt">{g.t}<span>{g.goal}</span></span>
+                <span className="td-goald">{g.today}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+      {b.links.length > 0 && (
+        <section className="sect td-fits" aria-labelledby="td-fits-h">
+          <h2 className="sect-t" id="td-fits-h">How it fits together</h2>
+          <ul>
+            {b.links.map(l => (
+              <li key={l.t}><span className="td-fitic" aria-hidden="true"><Icon name="link" /></span><span>{l.t}</span></li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  )
 }
 
 /* The live day. */
@@ -112,6 +148,7 @@ function RunDay({ n, today }) {
         </span>
       </Header>
       {modeWhy && m.modeWhy && <p className="td-modewhy">{m.modeWhy}</p>}
+      <Built b={dayBuild(k)} />
       {m.alert && <section className="card td-alert" role="alert"><InsRow x={m.alert} /></section>}
 
       <Three m={m} />

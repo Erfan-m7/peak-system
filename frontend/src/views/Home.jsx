@@ -66,7 +66,7 @@ function Now({ m, phase }) {
   const sl = phase === 'morning' ? lastNight(k) : null
   return (
     <section className="hm-now" aria-label={cur.aria}>
-      <span className="hm-eyebrow">{cur.eyebrow}{sl ? ` · ${sl} of sleep last night` : ''}</span>
+      <span className="hm-eyebrow">{cur.eyebrow}{sl ? ` · ${sl} of sleep last night` : ''}{cur.fit ? <span className="hm-fit">{cur.fit}</span> : null}</span>
       <h2 className="hm-nowt">{cur.title}</h2>
       {cur.do && <p className="hm-nowd">{cur.do}</p>}
       <div className="hm-nowa">

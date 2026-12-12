@@ -5,6 +5,17 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
 
 ## Unreleased
 
+- **The coach builds the day from your goals, and lines up the parts that depend on each other.**
+  With a plan running, the day is lined up where body, food and sleep meet (`lineUp` in
+  `peak/char.js`): the meal 1.5 to 3 hours before training is marked as its fuel, or a snack is
+  added when the gap is longer; the first meal after the session becomes the recovery meal (moved
+  to 30 to 45 minutes after it ends when needed, with about 10 g more protein and carbs); a
+  session after the caffeine cut-off is caffeine-free; the study block moves clear of training.
+  Each moved step is tagged on the timeline and on Home's Now card ("after training"). **Your
+  day** opens with **Built around your goals** (each part of life: its goal and what it asks of
+  today) and **How it fits together** (each link in a sentence); `dayBuild` in `peak/daybuild.js`.
+  Coach says the same in its **Today** message. Without a plan the day is as it always was.
+
 - **Designed around how people behave, not around what the engine knows.**
   - **Home is one thing at a time.** The first card is the one thing to do now, with Done, Not
     today and the whole day a tap away; in the evening it is the two-tap check-in. Then your

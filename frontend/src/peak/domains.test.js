@@ -126,3 +126,15 @@ describe('the week’s focus and each domain’s week', () => {
     expect(homeDomains().every(x => Array.isArray(x.days) && x.days.length === 7)).toBe(true)
   })
 })
+
+describe('how the coach built today', () => {
+  it('names the goal behind each part of life and what it asks of today, and the links it made', async () => {
+    const { dayBuild } = await import('./daybuild.js')
+    const b = dayBuild(runKey())
+    expect(b.goals.map(g => g.t)).toEqual(['Career', 'Mind', 'Body', 'Food', 'Sleep', 'AI'])
+    expect(b.goals.find(g => g.t === 'Body')).toMatchObject({today: 'Train at 5:30 pm'})
+    expect(b.goals.find(g => g.t === 'Sleep').goal).toMatch(/^8 h 00 a night: in bed 11:00 pm, up 7:00 am$/)
+    expect(b.links.map(l => l.to)).toEqual(expect.arrayContaining(['train', 'dinner']))
+    expect(b.links.find(l => l.to === 'dinner').t).toMatch(/recovery meal/)
+  })
+})
