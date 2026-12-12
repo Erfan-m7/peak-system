@@ -3,7 +3,8 @@ import './engine/index.js'
 import { seedSample } from './demo.js'
 import { state, L } from './store.js'
 import { runKey } from './run.js'
-import { homeDomains, domainIds, domainHead, domainMoves, domainUnchecked, actLogField, foodGaps, phaseOf, greeting, DOMAIN_MAX } from './domains.js'
+import { homeDomains, domainIds, domainHead, domainMoves, domainUnchecked, actLogField, actLogNutrient, foodGaps, phaseOf, greeting, DOMAIN_MAX } from './domains.js'
+import { coachAnswer, questionOf } from './coachq.js'
 
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 11, 11, 13, 0)); seedSample() })
 afterEach(() => vi.useRealTimers())
@@ -12,30 +13,33 @@ describe('which domains Home lists', () => {
   it('puts the goals’ domains first, eight at most', () => {
     const ids = domainIds()
     expect(ids.length).toBeLessThanOrEqual(DOMAIN_MAX)
-    expect(ids.slice(0, 3)).toEqual(['career', 'focus', 'learning'])   // the sample ranks career first
+    expect(ids.slice(0, 4)).toEqual(['career', 'energy', 'focus', 'learning'])   // the sample ranks career first; energy and mood comes second
     expect(ids).toContain('sleep')
   })
-  it('gives each a status word and a line, and names a pulling domain once at most', () => {
+  it('gives each a status word and what it is measured on, and names a cause once at most', () => {
     const list = homeDomains()
     for (const d of list) {
       expect(['Strong', 'Good', 'Fair', 'Low', 'Not tracked', 'Off']).toContain(d.word)
-      expect(d.line.length).toBeGreaterThan(3)
+      expect(d.basis.length).toBeGreaterThan(3)
     }
-    const pulls = list.filter(d => d.pull).map(d => d.pull.t.replace(/ pulls it down|Helped by /g, '').toLowerCase())
-    expect(new Set(pulls).size).toBe(pulls.length)
+    const pulls = list.filter(d => d.pull)
+    expect(new Set(pulls.map(d => d.pull.lv)).size).toBe(pulls.length)
+    // a pull is only ever on a domain whose own outcome it lowered
+    expect(list.find(d => d.id === 'energy').pull).toMatchObject({dir: 'down', t: 'Pulled down by late nights'})
+    expect(list.find(d => d.id === 'focus').pull).toBeNull()
   })
 })
 
 describe('a domain’s page', () => {
   it('counts what moves it plainly, and links to the domain doing the moving', () => {
-    const mv = domainMoves('focus')
+    const mv = domainMoves('energy')
     expect(mv.length).toBeGreaterThan(0)
     for (const x of mv) {
       expect(x.txt).toMatch(/→ .+: \d+ of \d+ times$/)
       expect(x.n / x.of).toBeGreaterThanOrEqual(0.6)
       expect(x.of).toBeGreaterThanOrEqual(3)
     }
-    const h = domainHead('focus')
+    const h = domainHead('energy')
     expect(h.moving[0]).toMatchObject({to: mv[0].to})
     expect(h.advice.data).toMatch(/matters most here for you/)
     expect(h.advice.src.length).toBeGreaterThan(20)
@@ -48,6 +52,17 @@ describe('a domain’s page', () => {
     actLogField('stress', 2)
     expect(L(runKey()).stress).toBe(2)
     expect(domainUnchecked('mood').map(u => u.f)).not.toContain('stress')
+  })
+  it('food’s advice uses the person’s own protein numbers', () => {
+    expect(domainHead('fuel').advice.data).toMatch(/^Your target is \d+ g of protein a day/)
+    expect(domainHead('fuel').moving).toEqual([])
+  })
+  it('magnesium, vitamin D and omega-3 are a yes or no a day', () => {
+    const mag = () => foodGaps().find(x => x.t === 'Magnesium')
+    expect(mag()).toMatchObject({status: 'unknown', ask: {f: 'mag', today: null}})
+    actLogNutrient('mag', 1)
+    expect(mag()).toMatchObject({status: 'low', ask: {today: 1}})
+    expect(mag().line).toMatch(/^Yes on 1 of 1 days logged/)
   })
   it('food adds what a diet most often misses', () => {
     const g = foodGaps()
@@ -67,5 +82,31 @@ describe('the time of day', () => {
     const at = h => phaseOf(new Date(2026, 11, 11, h, 0))
     expect([at(6), at(10), at(11), at(16), at(17), at(23), at(2)]).toEqual(['morning', 'morning', 'day', 'day', 'evening', 'evening', 'evening'])
     expect(greeting('day')).toBe('Good afternoon')
+  })
+})
+
+describe('plain questions on Coach', () => {
+  it('reads a typed question', () => {
+    expect(questionOf('why am I so tired?')).toBe('tired')
+    expect(questionOf('What should I eat for dinner')).toBe('eat')
+    expect(questionOf('how is my week')).toBe('week')
+    expect(questionOf('What if I read more?')).toBe(null)
+  })
+  it('answers tiredness from last night and the links in the logs', () => {
+    const a = coachAnswer('tired')
+    expect(a.t).toBe('Most likely last night.')
+    expect(a.points[0]).toMatch(/^You slept 7 h 15 last night, \d+ minutes under your usual/)
+    expect(a.points.some(p => /went to bed at 11:50 pm/.test(p))).toBe(true)
+    expect(a.src).toMatch(/48 adults/)
+  })
+  it('answers dinner from the protein left today', () => {
+    const a = coachAnswer('eat')
+    expect(a.t).toMatch(/^About \d+ g of protein tonight/)
+    expect(a.points[0]).toMatch(/^Protein: about \d+ g so far from \d of \d meals/)
+  })
+  it('sums up the week from the domains', () => {
+    const a = coachAnswer('week')
+    expect(a.points[0]).toMatch(/planned steps done in the last 7 days/)
+    expect(coachAnswer('nope')).toBe(null)
   })
 })

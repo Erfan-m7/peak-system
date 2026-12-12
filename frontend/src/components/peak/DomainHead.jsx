@@ -4,7 +4,7 @@
 // a diet most often misses. Training opens the Gym. The model is peak/domains.js domainHead().
 import { Link } from 'react-router-dom'
 import Icon from '../Icon.jsx'
-import { domainHead, actLogField } from '../../peak/domains.js'
+import { domainHead, actLogField, actLogNutrient } from '../../peak/domains.js'
 import { areaPath, ROUTES } from '../../lib/nav.js'
 import '../../styles/home.css'
 
@@ -40,9 +40,9 @@ export default function DomainHead({ id }) {
         </section>
       )}
 
+      {m.moving.length > 0 && (
       <section className="sect" aria-labelledby="dm-mv-h">
         <h2 className="sect-t" id="dm-mv-h">What’s moving this</h2>
-        {m.moving.length > 0 && (
           <div className="sect-b">
             {m.moving.map(x => (
               <Link key={x.txt} className="dm-move" to={areaPath(x.to)}>
@@ -51,9 +51,9 @@ export default function DomainHead({ id }) {
               </Link>
             ))}
           </div>
-        )}
         <p className="sect-f">{m.movingNote}</p>
       </section>
+      )}
 
       {m.unchecked.length > 0 && (
         <section className="sect" aria-labelledby="dm-un-h">
@@ -81,6 +81,16 @@ export default function DomainHead({ id }) {
               <div key={g.t} className="dm-gap">
                 <span className="dm-gapt">{g.t}<span className={'pk-ts ' + GAP_TAG[g.status][0]}>{GAP_TAG[g.status][1]}</span></span>
                 <p>{g.line}</p>
+                {g.ask && (
+                  <div className="dm-ask">
+                    <span>{g.ask.q}</span>
+                    <div className="hm-scaleo">
+                      {[[1, 'Yes'], [0, 'No']].map(([v, l]) => (
+                        <button key={v} type="button" className={'chip nocap' + (g.ask.today === v ? ' on' : '')} aria-pressed={g.ask.today === v} onClick={() => actLogNutrient(g.ask.f, v)}>{l}</button>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <span className="dm-src">{g.src}</span>
               </div>
             ))}

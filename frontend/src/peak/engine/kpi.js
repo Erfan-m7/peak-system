@@ -125,6 +125,15 @@ function read(x, day, cache) {
 }
 
 // the run still going on a day: hits counted back from it, days not logged skipped, a miss ends it
+/** A reader for one tracked KPI by day: day → 'hit' | 'miss' | 'none', or null when the KPI is
+    not on offer (the domains' "what moves it" counts against it). */
+export function kpiReader(id) {
+  const x = kpiList().find(k => k.id === id)
+  if (!x) return null
+  const cache = new Map()
+  return day => read(x, day, cache).st
+}
+
 function runAt(x, day, cache) {
   let n = 0, gap = 0
   for (let i = 0; i < LOOK_BACK && gap < RUN_DAYS; i++) {

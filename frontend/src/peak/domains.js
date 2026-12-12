@@ -4,7 +4,7 @@
 // that cites their data and the app's guide. Home lists the domains the person works on, their
 // goals first, eight at most; the rest are added from All domains.
 //
-//   homeDomains()        the grid: [{id, t, word, cls, line, pull}]
+//   homeDomains()        the grid: [{id, t, word, cls, basis, pull}]
 //   domainHead(id)       the top of a domain's page: {word, cls, why, moving, unchecked, advice, gaps}
 //   phaseOf(now)         'morning' | 'day' | 'evening'
 //   actLogField(f, v)    one tap: today's value for a check-in field
@@ -13,7 +13,7 @@ import { slept, days, nums, HABITS, hm, key, addDays, fromKey } from './core.js'
 import { runKey } from './run.js'
 import { sysScores, SCORE_WORD } from './system.js'
 import { LV, LEVERS } from './links.js'
-import { kpiWeekModel } from './engine/kpi.js'
+import { kpiWeekModel, kpiReader } from './engine/kpi.js'
 import { area } from './engine/areas/index.js'
 import { areaPlaysModel } from './engine/playbook.js'
 import { person } from './engine/commands.js'
@@ -21,16 +21,20 @@ import { person } from './engine/commands.js'
 export const DOMAIN_MAX = 8
 
 // the domains everyone has unless they say otherwise, and the ones each goal brings forward
-const CORE = ['sleep', 'train', 'fuel', 'focus', 'mood', 'people']
+// Energy and mood is not an area of the plan: it is the outcome most of the links point to, so
+// it is a domain of its own, second after the person's goals.
+const CORE = ['energy', 'sleep', 'train', 'fuel', 'focus', 'people']
 const FOR_GOAL = {
   lean: ['fuel', 'train'], muscle: ['train', 'fuel'], strength: ['train', 'fuel'], fitness: ['train', 'sleep'],
-  mind: ['focus', 'learning'], sleep: ['sleep'], mood: ['mood', 'sleep'], social: ['people', 'community'],
+  mind: ['focus', 'learning'], sleep: ['sleep'], mood: ['energy', 'sleep'], social: ['people', 'community'],
   career: ['career', 'focus', 'learning'],
 }
+export const VIRTUAL = {energy: {t: 'Energy and mood', sub: 'How you feel from day to day: where sleep, food, training and drinking show up'}}
+export const isDomain = id => !!(VIRTUAL[id] || area(id))
 
 // the person's own words for a domain, where the area's name is a mouthful
 const NAME = {fuel: 'Food', train: 'Training', ai: 'AI', looks: 'Looks', limits: 'Drinking'}
-export const domainName = id => NAME[id] || (area(id) ? area(id).t : id)
+export const domainName = id => (VIRTUAL[id] ? VIRTUAL[id].t : NAME[id] || (area(id) ? area(id).t : id))
 
 /* ---------- which domains ---------- */
 
@@ -41,7 +45,8 @@ export function domainIds() {
   const who = person(), goals = who && Array.isArray(who.objectives) ? who.objectives : []
   const fromGoals = goals.flatMap(g => FOR_GOAL[g] || [])
   const on = [...state.areas, ...liveAreas().map(a => a.id)]
-  return [...new Set([...fromGoals, ...on, ...CORE])].filter(id => area(id)).slice(0, DOMAIN_MAX)
+  // energy and mood second: after the first goal, before the rest, since most links point to it
+  return [...new Set([...fromGoals.slice(0, 1), 'energy', ...fromGoals, ...on, ...CORE])].filter(isDomain).slice(0, DOMAIN_MAX)
 }
 
 /* ---------- status ---------- */
@@ -52,13 +57,21 @@ const CLS = s => (s >= 65 ? 'good' : s >= 50 ? 'fair' : 'low')
 
 /** {word, cls: 'good' | 'fair' | 'low' | 'none', why} for the last seven days. */
 export function domainStatus(id, e = runKey()) {
+  if (id === 'energy') {
+    const d = sysScores(e).d, en = d.energy, mo = d.mind
+    const a = k => days(e, 7).filter(x => x >= state.started).map(x => L(x)[k]).filter(v => v !== undefined)
+    const ea = a('energy'), ma = a('mood')
+    if (!en && !mo) return {word: 'Not tracked', cls: 'none', why: 'Log energy and mood to see this', s: null}
+    const sc = Math.round(((en ? en.s : mo.s) + (mo ? mo.s : en.s)) / 2), f = v => (v.reduce((x, y) => x + y, 0) / v.length).toFixed(1)
+    return {word: SCORE_WORD(sc), cls: CLS(sc), why: [ea.length ? `Energy ${f(ea)} of 5` : '', ma.length ? `mood ${f(ma)} of 5` : ''].filter(Boolean).join(', ') + ' this week', s: sc}
+  }
   const sc = SCORE_OF[id] && sysScores(e).d[SCORE_OF[id]]
   if (sc) return {word: SCORE_WORD(sc.s), cls: CLS(sc.s), why: id === 'fuel' ? proteinWhy(e) || sc.m[0] : sc.m[0], s: sc.s}
   // a newer area: its tracked numbers this week
   const rows = kpiWeekModel().rows.filter(r => listArea(r.id) === id && r.logged)
   if (rows.length) {
     const hits = rows.reduce((s, r) => s + r.hits, 0), logged = rows.reduce((s, r) => s + r.logged, 0), s = Math.round(hits / logged * 100)
-    return {word: SCORE_WORD(s), cls: CLS(s), why: `${rows[0].t}: ${rows[0].countTxt.toLowerCase()}`, s}
+    return {word: SCORE_WORD(s), cls: CLS(s), why: `${rows[0].t} on ${rows[0].hits} of ${rows[0].logged} days this week`, s}
   }
   return {word: isOn(id) ? 'Not tracked' : 'Off', cls: 'none', why: isOn(id) ? 'Nothing logged for it yet' : 'Not part of your plan yet', s: null}
 }
@@ -80,12 +93,22 @@ function listArea(kpiId) {
 
 /* ---------- what moves it ---------- */
 
-// outcomes, read per day; a number is "low" under the person's own median, a yes/no when false
+// outcomes, read per day; a number is "low" under the person's own median, a yes/no when false.
+// Each domain is tested only against its own outcome, so a pull on a card always means that
+// domain's own number went down.
 const OUT = {
   energy: {t: 'lower energy', v: d => L(d).energy ?? null},
   mood: {t: 'lower mood', v: d => L(d).mood ?? null},
   sleepH: {t: 'shorter sleep', v: d => slept(d) || null},
   blocks: {t: 'no focus block', v: d => (L(d).blocks === undefined ? null : L(d).blocks >= 1), yesNo: true},
+  protein: {t: 'protein missed', v: d => (L(d).protein === undefined ? null : L(d).protein === 2), yesNo: true},
+  drinks: {t: '3 or more drinks', v: d => (L(d).drinks === undefined ? null : L(d).drinks < 3), yesNo: true},
+}
+// an area's first tracked KPI as its outcome: 'hit' counts as yes, 'miss' as no
+function kpiOutcome(id) {
+  const a = area(id), k = a && Array.isArray(a.kpis) ? a.kpis[0] : null, read = k ? kpiReader(k.id) : null
+  if (!read) return null
+  return {t: `${k.t.toLowerCase()} missed`, v: d => { const st = read(d); return st === 'hit' ? true : st === 'miss' ? false : null }, yesNo: true}
 }
 // the lever on its bad side, in plain words
 const BAD = {
@@ -97,20 +120,25 @@ const GOOD = {
   sleep: 'Sleeping 7 hours or more', bed: 'Getting to bed on time', dry: 'Keeping to 2 drinks or fewer', caf: 'Stopping caffeine early', phone: 'Putting the phone down on time',
   train: 'Training', out: 'Getting daylight', people: 'Time with people', calm: 'A calmer day before', protein: 'Hitting protein', water: 'Drinking enough water',
 }
+// the lever as a short cause, for a card: "Pulled down by late nights"
+const PULL = {
+  sleep: 'short sleep', bed: 'late nights', dry: 'drinking', caf: 'late caffeine', phone: 'late phone use',
+  train: 'missed training', out: 'no daylight', people: 'days alone', calm: 'stress', protein: 'missed protein', water: 'too little water',
+}
 const BEFORE = new Set(['dry', 'caf', 'phone', 'calm'])   // read from the day before (links.js LV)
 const when = (lv, oc) => (oc === 'sleepH' ? 'that night' : BEFORE.has(lv) ? 'the next day' : 'that day')
 
-// which outcomes each domain shows up in, and which levers to test against them
+// each domain's own outcome, and the levers to test against it
 const MOVES = {
+  energy: {oc: ['energy', 'mood'], lv: ['sleep', 'bed', 'dry', 'caf', 'train', 'out', 'people', 'protein', 'water', 'calm']},
   sleep: {oc: ['sleepH'], lv: ['caf', 'phone', 'dry', 'calm', 'train']},
-  focus: {oc: ['blocks', 'energy'], lv: ['sleep', 'dry', 'out', 'bed']},
+  focus: {oc: ['blocks'], lv: ['sleep', 'bed', 'dry', 'out']},
   mood: {oc: ['mood'], lv: ['sleep', 'train', 'people', 'out', 'dry', 'calm']},
-  train: {oc: ['energy'], lv: ['sleep', 'dry', 'protein']},
-  fuel: {oc: ['energy'], lv: ['protein', 'water', 'sleep']},
-  people: {oc: ['mood'], lv: ['people']},
-  limits: {oc: ['energy', 'sleepH'], lv: ['dry']},
-  career: {oc: ['energy'], lv: ['sleep', 'dry']},
-  learning: {oc: ['energy'], lv: ['sleep', 'dry']},
+  fuel: {oc: ['protein'], lv: ['sleep', 'dry', 'train']},
+  limits: {oc: ['drinks'], lv: ['calm', 'train', 'people']},
+  career: {oc: ['kpi'], lv: ['sleep', 'bed', 'dry']},
+  learning: {oc: ['kpi'], lv: ['sleep', 'bed', 'dry']},
+  ai: {oc: ['kpi'], lv: ['sleep', 'bed', 'dry']},
 }
 const median = a => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null }
 
@@ -124,7 +152,9 @@ export function domainMoves(id, e = runKey()) {
   const ds = days(e, 56).filter(d => d >= state.started)
   const out = []
   for (const oc of spec.oc) {
-    const O = OUT[oc], vals = ds.map(O.v).filter(v => v !== null)
+    const O = oc === 'kpi' ? kpiOutcome(id) : OUT[oc]
+    if (!O) continue
+    const vals = ds.map(O.v).filter(v => v !== null)
     if (vals.length < 6) continue
     const mid = O.yesNo ? null : median(vals)
     const low = v => (O.yesNo ? v === false : v < mid)
@@ -138,7 +168,7 @@ export function domainMoves(id, e = runKey()) {
       if (bad < 3 || good < 3) continue
       const r = badLow / bad, rg = goodLow / good
       if (r < 0.6 || r - rg < 0.2) continue
-      out.push({lv, oc, to: LEVERS[lv].area, n: badLow, of: bad, score: (r - rg) * Math.min(bad, 10),
+      out.push({lv, oc, ocT: O.t, to: LEVERS[lv].area, n: badLow, of: bad, score: (r - rg) * Math.min(bad, 10),
         txt: `${BAD[lv]} → ${O.t} ${when(lv, oc)}: ${badLow} of ${bad} times`})
     }
   }
@@ -152,7 +182,7 @@ export function domainMoves(id, e = runKey()) {
 // the check-in fields each domain depends on, in plain names
 const FIELD_NAME = {caf: 'Caffeine timing', phone: 'Phone down', stress: 'Stress', out: 'Daylight', social: 'Time with people', water: 'Water', veg: 'Veg and fruit', crea: 'Creatine', steps: 'Steps', blocks: 'Focus blocks', drinks: 'Drinks', energy: 'Energy', mood: 'Mood'}
 const NEEDS = {
-  sleep: ['caf', 'phone', 'stress'], focus: ['blocks', 'out', 'caf'], mood: ['mood', 'stress', 'social', 'out'], train: ['steps', 'energy'],
+  energy: ['energy', 'mood', 'stress', 'out', 'social'], sleep: ['caf', 'phone', 'stress'], focus: ['blocks', 'out', 'caf'], mood: ['mood', 'stress', 'social', 'out'], train: ['steps', 'energy'],
   fuel: ['veg', 'water', 'crea'], people: ['social'], limits: ['drinks'], career: ['energy'], learning: ['energy'],
 }
 const loggedLately = (f, e) => days(e, 14).some(d => L(d)[f] !== undefined)
@@ -178,34 +208,64 @@ export function actLogField(f, v) {
 /* ---------- advice ---------- */
 
 // the guide's habit and the line of it each domain cites (peak/data.js HABITS, with its source)
-const CITE = {sleep: ['sleep', 0], train: ['lift', 0], fuel: ['food', 0], focus: ['phone', 0], mood: ['move', 0], limits: ['limit', 0], people: null}
+const CITE = {energy: ['sleep', 0], sleep: ['sleep', 0], train: ['lift', 0], fuel: ['eat', 0], focus: ['phone', 0], mood: ['move', 0], limits: ['limit', 0], people: null}
 const plain = h => String(h || '').replace(/<[^>]+>/g, '')
 
+// a domain's own numbers, where no link stands out yet
+function ownLine(id, e) {
+  if (id === 'fuel') {
+    const n = nums(), a = days(e, 7).filter(d => d >= state.started).map(d => L(d).protein).filter(v => v !== undefined)
+    if (!a.length) return `Your target is ${n.protein} g of protein a day.`
+    const hit = a.filter(v => v === 2).length
+    return `Your target is ${n.protein} g of protein a day, about ${n.meal} g a meal. You hit it on ${hit} of ${a.length} days; the meals that miss are where the gap is.`
+  }
+  return ''
+}
+
 /** One line: what the data says, and what the guide or the best next play adds. */
-export function domainAdvice(id, st = domainStatus(id), moves = domainMoves(id)) {
+export function domainAdvice(id, moves = domainMoves(id), e = runKey()) {
   // the data part names the lever that matters most here, not a line already on the page
-  const data = moves.length ? `${GOOD[moves[0].lv]} matters most here for you: when it slips, ${OUT[moves[0].oc].t} follows ${moves[0].n} of ${moves[0].of} times.` : ''
+  const data = moves.length ? `${GOOD[moves[0].lv]} matters most here for you: when it slips, ${moves[0].ocT} follows ${moves[0].n} of ${moves[0].of} times.` : ownLine(id, e)
   const c = CITE[id], h = c && HABITS.find(x => x.id === c[0])
   if (h && h.pts && h.pts[c[1]]) return {data, src: plain(h.pts[c[1]]), from: 'From the guide'}
-  const play = areaPlaysModel(id).find(p => p.bucket !== 'inPlace')
+  const play = area(id) ? areaPlaysModel(id).find(p => p.bucket !== 'inPlace') : null
   if (play) return {data, src: `Next to try: ${play.t}. Evidence ${play.evidence.t.toLowerCase()}.`, from: 'From the guide'}
   return {data, src: '', from: ''}
 }
 
 /* ---------- food: what it may be missing ---------- */
 
+// the nutrients a log does not answer: a yes or no a day, kept in the day's log under these keys
+export const NUTRIENTS = {
+  mag: {t: 'Magnesium', ask: 'Nuts, seeds, legumes or leafy greens today?', need: 5, food: 'Nuts, seeds, legumes, leafy greens and wholegrains cover it.', src: '41% of young Australian men fall short (ABS 2023)'},
+  vitd: {t: 'Vitamin D', ask: 'Sun on your skin, or a vitamin D supplement, today?', need: 4, food: 'In winter or indoors, a supplement is worth it only after a low test.', src: 'Guide: supplements'},
+  omega: {t: 'Omega-3', ask: 'Fish today?', need: 2, food: 'Two serves of fish a week, one of them oily (salmon, sardines, mackerel).', src: 'Heart Foundation and American Heart Association advice'},
+}
+
+/** One tap: yes (1) or no (0) for a nutrient today. */
+export function actLogNutrient(f, v) {
+  if (!NUTRIENTS[f]) return
+  setL(runKey(), f, v ? 1 : 0)
+  save()
+  toast(`${NUTRIENTS[f].t}: logged for today`)
+}
+
 /** The nutrients most diets fall short on, what the logs say about each, and where the line
-    comes from. → [{t, status: 'ok' | 'low' | 'unknown', line, src}] */
+    comes from. → [{t, status: 'ok' | 'low' | 'unknown', line, src, ask?: {f, q, today}}] */
 export function foodGaps(e = runKey()) {
   const ds = days(e, 7)
   const veg = ds.map(d => L(d).veg).filter(v => v !== undefined), crea = ds.map(d => L(d).crea).filter(v => v !== undefined)
   const vegOk = veg.filter(v => v >= 2).length, creaOk = crea.filter(v => v === 1).length
+  const nutrient = f => {
+    const N = NUTRIENTS[f], a = ds.map(d => L(d)[f]).filter(v => v !== undefined), yes = a.filter(v => v === 1).length
+    return {t: N.t, status: !a.length ? 'unknown' : yes >= N.need ? 'ok' : 'low',
+      line: a.length ? `Yes on ${yes} of ${a.length} days logged. ${N.food}` : N.food, src: N.src,
+      ask: {f, q: N.ask, today: L(e)[f] === undefined ? null : L(e)[f]}}
+  }
   return [
     {t: 'Fibre', status: !veg.length ? 'unknown' : vegOk >= 5 ? 'ok' : 'low',
       line: veg.length ? `4 or more serves of veg and fruit on ${vegOk} of ${veg.length} days. Aim for about 30 g of fibre a day.` : 'Not logged. Aim for about 30 g a day: veg, fruit, legumes, wholegrains.', src: 'Guide: gut health'},
-    {t: 'Magnesium', status: 'unknown', line: 'Not tracked. Nuts, seeds, legumes, leafy greens and wholegrains cover it.', src: '41% of 18 to 29-year-old men fall short (ABS 2023)'},
-    {t: 'Vitamin D', status: 'unknown', line: 'Not tracked. Worth a supplement only with little sun, or after a low test.', src: 'Guide: creatine and supplements'},
-    {t: 'Omega-3', status: 'unknown', line: 'Not tracked. Two serves of fish a week, one of them oily (salmon, sardines, mackerel).', src: 'Heart Foundation and American Heart Association advice'},
+    nutrient('mag'), nutrient('vitd'), nutrient('omega'),
     {t: 'Creatine', status: !crea.length ? 'unknown' : creaOk >= 5 ? 'ok' : 'low',
       line: crea.length ? `Taken on ${creaOk} of ${crea.length} days logged. 3 to 5 g a day.` : 'Not logged. 3 to 5 g of creatine monohydrate a day, if you train.', src: 'Strength gains over placebo in meta-analyses'},
   ]
@@ -213,32 +273,30 @@ export function foodGaps(e = runKey()) {
 
 /* ---------- the grid and the page head ---------- */
 
-/** The grid on Home: [{id, t, word, cls, line, pull: {dir: 'down' | 'up', t} | null}] */
+/** The grid on Home: [{id, t, word, cls, basis: what the word is measured on, pull}]. A pull is
+    shown only when a link lowered this domain's own outcome and its cause came on 2 or more of
+    the last 7 days; one cause is named on one card only. */
 export function homeDomains(e = runKey()) {
-  const named = new Set()   // one domain named as the pull on one card only, so the grid does not repeat itself
+  const named = new Set()
   return domainIds().map(id => {
-    const st = domainStatus(id, e), mv = domainMoves(id, e).find(x => x.to !== id && !named.has(x.to))
-    if (mv) named.add(mv.to)
-    let pull = null
-    if (mv) {
-      // the lever's bad side came on 2 or more of the last 7 days: it is pulling this down now
-      const recent = days(e, 7).filter(d => LV[mv.lv](d) === false).length
-      pull = recent >= 2 ? {dir: 'down', t: `${domainName(mv.to)} pulls it down`} : {dir: 'up', t: `Helped by ${domainName(mv.to).toLowerCase()}`}
-    }
-    return {id, t: domainName(id), word: st.word, cls: st.cls, line: pull ? pull.t : st.why, pull}
+    const st = domainStatus(id, e)
+    const mv = domainMoves(id, e).find(x => !named.has(x.lv) && days(e, 7).filter(d => LV[x.lv](d) === false).length >= 2)
+    if (mv) named.add(mv.lv)
+    const pull = mv ? {dir: 'down', t: `Pulled down by ${PULL[mv.lv]}`, lv: mv.lv} : null
+    return {id, t: domainName(id), word: st.word, cls: st.cls, basis: st.why, pull}
   })
 }
 
 /** The top of a domain's page. */
 export function domainHead(id, e = runKey()) {
-  if (!area(id)) return null
+  if (!isDomain(id)) return null
   const st = domainStatus(id, e), moving = domainMoves(id, e)
   return {
     id, t: domainName(id), word: st.word, cls: st.cls, why: st.why,
     moving: moving.map(x => ({txt: x.txt, to: x.to, toT: domainName(x.to), self: x.to === id})),
-    movingNote: moving.length ? 'Goes with, not proof of cause. From your last eight weeks.' : 'Nothing stands out in your logs yet. A few more weeks of check-ins will show what moves it.',
+    movingNote: 'Goes with, not proof of cause. From your last eight weeks.',
     unchecked: domainUnchecked(id, e),
-    advice: domainAdvice(id, st, moving),
+    advice: domainAdvice(id, moving, e),
     gaps: id === 'fuel' ? foodGaps(e) : null,
   }
 }

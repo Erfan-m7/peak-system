@@ -22,7 +22,7 @@ const ROUTES = [
   '/coach', '/coach/answers', '/coach/ideas', '/coach/identity', '/coach/evidence', '/coach/evidence/claims',
   '/coach/plan', '/coach/forecast',
   '/progress', '/progress/overall',
-  ...AREAS.map(id => '/area/' + id),
+  ...AREAS.map(id => '/area/' + id), '/area/energy',
   '/settings',
 ]
 // Where pages lived before: each old path has to land on the new one.

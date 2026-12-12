@@ -19,7 +19,7 @@ import { actWaist } from '../peak/log.js'
 import { actGedit, actSetGoal, actPedit, actPlan, actWaistOpen } from '../peak/system.js'
 import { areaPageModel } from '../peak/engine/areas/page.js'
 import { ROUTES } from '../lib/nav.js'
-import { domainName } from '../peak/domains.js'
+import { domainName, VIRTUAL } from '../peak/domains.js'
 import '../styles/system.css'
 import '../styles/areas.css'
 
@@ -283,6 +283,11 @@ export default function Area() {
   const { id } = useParams()
   usePeak()
   useArrive()
+  // Energy and mood is a domain without an area of its own: the head is the whole page
+  if (VIRTUAL[id]) return <>
+    <Header title={domainName(id)} subtitle={VIRTUAL[id].sub} back={ROUTES.home} backLabel="Home" />
+    <DomainHead id={id} />
+  </>
   const pm = areaPageModel(id)
   if (!pm) return <Navigate to={ROUTES.areas} replace />
   const a = pm.core && Object.hasOwn(AREA, id) ? AREA[id] : null

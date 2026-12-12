@@ -412,7 +412,7 @@ function lifeReturns(sim) {
   if (focus.length) add('deepwork', 'focus', 'Deep work', focus.reduce((a, r) => a + r.atHorizon, 0), 'hours', focus.reduce((a, r) => a + r.perWeek, 0))
   const study = R.filter(r => (r.area === 'learning' || r.id === 'read') && r.unit === 'hours')
   if (study.length) add('study', 'learning', study.some(r => r.id !== 'read') ? 'Study and reading' : 'Reading', study.reduce((a, r) => a + r.atHorizon, 0), 'hours', study.reduce((a, r) => a + r.perWeek, 0))
-  for (const r of R.filter(x => x.id === 'career-shots' || (x.area === 'career' && x.unit !== 'hours'))) add(r.id, 'career', 'Applications sent', r.atHorizon, r.unit, r.perWeek)
+  for (const r of R.filter(x => x.id === 'career-shots' || (x.area === 'career' && x.unit !== 'hours'))) add(r.id, 'career', 'Applications sent', r.atHorizon, /^shots?$/.test(r.unit) ? 'applications' : r.unit, r.perWeek)
   for (const r of R.filter(x => x.area === 'career' && x.unit === 'hours')) add(r.id, 'career', 'Hours on your career goal', r.atHorizon, 'hours', r.perWeek)
   for (const r of R.filter(x => x.area === 'ai' && x.unit === 'hours')) add(r.id, 'ai', 'Building with AI', r.atHorizon, 'hours', r.perWeek)
   for (const r of R.filter(x => x.area && !['focus', 'learning', 'career', 'ai', 'train', 'sleep'].includes(x.area) && x.id !== 'read' && x.id !== 'trade')) add(r.id, 'other', r.t, r.atHorizon, r.unit, r.perWeek)
@@ -548,6 +548,40 @@ export function forecastModel({follow = null, tryId = null, now = new Date()} = 
   }
 }
 
+// which row a question is about: the one its change asks for, else the first that moved
+const ASKED = [
+  [c => fin(c.readMinutes), it => it.id === 'study'],
+  [c => fin(c.shots), it => it.group === 'career' && it.unit !== 'hours'],
+  [c => fin(c.goalHours), it => it.group === 'career' && it.unit === 'hours'],
+  [c => fin(c.sleepHours) || !!c.bed || !!c.wake, it => it.id === 'sleep'],
+  [c => fin(c.kcal) || fin(c.kcalDelta) || fin(c.protein) || fin(c.steps) || fin(c.stepsDelta), it => it.id === 'weight'],
+  [c => fin(c.trainDays) || fin(c.minutes), it => it.id === 'strength' || it.id === 'weight'],
+]
+const countTxt = (v, label) => { const n = Math.round(v), w = label.toLowerCase().replace(' sent', ''); return `${n} ${n === 1 ? w.replace(/s$/, '') : w}` }
+/* The answer to what was asked: the row the question is about, how far it moves by the date,
+   its build-up week by week when it accumulates, and the other rows that move.
+   → null when nothing moves, else {t, sub, weeks: [{t, date, txt}], also: [{label, fromTxt, toTxt}]} */
+function leadOf(sc, A, Bq, rows, weeks, kept) {
+  const moved = rows.filter(r => !r.same)
+  if (!moved.length) return null
+  const item = r => Bq.items.find(x => x.id === r.id) || A.items.find(x => x.id === r.id)
+  let row = null
+  for (const [asks, is] of ASKED) if (asks(sc.changes || {})) { row = moved.find(r => is(item(r))); if (row) break }
+  row = row || moved[0]
+  const was = A.items.find(x => x.id === row.id), is = Bq.items.find(x => x.id === row.id), it = is || was
+  const also = moved.filter(r => r !== row).slice(0, 3).map(r => ({label: r.label, fromTxt: r.fromTxt, toTxt: r.toTxt}))
+  const sub = `${row.fromTxt} now → ${row.toTxt}, ${kept}.`
+  if (!fin(it.perWeek)) return {t: `${row.label}: ${row.toTxt} by ${Bq.until}, not ${row.fromTxt}`, sub: `${kept.charAt(0).toUpperCase() + kept.slice(1)}.`, weeks: [], also}
+  const per0 = was ? was.perWeek : 0, per1 = is ? is.perWeek : 0, d = (is ? is.mid : 0) - (was ? was.mid : 0)
+  const amount = v => (it.unit === 'hours' ? hrs(Math.abs(v)) : countTxt(Math.abs(v), row.label))
+  const t = `${d >= 0 ? '+' : '−'}${amount(d)}${it.unit === 'hours' ? ` of ${row.label.toLowerCase()}` : ''} by ${Bq.until}`
+  const wk = Bq.timeline.map(x => {
+    const v0 = per0 * x.w, v1 = per1 * x.w, dd = Math.round(v1 - v0)
+    return {t: x.t, date: x.date, txt: `${it.unit === 'hours' ? hrs(v1) : countTxt(v1, row.label)} (${dd >= 0 ? '+' : '−'}${Math.abs(dd)})`}
+  })
+  return {t, sub, weeks: wk, also}
+}
+
 /** A question to the Forecast, read into a scenario (engine/scenario.js), simulated on the
     person's data beside the plan as it is, at the scenario's share kept (else the likely one) and
     horizon (else 12 weeks). null with no plan.
@@ -576,5 +610,6 @@ export function scenarioModel(raw, {now = new Date()} = {}) {
     headline: Bq.headline, sub: `If ${pct(v)} of the plan is kept${v === likely ? ', your likely share' : ''}, ${weeks} ${weeks === 1 ? 'week' : 'weeks'} ahead. Compared with your plan as it is, at your likely share. Estimates, not promises.`,
     rows, still: rows.every(x => x.same), timeline: Bq.timeline, chart: weightChart(b), warn: newFlags(a, b).slice(0, 2),
     ops: r.changes, canApply: which === 'live' && r.changes.length > 0, weeks, follow: v,
+    lead: leadOf(sc, A, Bq, rows, weeks, v === likely ? 'keeping your plan as you usually do' : `keeping ${pct(v)} of the plan`),
   })
 }

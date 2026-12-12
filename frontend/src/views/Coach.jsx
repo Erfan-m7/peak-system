@@ -17,7 +17,8 @@ import { First } from './Mentor.jsx'
 import { usePeak, ui } from '../peak/store.js'
 import { mentorHomeModel } from '../peak/mentor/home.js'
 import { askModel, actAskQ, actAsk } from '../peak/mentor/chat.js'
-import { vForecastModel, vAskModel, actAskForecast, forecastExamples } from '../peak/forecast.js'
+import { vForecastModel, vAskModel, actAskForecast, actAskClear, forecastExamples } from '../peak/forecast.js'
+import { COACH_QS, questionOf, coachAnswer, actCoachQ } from '../peak/coachq.js'
 import { readQuestion, asksAnything } from '../peak/engine/scenario.js'
 import { ROUTES, go } from '../lib/nav.js'
 import '../styles/mentor.css'
@@ -38,6 +39,10 @@ function AskBox({ am }) {
     const t = (text ?? q).trim()
     if (!t) return
     setQ('')
+    // a plain question the logs can answer, a what-if for the forecast, else the conversation
+    const plain = questionOf(t)
+    if (plain && !/^\s*what if\b/i.test(t)) { actAskClear(); actCoachQ(plain); return }
+    actCoachQ(null)
     if (!am.can || asksAnything(readQuestion(t)) || /^\s*what if\b/i.test(t)) actAskForecast(t)
     else { actAskQ(t); actAsk() }
   }
@@ -47,10 +52,28 @@ function AskBox({ am }) {
         <TextField id="co-q" value={q} maxLength={300} onChange={e => setQ(e.target.value)} placeholder="Ask your coach…" aria-label="Your question" enterKeyHint="send" />
         <Button variant="primary" type="submit" disabled={busy || !q.trim()}>{busy ? 'Working…' : 'Ask'}</Button>
       </form>
-      <div className="fc-askx" role="group" aria-label="Try asking">
-        {forecastExamples().slice(0, 3).map(x => <button key={x} type="button" className="chip nocap" disabled={busy} onClick={() => send(x)}>{x}</button>)}
+      <div className="fc-askx co-qs" role="group" aria-label="Ask about today">
+        {COACH_QS.map(x => <button key={x.id} type="button" className={'chip nocap co-q' + (ui.coachQ === x.id ? ' on' : '')} disabled={busy} onClick={() => send(x.q)}>{x.q}</button>)}
       </div>
-      <p className="pk-tiny co-hint">{am.can ? 'Ask anything. A what-if is forecast from your own logs; nothing changes until you say yes.' : 'Ask a what-if: it is forecast from your own logs. Nothing changes until you say yes.'}</p>
+      <div className="fc-askx" role="group" aria-label="Ask what if">
+        {forecastExamples().slice(0, 2).map(x => <button key={x} type="button" className="chip nocap" disabled={busy} onClick={() => send(x)}>{x}</button>)}
+      </div>
+      <p className="pk-tiny co-hint">Answered from your own logs. A what-if is forecast beside your plan; nothing changes until you say yes.</p>
+    </section>
+  )
+}
+
+// a plain question, answered from the logs
+function Reply({ r }) {
+  return (
+    <section className="card co-reply" aria-live="polite" aria-labelledby="co-reply-h">
+      <span className="pk-tiny">You asked</span>
+      <b className="co-replyq">“{r.q}”</b>
+      <h3 className="fc-ansh" id="co-reply-h">{r.t}</h3>
+      <ul className="co-points">{r.points.map(t => <li key={t}>{t}</li>)}</ul>
+      <p className="co-tip"><b>Try this.</b> {r.tip}</p>
+      {r.src && <p className="dm-src"><b>From the guide:</b> {r.src}</p>}
+      <div className="fc-start"><Button variant="plain" size="sm" onClick={() => actCoachQ(null)}>Clear</Button></div>
     </section>
   )
 }
@@ -65,6 +88,7 @@ export default function Coach() {
     <>
       <Header title="Coach" />
       <AskBox am={am} />
+      {ui.coachQ && coachAnswer(ui.coachQ) && <Reply r={coachAnswer(ui.coachQ)} />}
       {a && <Answer a={a} />}
 
       {m.first && <First f={m.first} />}
@@ -72,7 +96,7 @@ export default function Coach() {
       {m.open.length > 0 && (
         <section className="sect" id="waiting" aria-labelledby="co-wait-h">
           <h2 className="sect-t" id="co-wait-h">Waiting for your yes ({m.open.length})</h2>
-          <div className="mn-props">{m.open.map(c => <Proposal key={c.id} c={c} />)}</div>
+          <div className="mn-props">{m.open.map(c => <Proposal key={c.id} c={c} compact />)}</div>
         </section>
       )}
 
@@ -80,7 +104,7 @@ export default function Coach() {
         <Link className="card co-out" to={ROUTES.simulate}>
           <span className="hm-eyebrow"><Icon name="chartLine" /> Where your plan leads</span>
           <span className="co-outh">{f.headline}</span>
-          <span className="hm-sub">If you keep {Math.round(f.follow.v * 100)}% of it, your usual. See the forecast ›</span>
+          <span className="hm-sub">See the forecast ›</span>
         </Link>
       )}
 

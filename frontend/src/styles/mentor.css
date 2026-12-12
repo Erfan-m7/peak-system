@@ -389,3 +389,7 @@ label.mn-ql{cursor:pointer}
 .mn-allareas{display:inline-block;margin:12px 2px 0;font-size:15px}
 .mn-nextr{gap:12px}
 .mn-nextr .btn{flex:none}
+/* the compact proposal on Coach: one line, the two buttons, the rest behind a tap */
+.mn-propc{gap:12px}
+.mn-propc h3{font-size:18px;margin:0}
+.mn-propmore{align-self:flex-start;font-size:15px}

@@ -150,10 +150,23 @@ function Course({ x }) {
   )
 }
 
-export default function Proposal({ c }) {
+// compact: one line, Accept and Decline, and the rest behind Details (Coach). A proposal that
+// needs a box ticked first (a priced course) always shows in full.
+export default function Proposal({ c, compact = false }) {
   const hid = useId()
   const [ok, setOk] = useState(false)
+  const [open, setOpen] = useState(!compact)
   const need = !!(c.confirm && c.confirm.need)
+  if (!open && !need) return (
+    <article className={'card mn-prop mn-propc ' + c.kind} aria-labelledby={hid}>
+      <h3 id={hid}>{c.title}</h3>
+      <footer className="mn-propf">
+        <Button type="button" onClick={() => actDecline(c.id)}>{c.declineLabel}</Button>
+        <Button variant="primary" type="button" onClick={() => actAccept(c.id, { confirmed: false })}>{c.acceptLabel}</Button>
+      </footer>
+      <button type="button" className="sy-link mn-propmore" aria-expanded="false" onClick={() => setOpen(true)}>What it changes ›</button>
+    </article>
+  )
   return (
     <article className={'card mn-prop ' + c.kind} aria-labelledby={hid}>
       <h3 id={hid}>{c.title}</h3>

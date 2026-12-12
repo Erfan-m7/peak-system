@@ -24,7 +24,12 @@ import { go, ROUTES } from '../lib/nav.js'
 import '../styles/simulate.css'
 import '../styles/forecast.css'
 
+// The answer to a what-if, on Coach: what was asked about first ("+16 hours of study and reading
+// by March 5"), how it builds week by week when it accumulates, anything else that moves, and
+// what the plan's limits refuse. Rows that do not move are left out.
 export function Answer({ a }) {
+  const L = a.lead
+  const notes = [...a.refused, ...a.notes, ...a.unsupported, ...(a.warn || [])]
   return (
     <section className="card fc-ans" aria-live="polite" aria-labelledby="fc-ans-h">
       <div className="fc-ansq">
@@ -34,22 +39,28 @@ export function Answer({ a }) {
       {a.read && <p className="small fc-read"><span>Read as</span> {a.read}</p>}
       {a.note && <p className="pk-tiny">{a.note}</p>}
       {a.unsafe ? <p className="small fc-warn">{a.unsafe}</p>
-        : a.nothing ? <p className="small">Nothing in that is something the forecast can model. Try calories, steps, sleep or bedtime, training days, how much of the plan you keep, or how far ahead.</p>
+        : a.nothing ? <p className="small">Nothing in that is something the forecast can model. Try calories, steps, sleep or bedtime, training days, reading, applications, how much of the plan you keep, or how far ahead.</p>
+        : !L ? (a.refused.length
+          ? <h3 className="fc-ansh">Your plan will not go there</h3>
+          : <p className="small">That is already how your plan runs, so none of your numbers move.</p>)
         : (
           <>
-            <h3 className="fc-ansh">{a.headline}</h3>
-            <p className="fc-sub">{Math.round(a.follow * 100)}% of the plan kept, {a.weeks} weeks ahead. Estimates, not promises.</p>
-            {a.still ? <p className="small">None of these numbers move against your plan as it is.</p> : <Moves rows={a.rows} />}
-            {a.timeline.length > 0 && (
+            <h3 className="fc-ansh">{L.t}</h3>
+            <p className="fc-sub">{L.sub}</p>
+            {L.weeks.length > 0 && (
               <ol className="fc-mini">
-                {a.timeline.map(t => <li key={t.w}><b>{t.t}</b><span>{t.date}</span><span>{t.kgTxt}</span></li>)}
+                {L.weeks.map(w => <li key={w.t}><b>{w.t}</b><span>{w.date}</span><span>{w.txt}</span></li>)}
               </ol>
+            )}
+            {L.also.length > 0 && (
+              <div className="fc-also">
+                <span className="pk-tiny">Also moves</span>
+                {L.also.map(r => <p key={r.label} className="small"><b>{r.label}</b> {r.fromTxt} → {r.toTxt}</p>)}
+              </div>
             )}
           </>
         )}
-      {[...a.refused, ...a.notes, ...a.unsupported, ...(a.warn || [])].length > 0 && (
-        <ul className="fc-notes">{[...a.refused, ...a.notes, ...a.unsupported, ...(a.warn || [])].map(t => <li key={t}>{t}</li>)}</ul>
-      )}
+      {notes.length > 0 && <ul className="fc-notes">{notes.map(t => <li key={t}>{t}</li>)}</ul>}
       <div className="fc-start">
         {a.canApply && <Button variant="primary" size="sm" onClick={() => actAskApply(a)}>Make this part of my plan</Button>}
         <Button variant="plain" size="sm" onClick={actAskClear}>Clear</Button>

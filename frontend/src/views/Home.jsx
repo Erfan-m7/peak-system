@@ -25,12 +25,12 @@ const MODE_LINE = {
 }
 
 // one answer a tap: the check-in's own scale for a field
-function Scale({ f, k }) {
+function Scale({ f, k, label }) {
   const v = L(k)[f], F = FIELDS[f]
   return (
-    <div className="hm-scale" role="group" aria-label={F.t}>
-      <span className="hm-scalet">{F.t}</span>
-      <div className="hm-scaleo">
+    <div className="hm-scale" role="group" aria-label={label || F.t}>
+      <span className="hm-scalet">{label || F.t}</span>
+      <div className="hm-scaleo" style={{gridTemplateColumns: `repeat(${F.o.length}, 1fr)`}}>
         {F.o.map(([val, label]) => (
           <button key={val} type="button" className={'chip nocap' + (v === val ? ' on' : '')} aria-pressed={v === val}
             onClick={() => { setL(k, f, val); save() }}>{label}</button>
@@ -62,17 +62,20 @@ function Strip({ m, phase }) {
     )
   }
   if (phase === 'day') {
-    const en = L(k).energy, enT = en ? FIELDS.energy.o.find(o => o[0] === en)[1] : null
+    const en = L(k).energy
     const cafDone = caf && nowM > caf.m
+    const three = m.three || [], threeDone = three.filter(x => x.done).length
     return (
       <section className="card hm-strip" aria-label="Right now">
         <span className="hm-eyebrow"><Icon name="bolt" /> Right now</span>
         <div className="hm-stats">
-          <div><span>Energy</span><b>{enT || (mode === 'recover' ? 'Low day' : 'Steady')}</b></div>
-          <div><span>Next focus</span><b>{nextFocus ? tclock(nextFocus.m) : focus.length ? 'Done' : 'None today'}</b></div>
+          <div><span>Focus block</span><b>{nextFocus ? tclock(nextFocus.m) : focus.length ? 'All done' : 'None today'}</b></div>
           <div><span>Caffeine</span><b>{caf ? (cafDone ? 'Stop now' : `Until ${tclock(caf.m)}`) : 'Any time'}</b></div>
+          <div><span>Your three</span><b>{threeDone} of {three.length}</b></div>
         </div>
-        {!en && <Scale f="energy" k={k} />}
+        {en === undefined
+          ? <Scale f="energy" k={k} label="How is your energy?" />
+          : <p className="hm-sub">Energy logged: {FIELDS.energy.o.find(o => o[0] === en)[1].toLowerCase()}. {mode === 'recover' ? 'A lighter day.' : ''}</p>}
         <Link className="sy-link" to={ROUTES.today}>See your whole day ›</Link>
       </section>
     )
@@ -101,11 +104,10 @@ function Domains({ list }) {
       <div className="hm-grid">
         {list.map(d => (
           <Link key={d.id} className={'hm-dom ' + d.cls} to={areaPath(d.id)}>
-            <span className="hm-domt"><span className="hm-domi" aria-hidden="true"><Icon name={d.id} /></span>{d.t}</span>
+            <span className="hm-domt"><span className="hm-domi" aria-hidden="true"><Icon name={d.id === 'energy' ? 'bolt' : d.id} /></span>{d.t}</span>
             <b className="hm-word">{d.word}</b>
-            <span className={'hm-pull' + (d.pull ? ' ' + d.pull.dir : '')}>
-              {d.pull && <Icon name={d.pull.dir === 'down' ? 'arrowDown' : 'arrowUp'} />}{d.line}
-            </span>
+            <span className="hm-basis">{d.basis}</span>
+            {d.pull && <span className="hm-pull down"><Icon name="arrowDown" />{d.pull.t}</span>}
           </Link>
         ))}
       </div>

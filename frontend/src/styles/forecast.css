@@ -73,3 +73,5 @@
 .fc-gt{font-size:14px;font-weight:600;color:var(--label-2);margin:0 0 8px 4px}
 .fc-allg{align-self:flex-start;font-size:15px;padding:2px 4px}
 .fc-same{margin:-4px 0 12px}
+.fc-also{display:flex;flex-direction:column;gap:2px;margin-top:10px}
+.fc-also p{margin:0}

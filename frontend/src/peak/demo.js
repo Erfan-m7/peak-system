@@ -58,6 +58,6 @@ function keptWeek() {
     })
   }
   // last night, once the morning has started: the outlook on Home reads it
-  if (!state.sleep[today] && nowM >= 7 * 60 + 15) state.sleep[today] = {b: '23:20', w: '07:05'}
+  if (!state.sleep[today] && nowM >= 7 * 60 + 15) state.sleep[today] = {b: '23:50', w: '07:05'}
   ui.undo = null
 }

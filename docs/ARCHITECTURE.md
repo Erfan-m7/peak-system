@@ -112,6 +112,14 @@ The app uses a `HashRouter`. Paths are declared once, in `ROUTES` in `frontend/s
   outcome was low on 60% of those days or more and on 20 points more than on the good days),
   the check-in fields it depends on that are not logged, the advice line (the guide's cited
   point, else the area's next play) and, for Food, `foodGaps`.
+- **Coach's questions.** `peak/coachq.js` answers the plain questions (tired, what to eat,
+  the week) from the logs and the plan, with no Claude; `views/Coach.jsx` sends a typed question
+  that `questionOf()` recognises there, a what-if to the forecast's reader, anything else to the
+  conversation. A what-if's answer leads with `scenarioModel().lead` (engine/tune.js `leadOf`).
+- **Energy and mood** is a domain without an area (`VIRTUAL` in `peak/domains.js`): its page is
+  the domain head alone. Each domain is tested only against its own outcome (an area's first
+  KPI through `kpiReader` in engine/kpi.js for the newer areas). Magnesium, vitamin D and
+  omega-3 are logged as a yes or no in the day's log under `mag`, `vitd` and `omega`.
 - **Pages inside a tab.** Each page under a tab has a back link to the page above it: a domain
   and All domains to Home, the Gym to Training, the pages under Coach to Coach. Progress has two
   views, This week and Overall, switched by `components/peak/ProgressNav.jsx`.

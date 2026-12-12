@@ -5,6 +5,29 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
 
 ## Unreleased
 
+- **Review round 3: answers that fit the question, statuses that explain themselves.**
+  - A what-if on Coach leads with what was asked ("+16 hours of study and reading by March 5,
+    40 hours now → 56"), shows how it builds week by week with values, and lists only the other
+    rows that move. A change the plan's limits refuse says so; one the plan already makes says
+    nothing moves. `scenarioModel().lead`.
+  - Plain questions beside the what-ifs, answered from the logs (`peak/coachq.js`): Why am I tired
+    today? (last night against the usual, bedtime against the plan, drinks, caffeine, stress,
+    training, and the strongest energy link), What should I eat tonight? (protein left from the
+    meals ticked, vegetables, training), How is my week going? Each gives reasons with numbers,
+    one thing to do and the guide's source.
+  - Each domain card says what its word is measured on, then the cause pulling it down, shown
+    only when a link lowered that domain's own outcome (focus blocks for Focus, protein days for
+    Food, the area's tracked number for Career and Learning) and the cause came on 2 or more of
+    the last 7 days. **Energy and mood** is a domain of its own, second on Home: most links point
+    to it.
+  - A proposal on Coach is one line with Accept and Decline; what it changes is behind a tap.
+  - Food's advice uses the person's own protein target and days hit, not national figures. An
+    empty "What's moving this" is hidden. Magnesium, vitamin D and omega-3 each take a yes or
+    no for today, and their status follows.
+  - Energy and mood answers sit on one row of equal segments; the 1 pm strip shows the focus
+    block, caffeine and your three (energy is asked once, below); the settings gear stays on the
+    title's line whatever the subtitle does.
+
 - **Three tabs, Domains first (review round 2).** Home, Coach and Progress.
   - **Home** follows the clock: a one-line morning outlook (last night's sleep, a steady, push or
     recover day, best focus time); in working hours energy, the next focus block and how long

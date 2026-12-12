@@ -183,11 +183,13 @@ body.resting #app{padding-bottom:calc(250px + var(--sab))}
 #app.vfade{animation:viewfade var(--med) var(--ease)}
 
 /* large title, the way a nav bar does it */
-.hdr{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:18px 0 30px}
+.hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:18px 0 30px}
 .hdr h1{font-size:40px;line-height:1.05;font-weight:700;letter-spacing:-.03em}
 .hdr .sub{color:var(--label-2);font-size:17px;letter-spacing:-.01em;margin-top:6px}
 .hdr-m{min-width:0}
-.hdr-a{display:flex;align-items:center;gap:8px;flex:none}
+.hdr-a{display:flex;align-items:center;gap:8px;flex:none;margin-top:3px}
+/* the gear sits on the title's line, whatever the subtitle does below it */
+.hdr:has(.hdr-back) .hdr-a{margin-top:33px}
 /* back link above the title: 44px tall hit area without pushing the title down */
 .hdr-back{
   display:inline-flex;align-items:center;gap:2px;min-height:44px;margin:-10px 0 -4px -5px;padding-right:10px;
