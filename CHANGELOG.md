@@ -5,6 +5,16 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
 
 ## Unreleased
 
+- **A new sample person**: 24, a physics graduate working toward a quant developer role. Goals:
+  career, a sharper mind and general fitness; who he is becoming: intellectual, builder, athlete.
+  His mission, three dated goals (a quant developer offer, 300 probability and brainteaser
+  problems, 24 books), a daily study block on probability, statistics and C++ that opens with one
+  hard problem, 30 minutes of reading each evening, five hours a week on the goal, two
+  applications a week (the coach proposes three) and four training days. The recorded
+  conversation and the welcome card follow him. Every viewer is reseeded (`peak-demo-v4`).
+- Home fills its eight domains from the ones being tracked, so a domain with nothing logged no
+  longer takes a place another one could use.
+
 - **A calmer pass: one thing per card.** Home's strip is one sentence (the evening keeps its
   two-tap check-in); a domain card is its name, its word and one short line ("Late nights" when
   something pulls it down, else "Focus blocks 5 of 5"); domains with nothing tracked wait under

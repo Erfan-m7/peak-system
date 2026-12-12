@@ -41,12 +41,13 @@ export const domainName = id => (VIRTUAL[id] ? VIRTUAL[id].t : NAME[id] || (area
 const isOn = id => state.areas.includes(id) || liveAreas().some(a => a.id === id)
 
 /** The domains on Home, in order: the goals' domains, the ones being worked on, the core ones. */
-export function domainIds() {
+export function domainIds(all = false) {
   const who = person(), goals = who && Array.isArray(who.objectives) ? who.objectives : []
   const fromGoals = goals.flatMap(g => FOR_GOAL[g] || [])
   const on = [...state.areas, ...liveAreas().map(a => a.id)]
   // energy and mood second: after the first goal, before the rest, since most links point to it
-  return [...new Set([...fromGoals.slice(0, 1), 'energy', ...fromGoals, ...on, ...CORE])].filter(isDomain).slice(0, DOMAIN_MAX)
+  const ids = [...new Set([...fromGoals.slice(0, 1), 'energy', ...fromGoals, ...on, ...CORE])].filter(isDomain)
+  return all ? ids : ids.slice(0, DOMAIN_MAX)
 }
 
 /* ---------- status ---------- */
@@ -287,13 +288,13 @@ export function foodGaps(e = runKey()) {
     the last 7 days; one cause is named on one card only. */
 export function homeDomains(e = runKey()) {
   const named = new Set()
-  return domainIds().map(id => {
+  return domainIds(true).map(id => {
     const st = domainStatus(id, e)
     const mv = domainMoves(id, e).find(x => !named.has(x.lv) && days(e, 7).filter(d => LV[x.lv](d) === false).length >= 2)
     if (mv) named.add(mv.lv)
     const pull = mv ? {dir: 'down', t: `Pulled down by ${PULL[mv.lv]}`, short: PULL[mv.lv].charAt(0).toUpperCase() + PULL[mv.lv].slice(1), lv: mv.lv} : null
     return {id, t: domainName(id), word: st.word, cls: st.cls, basis: st.why, short: st.short, pull}
-  }).filter(d => d.cls !== 'none')   // nothing tracked yet: it waits under All domains
+  }).filter(d => d.cls !== 'none').slice(0, DOMAIN_MAX)   // nothing tracked yet: it waits under All domains
 }
 
 /** The top of a domain's page. */

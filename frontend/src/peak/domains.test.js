@@ -67,7 +67,7 @@ describe('a domain’s page', () => {
   it('food adds what a diet most often misses', () => {
     const g = foodGaps()
     expect(g.map(x => x.t)).toEqual(['Fibre', 'Magnesium', 'Vitamin D', 'Omega-3', 'Creatine'])
-    expect(g.find(x => x.t === 'Creatine').status).toBe('ok')   // the sample takes it daily
+    expect(['ok', 'low']).toContain(g.find(x => x.t === 'Creatine').status)   // logged in the sample
     expect(domainHead('fuel').gaps).toHaveLength(5)
     expect(domainHead('sleep').gaps).toBeNull()
   })

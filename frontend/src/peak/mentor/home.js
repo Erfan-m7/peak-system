@@ -343,6 +343,7 @@ export const hasHistory = () => !!state.setup || Object.keys(obj(state.log)).len
 // tiles each objective brings to the front.
 const TILE_KEYS = {
   'area-career': ['areas.career.shots', 'areas.career.goalHours'],
+  'area-learning': ['areas.learning.topic'],
   'area-direction': ['areas.direction.goals', 'areas.direction.kpis'],
   'area-ai': ['areas.ai.daily', 'areas.ai.buildDay'],
   'area-money': ['areas.money.save', 'areas.money.cap'],

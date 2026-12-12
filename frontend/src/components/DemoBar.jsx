@@ -23,7 +23,7 @@ function Welcome({ close, onTour, onLook, onFresh }) {
   return (
     <div className="dg-welcome" role="dialog" aria-label="Welcome to the Peak System sample">
       <h3>Peak System</h3>
-      <p>An app that plans your whole life and coaches you through each day. This is the real app with a made-up person: 24, wants to grow a career, think sharper and get lean.</p>
+      <p>An app that plans your whole life and coaches you through each day. This is the real app with a made-up person: 24, a physics graduate working toward a quant developer role, who keeps his maths sharp, reads every evening and trains to stay well rounded.</p>
       <ul>{TABS.map(([t, d]) => <li key={t}><b>{t}</b>: {d}</li>)}</ul>
       <Button variant="primary" onClick={() => { close(); onTour() }}>Take the tour ({TOUR.length} short steps)</Button>
       <div style={{ height: 8 }} />
