@@ -4,7 +4,8 @@
 // a diet most often misses. Training opens the Gym. The model is peak/domains.js domainHead().
 import { Link } from 'react-router-dom'
 import Icon from '../Icon.jsx'
-import { domainHead, actLogField, actLogNutrient } from '../../peak/domains.js'
+import { domainHead, actLogField, actLogNutrient, lifeGraph } from '../../peak/domains.js'
+import { nodeLinks } from '../../peak/lifemodel.js'
 import { areaPath, ROUTES } from '../../lib/nav.js'
 import '../../styles/home.css'
 
@@ -28,6 +29,8 @@ export default function DomainHead({ id }) {
           </details>
         )}
       </section>
+
+      <OnMap id={id} />
 
       {id === 'train' && (
         <section className="sect">
@@ -104,3 +107,38 @@ export default function DomainHead({ id }) {
     </>
   )
 }
+
+// where this part of life sits on the life map: for each of its nodes, what it reaches and what
+// reaches it, by name, with the way onto the map
+function OnMap({ id }) {
+  const g = lifeGraph()
+  const mine = g.nodes.filter(n => n.area === id)
+  if (!mine.length) return null
+  const byId = Object.fromEntries(g.nodes.map(n => [n.id, n]))
+  const names = es => es.slice(0, 4).map(e => e).join(', ')
+  return (
+    <section className="sect" aria-labelledby="dm-map-h">
+      <h2 className="sect-t" id="dm-map-h">On your life map</h2>
+      <div className="sect-b">
+        {mine.map(n => {
+          const L = nodeLinks(g, n.id)
+          const to = L.from.map(e => byId[e.b].s), from = L.into.map(e => byId[e.a].s)
+          return (
+            <Link key={n.id} className="dm-move" to={`${ROUTES.life}?n=${n.id}`}>
+              <span className="dm-movet">
+                <b>{n.s}{n.said ? `: ${n.said.toLowerCase()}` : ''}{g.lever && g.lever.id === n.id ? ' · your biggest lever' : ''}</b>
+                <span className="hm-sub">
+                  {to.length > 0 && `Reaches ${names(to)}${to.length > 4 ? ` and ${to.length - 4} more` : ''}. `}
+                  {from.length > 0 && `Moved by ${names(from)}${from.length > 4 ? ` and ${from.length - 4} more` : ''}.`}
+                  {n.now ? ` Your last 7 days: ${n.now.txt}.` : ''}
+                </span>
+              </span>
+              <Icon name="chevronRight" />
+            </Link>
+          )
+        })}
+      </div>
+    </section>
+  )
+}
+

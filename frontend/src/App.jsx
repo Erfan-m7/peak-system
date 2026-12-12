@@ -27,6 +27,7 @@ import System from './views/System.jsx'
 import Forecast from './views/Forecast.jsx'
 import Character from './views/Character.jsx'
 import Areas from './views/Areas.jsx'
+import Life from './views/Life.jsx'
 import Area from './views/Area.jsx'
 import Playbook from './views/Playbook.jsx'
 import Protocol from './views/Protocol.jsx'
@@ -113,6 +114,7 @@ function Shell() {
                 <Route path={ROUTES.gym} element={<Gym />} />
                 <Route path={ROUTES.workout} element={<Workout />} />
                 <Route path={ROUTES.areas} element={<Areas />} />
+                <Route path={ROUTES.life} element={<Life />} />
                 <Route path={ROUTES.playbook} element={<Playbook />} />
                 <Route path={ROUTES.simulate} element={<Forecast />} />
                 <Route path={ROUTES.character} element={<Character />} />

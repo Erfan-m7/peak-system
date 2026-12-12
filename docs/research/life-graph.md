@@ -181,8 +181,25 @@ that target reaches. A link your logs show doubles it. The one fixed rule: daily
 the lever.
 
 Because food reaches so much, mostly takeaway or packaged food becomes the lever when the rest is
-fine. The sample person's lever is sleep (6–7 h on work nights). It reaches his focus, health and
-work, and 8 more.
+fine. The sample person's lever is sleep, from his logs; see below.
+
+## What you can do with it
+
+- **What if.** Pick a habit and the map follows its links:
+  - Improving a habit strengthens what it helps (more sleep, more cardio). For alcohol, smoking,
+    screens and stress, it weakens what they harm. For caffeine, only the timing changes.
+  - Each node that gets better passes half of that on to what it reaches, two steps deep.
+  - Changes are graded "a lot", "clearly" or "a little", relative to the biggest one.
+- **Chains.** The strongest paths into a part of life from your habits pulling the wrong way, each
+  as sure as its least sure link.
+- **Your numbers.** Your last seven days of logs: hours slept, average energy and mood, days with
+  daylight, drinks, and so on.
+- **Answers against logs.** Where at least five days are logged and they point to a different
+  answer (7.8 h a night against "6–7 h"), the map offers that answer.
+- **Levers from logs.** A habit whose answer looks fine but whose logs show it pulling the wrong
+  way still counts, at three quarters of a step. The sample person answered 7–8 h of sleep, but
+  late nights were followed by a low-energy day 9 times out of 9. Sleep is his lever from the logs,
+  which fits the research on regular sleep times (Windred 2024).
 
 ## Limits
 

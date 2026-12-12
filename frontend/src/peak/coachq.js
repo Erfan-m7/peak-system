@@ -10,7 +10,9 @@
 import { state, ui, L, touch, nums, slept, hm, days, key, addDays, fromKey, clock, toMin, HABITS } from './core.js'
 import { runKey, MEAL_STEPS } from './run.js'
 import { dayPlan } from './char.js'
-import { domainMoves, homeDomains, domainName } from './domains.js'
+import { domainMoves, homeDomains, domainName, lifeGraph } from './domains.js'
+import { chainsInto, NODES } from './lifemodel.js'
+import { person } from './engine/commands.js'
 import { vWeekModel } from './week.js'
 
 export const COACH_QS = [
@@ -19,9 +21,30 @@ export const COACH_QS = [
   {id: 'week', q: 'How is my week going?'},
 ]
 
+// the words people use for each node of the life map, for "what's holding my … back?"
+const MAP_WORDS = [
+  ['sleep', /\bsleep/], ['energy', /\benergy|tired/], ['mood', /\bmood|happ(y|ier)\b/], ['stress', /\bstress|anxi/], ['focus', /\bfocus|concentrat|attention/],
+  ['fat', /\bweight|body fat|\bfat\b|lean/], ['muscle', /\bmuscle|strength|stronger/], ['fitness', /\bfitness|cardio|stamina/], ['metabolic', /blood (sugar|pressure)|metabol/],
+  ['health', /\bhealth\b|lifespan|live longer/], ['mental', /mental health|depress/], ['brain', /\bmemory|learning|brain|study/], ['work', /\bwork|career|job/],
+  ['relations', /relationship|friends|partner/], ['satisfaction', /satisf|life overall|wellbeing|well-being/],
+]
+const ASK_MAP = /holding .* back|what (affects|moves|drives|helps|hurts)|how (do|can) i improve|improve my|why is my|what('s| is) (wrong with|dragging)/
+
+/** The map question for a goal: "What's holding my work back?" for the first goal's outcome. */
+export function mapQuestion() {
+  const who = person(), g0 = who && who.objectives && who.objectives[0]
+  const id = {career: 'work', mind: 'brain', sleep: 'sleep', mood: 'mood', social: 'relations', fitness: 'fitness', lean: 'fat', muscle: 'muscle', strength: 'muscle'}[g0] || 'energy'
+  const n = NODES.find(x => x.id === id)
+  return {id: 'map:' + id, q: `What's holding my ${n.s.toLowerCase()} back?`}
+}
+
 /** A typed question that is one of these, in other words. */
 export function questionOf(text) {
   const t = String(text || '').toLowerCase()
+  if (ASK_MAP.test(t)) {
+    const hit = MAP_WORDS.find(([, re]) => re.test(t))
+    if (hit) return 'map:' + hit[0]
+  }
   if (/\b(tired|exhausted|drained|sleepy|no energy|low energy|fatigue)/.test(t)) return 'tired'
   if (/\b(eat|dinner|meal|food tonight|cook)\b/.test(t)) return 'eat'
   if (/\b(week|how am i doing|how is it going|progress)\b/.test(t)) return 'week'
@@ -29,7 +52,7 @@ export function questionOf(text) {
 }
 
 export function actCoachQ(id) {
-  ui.coachQ = COACH_QS.some(x => x.id === id) ? id : null
+  ui.coachQ = COACH_QS.some(x => x.id === id) || (typeof id === 'string' && NODES.some(n => 'map:' + n.id === id)) ? id : null
   touch()
 }
 
@@ -109,8 +132,32 @@ function week() {
 
 /** The answer to one of the questions, from today's logs. */
 export function coachAnswer(id, k = runKey()) {
+  if (typeof id === 'string' && id.startsWith('map:')) return state.setup ? mapAnswer(id.slice(4), k) : null
   const Q = COACH_QS.find(x => x.id === id)
   if (!Q || !state.setup) return null
   const a = id === 'tired' ? tired(k) : id === 'eat' ? eat(k) : week()
   return Object.assign({id, q: Q.q}, a)
 }
+
+/* ---------- what's holding my … back: from the life map ---------- */
+function mapAnswer(id, k) {
+  const g = lifeGraph(k), byId = Object.fromEntries(g.nodes.map(n => [n.id, n])), n = byId[id]
+  if (!n) return null
+  const chains = chainsInto(g, id)
+  const points = chains.map(c => {
+    const a = byId[c.nodes[0]]
+    return `${c.nodes.map(x => byId[x].s).join(' → ')}${a.pull < 0 && a.said ? ` (you said ${a.said.toLowerCase()})` : a.logs ? ' (your logs show it)' : ''}${c.sure === 'strong' ? ': strong evidence all the way.' : c.sure === 'moderate' ? ': moderate evidence.' : '.'}`
+  })
+  const seen = g.edges.filter(e => e.b === id && e.seen).map(e => `In your logs: ${e.seen.charAt(0).toLowerCase() + e.seen.slice(1)}.`)
+  const top = chains[0] && byId[chains[0].nodes[0]]
+  const lever = g.lever && byId[g.lever.id]
+  return {
+    id: 'map:' + id, q: `What's holding my ${n.s.toLowerCase()} back?`,
+    t: chains.length ? `Mostly ${top.s.toLowerCase()}${chains[0].nodes.length > 2 ? `, through your ${chains[0].nodes.slice(1, -1).map(x => byId[x].s.toLowerCase()).join(' and ')}` : ', directly'}.` : `Nothing you told me pulls on your ${n.s.toLowerCase()} right now.`,
+    points: points.concat(seen).slice(0, 4),
+    tip: top ? `Start with ${top.s.toLowerCase()}${lever && lever.id === top.id ? ': it is also your biggest lever overall' : ''}. Open your map and try “What if” on it to see what else would move.` : 'Tell me how you live (Settings › How you live) and I can trace what reaches it.',
+    src: chains.length ? 'From the life map: each link is from research, graded by how sure it is (docs/research/life-graph.md).' : '',
+    map: id,
+  }
+}
+

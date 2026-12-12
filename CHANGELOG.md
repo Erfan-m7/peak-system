@@ -5,6 +5,30 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
 
 ## Unreleased
 
+- **The life map is the backbone of the app.**
+  - The map itself:
+    - **What if:** pick a habit to improve and see which parts of life move, how much (relative
+      to the biggest change) and through which chain.
+    - **Chains:** the strongest paths from your habits into any part of life, each as sure as its
+      least sure link.
+    - **Your numbers:** your last 7 days colour a dot on each node you log, and the panel says them
+      ("7.8 h a night").
+    - **Answers checked against logs:** where your logs disagree with an answer, the panel offers
+      the answer they point to.
+    - **Levers from logs:** a habit the logs show pulling the wrong way can be the lever even when
+      its answer looks fine.
+    - **Its own page** (`/life`) with an evidence filter (all, strong only, your habits) and how
+      the way you live has changed (`person.lifeLog`, one dated entry a day). Home shows a compact
+      map with "Open map".
+  - Around it:
+    - This week's focus is the map's lever, with your logs as the second sentence.
+    - The step on now says what it feeds ("Feeds your health, metabolism and cravings").
+    - Each area's page has "On your life map".
+    - The Coach answers "What's holding my … back?" from the map.
+    - Progress opens with your life map: habits working and pulling, your lever, what changed.
+  - Shorter labels: Screens, Outdoors, People, Movement. A habit's answer is now the colour of its
+    outline.
+
 - **The life graph now maps a human life, not the app.** The first research pass followed the
   app's own areas (deep work, study technique, a career-first column). It is rebuilt from the
   pillars of lifestyle medicine and the major risk-factor studies (GBD diet, the Lancet dementia

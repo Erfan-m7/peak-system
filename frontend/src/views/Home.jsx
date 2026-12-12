@@ -1,7 +1,8 @@
 // Home: one thing at a time, with the water tracker under the greeting. People open the app for a few seconds, so the page answers one
 // question first, "what now?", with a single button, then what carries the day (your three),
-// then the one habit worth working on this week and why (from your own logs), then your life as
-// a graph: the main areas, what each holds today, and how they connect. In the evening the first card is a
+// then the one habit worth working on this week (the life map's biggest lever) and why, then your
+// life map (peak/lifemodel.js): what you do, how you are and your life, from research, with you
+// over it. The step on now says which parts of life it feeds. In the evening the first card is a
 // two-tap check-in instead. No grades: a week of dots says more than "Fair".
 // Models: run.js vRunModel (the day), peak/domains.js (the focus and the rows).
 import { Link } from 'react-router-dom'
@@ -13,6 +14,7 @@ import WaterStrip from '../components/peak/WaterStrip.jsx'
 import { usePeak, state, L, setL, save, nums, key, nice, fromKey } from '../peak/core.js'
 import { vRunModel, actTick } from '../peak/run.js'
 import { lifeGraph, weekFocus, phaseOf, greeting, lastNight } from '../peak/domains.js'
+import { stepFeeds } from '../peak/lifemodel.js'
 import LifeGraph from '../components/peak/LifeGraph.jsx'
 import { FIELDS } from '../peak/store.js'
 import { ROUTES, areaPath, go } from '../lib/nav.js'
@@ -20,6 +22,7 @@ import '../styles/today.css'
 import '../styles/home.css'
 
 const DAY = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+const list3 = a => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0] || '')
 
 // seven days as dots, oldest first: kept, missed, or nothing logged
 function Dots({ days, label }) {
@@ -47,7 +50,7 @@ function Scale({ f, k, label }) {
 }
 
 // the one thing to do now; in the evening, the check-in until it is done
-function Now({ m, phase }) {
+function Now({ m, phase, g }) {
   const k = m.k, cur = m.timeline.cur
   const checked = L(k).energy !== undefined && L(k).mood !== undefined
   if (phase === 'evening' && !checked) return (
@@ -71,6 +74,7 @@ function Now({ m, phase }) {
       <span className="hm-eyebrow">{cur.cat ? `${cur.cat} · ` : ''}{cur.eyebrow}{sl ? ` · ${sl} of sleep last night` : ''}{cur.fit ? <span className="hm-fit">{cur.fit}</span> : null}</span>
       <h2 className="hm-nowt">{cur.title}</h2>
       {cur.do && <p className="hm-nowd">{cur.do}</p>}
+      {(() => { const f = stepFeeds(g, cur); return f.length ? <p className="hm-feeds">Feeds your <b>{list3(f.map(x => x.toLowerCase()))}</b></p> : null })()}
       <div className="hm-nowa">
         {cur.kind === 'missed'
           ? <button type="button" className="btn primary" onClick={() => actTick(k, 'train', 'd', true)}>{cur.done.label}</button>
@@ -85,16 +89,18 @@ function Now({ m, phase }) {
 // the one habit to work on this week, and why
 function Focus({ f }) {
   if (!f) return null
-  const first = fromKey(f.days[0].k).getDay()
+  const first = f.days ? fromKey(f.days[0].k).getDay() : 0
   return (
-    <Link className="hm-focus" to={areaPath(f.to)}>
+    <Link className="hm-focus" to={f.node ? `${ROUTES.life}?n=${f.node}` : areaPath(f.to)}>
       <span className="hm-eyebrow">This week’s focus</span>
       <span className="hm-focust">{f.t}</span>
       <span className="hm-focusw">{f.why}</span>
-      <span className="hm-focusd">
-        <Dots days={f.days} label={`Last 7 days: kept on ${f.days.filter(d => d.ok === true).length}`} />
-        <span className="hm-dayl" aria-hidden="true">{f.days.map((d, i) => <span key={d.k}>{DAY[(first + i) % 7]}</span>)}</span>
-      </span>
+      {f.days && (
+        <span className="hm-focusd">
+          <Dots days={f.days} label={`Last 7 days: kept on ${f.days.filter(d => d.ok === true).length}`} />
+          <span className="hm-dayl" aria-hidden="true">{f.days.map((d, i) => <span key={d.k}>{DAY[(first + i) % 7]}</span>)}</span>
+        </span>
+      )}
     </Link>
   )
 }
@@ -105,6 +111,7 @@ export default function Home() {
   if (!state.setup) return <Setup />
   const now = new Date(), phase = phaseOf(now)
   const m = vRunModel(nums(), key(now))
+  const g = lifeGraph(m.k, {items: m.R.items, links: m.R.p.links})
   return (
     <>
       <header className="hm-head">
@@ -113,10 +120,10 @@ export default function Home() {
         <Link className="iconbtn hm-gear" to={ROUTES.settings} aria-label="Settings"><Icon name="gear" /></Link>
       </header>
       {m.water && <div className="hm-water"><WaterStrip k={m.k} /></div>}
-      <Now m={m} phase={phase} />
+      <Now m={m} phase={phase} g={g} />
       <Three m={m} />
       <Focus f={weekFocus()} />
-      <LifeGraph g={lifeGraph(m.k, {items: m.R.items, links: m.R.p.links})} />
+      <LifeGraph g={g} />
     </>
   )
 }

@@ -19,6 +19,9 @@
 // whose pull, times how far its links reach into what matters to them, is largest.
 //
 //   lifeModel({life, goals, seen})   pure: {nodes, edges, lever}
+//   whatIf(g, id)                    what moves if one habit gets better, and through what
+//   chainsInto(g, id)                the strongest chains into a node from habits pulling the wrong way
+//   feedsOf(g, id)                   what a node (a step of the day) feeds
 //   lifeGraph(k, plan)               (peak/domains.js) the same for the person in the store
 import { LIFE_QS } from './engine/person.js'
 
@@ -113,13 +116,13 @@ export const NODES = [
   {id: 'alcohol', layer: 'do', s: 'Alcohol', t: 'Alcohol', area: 'limits', habit: 'drink'},
   {id: 'smoke', layer: 'do', s: 'Smoking', t: 'Smoking or vaping', area: 'limits', habit: 'smoke'},
   {id: 'caffeine', layer: 'do', s: 'Caffeine', t: 'Caffeine', area: 'focus', habit: 'caf'},
-  {id: 'screens', layer: 'do', s: 'Phone, screens', t: 'Phone and screens', area: 'sleep', habit: 'phone'},
-  {id: 'light', layer: 'do', s: 'Daylight, nature', t: 'Daylight and nature', area: 'leisure', habit: 'light'},
+  {id: 'screens', layer: 'do', s: 'Screens', t: 'Phone and screens', area: 'sleep', habit: 'phone'},
+  {id: 'light', layer: 'do', s: 'Outdoors', t: 'Daylight and nature', area: 'leisure', habit: 'light'},
   {id: 'unwind', layer: 'do', s: 'Switching off', t: 'Switching off: rest, meditation, hobbies', area: 'mood', habit: 'unwind'},
-  {id: 'people', layer: 'do', s: 'Time with people', t: 'Time with people', area: 'people', habit: 'people'},
+  {id: 'people', layer: 'do', s: 'People', t: 'Time with people', area: 'people', habit: 'people'},
   {id: 'purpose', layer: 'do', s: 'Purpose', t: 'Purpose: days that feel meaningful', area: 'direction', habit: 'purpose'},
   {id: 'learn', layer: 'do', s: 'Learning', t: 'Learning something new', area: 'learning', habit: 'learn'},
-  {id: 'move', layer: 'do', s: 'Daily movement', t: 'Daily movement: steps and less sitting', area: 'train', habit: 'move'},
+  {id: 'move', layer: 'do', s: 'Movement', t: 'Daily movement: steps and less sitting', area: 'train', habit: 'move'},
   {id: 'cardio', layer: 'do', s: 'Cardio', t: 'Cardio exercise', area: 'train', habit: 'cardio'},
   {id: 'strength', layer: 'do', s: 'Strength', t: 'Strength training', area: 'train', habit: 'strength'},
   {id: 'cravings', layer: 'feel', s: 'Cravings', t: 'Hunger and cravings', area: 'fuel', bad: true},
@@ -296,7 +299,7 @@ export function lifeModel({life = {}, goals = [], seen = []} = {}) {
     const pull = v !== undefined && PULL[n.habit] ? PULL[n.habit][v] : 0
     if (pull === null) continue
     if (v === undefined && OFF_UNLESS_SAID.has(n.habit)) continue
-    nodes.push(Object.assign({}, n, {pull, said: v !== undefined ? answerT(n.habit, v) : '', ask: n.habit ? Q(n.habit).t : '', goal: gl.some(g => (GOAL_NODES[g] || []).includes(n.id)), w: matter[n.id] || 1}))
+    nodes.push(Object.assign({}, n, {pull, ans: v, said: v !== undefined ? answerT(n.habit, v) : '', ask: n.habit ? Q(n.habit).t : '', goal: gl.some(g => (GOAL_NODES[g] || []).includes(n.id)), w: matter[n.id] || 1}))
   }
   const on = new Set(nodes.map(n => n.id))
   const edges = EDGES.filter(e => on.has(e.a) && on.has(e.b)).map(e => Object.assign({}, e))
@@ -312,26 +315,31 @@ export function lifeModel({life = {}, goals = [], seen = []} = {}) {
   const reach = (id, depth = 0) => out(id).reduce((s, e) => s + (SURE_W[e.sure] || 0.5) * (SIZE_W[e.size] || 0.6) * (W[e.b] + (depth < 1 ? 0.5 * reach(e.b, depth + 1) : 0)), 0)
   // the biggest lever: a habit pulling the wrong way, weighted by its reach (seen links count double)
   let lever = null
+  // a habit whose answer looks fine but whose logs show it pulling the wrong way
+  for (const n of nodes) if (n.pull >= 0 && edges.some(e => e.a === n.id && e.seen)) n.logs = true
   for (const n of nodes) {
     if (n.layer === 'feel' && n.id !== 'sleep') continue
-    const drag = n.pull < 0 ? -n.pull : 0
-    if (!drag) continue
     const own = edges.filter(e => e.a === n.id && e.seen).length
+    // the answer's pull, or, where the answer looks fine but the logs show the habit pulling the
+    // wrong way, a pull from the logs
+    const drag = n.pull < 0 ? -n.pull : own > 0 ? 0.75 : 0
+    if (!drag) continue
     const score = drag * reach(n.id) * (1 + own)
-    if (!lever || score > lever.score) lever = {id: n.id, score}
+    if (!lever || score > lever.score) lever = {id: n.id, score, basis: n.pull < 0 ? 'answer' : 'logs'}
   }
   // daily smoking is the lever whenever it is there: stopping is the largest single health gain in
   // the research, about ten years of life (doll2004), more than any other habit here can give
-  if (life.smoke === 'daily') lever = {id: 'smoke', score: Infinity}
+  if (life.smoke === 'daily') lever = {id: 'smoke', score: Infinity, basis: 'answer'}
   if (lever) {
     const n = nodes.find(x => x.id === lever.id)
-    const hits = out(n.id).filter(e => e.sure !== 'reasoned').sort((x, y) => (W[y.b] || 1) - (W[x.b] || 1)).slice(0, 3)
-    const names = hits.map(e => nodes.find(x => x.id === e.b).s.toLowerCase())
+    // what improving it would move, as the What if does
+    const w = whatIf({nodes, edges}, n.id)
+    const names = w.changes.slice(0, 3).map(c => nodes.find(x => x.id === c.id).s.toLowerCase())
     const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0] || ''
-    const more = out(n.id).length - hits.length
-    lever = {id: n.id, said: n.said, why: n.id === 'smoke' && life.smoke === 'daily'
-      ? `Stopping is the largest single health gain in the research, and it reaches your ${list} too.`
-      : `It reaches your ${list}${more > 0 ? `, and ${more} more` : ''}${hits.some(e => e.sure === 'strong') ? ', on strong evidence' : ''}.`}
+    const moves = `Improving it would move ${w.changes.length} parts of your life, most of all your ${list}${w.strong ? ', on strong evidence' : ''}.`
+    lever = {id: n.id, basis: lever.basis, said: lever.basis === 'answer' ? n.said : '', why: n.id === 'smoke' && life.smoke === 'daily'
+      ? `Stopping is the largest single health gain in the research, and it would move your ${list} too.`
+      : lever.basis === 'logs' ? `Your answer looks fine, but your logs show it pulling the wrong way. ${moves}` : moves}
   }
   return {nodes, edges, lever}
 }
@@ -354,3 +362,112 @@ export function pullLine(n) {
   if (n.pull > 0) return `${said} This is working for you.`
   return said
 }
+
+/* ---------- what if, and chains ---------- */
+
+// what improving a habit does to its links: 'more' strengthens what it helps (more sleep, more
+// cardio), 'less' weakens what it harms (less alcohol, fewer late screens), 'time' only moves it
+// (caffeine in the morning keeps the focus and drops the cost to sleep)
+const IMPROVE = {alcohol: 'less', smoke: 'less', screens: 'less', stress: 'less', caffeine: 'time'}
+const wOf = e => (SURE_W[e.sure] || 0.5) * (SIZE_W[e.size] || 0.6)
+export const AMOUNT_WORD = x => (x >= 0.67 ? 'a lot' : x >= 0.34 ? 'clearly' : 'a little')
+
+/** The best answer to a habit's question, and the one a step better than theirs. */
+export function betterAnswers(q, now) {
+  const P = PULL[q]
+  if (!P) return []
+  const ranked = Object.entries(P).filter(([, v]) => v !== null).sort((a, b) => b[1] - a[1])
+  const cur = now !== undefined && P[now] !== null && P[now] !== undefined ? P[now] : -Infinity
+  return ranked.filter(([, v]) => v > cur).map(([id, v]) => ({id, pull: v, t: answerT(q, id)}))
+}
+
+/** What changes if one habit gets better: the parts of life it moves, how much (0–1+, by how sure
+    and how big each link is, half again for each step on), and the chain each came through.
+    `step` is how far the habit moves (the gain in pull, at least 1).
+    → {id, changes: [{id, amount, word, via: [ids]}], strong: boolean} */
+export function whatIf(g, id, step = 1) {
+  const node = g.nodes.find(n => n.id === id)
+  if (!node) return {id, changes: [], strong: false}
+  const mode = IMPROVE[id] || 'more'
+  const got = {}, via = {}, sure = {}
+  const first = g.edges.filter(e => e.a === id && (mode === 'more' ? true : !e.help))
+  for (const e of first) {
+    const x = wOf(e) * Math.max(1, step)
+    if (!(got[e.b] >= x)) { got[e.b] = x; via[e.b] = [id, e.b]; sure[e.b] = e.sure }
+  }
+  // one and two steps on, at half and a quarter: every node that gets better makes its targets better
+  for (let depth = 0; depth < 2; depth++) {
+    for (const [b, x] of Object.entries(Object.assign({}, got))) {
+      if (via[b].length !== depth + 2) continue
+      for (const e of g.edges.filter(f => f.a === b && f.b !== id)) {
+        const y = x * 0.5 * wOf(e)
+        if (y > (got[e.b] || 0)) { got[e.b] = y; via[e.b] = via[b].concat(e.b); sure[e.b] = e.sure === 'strong' && sure[b] === 'strong' ? 'strong' : 'mixed' }
+      }
+    }
+  }
+  const top = Math.max(0.0001, ...Object.values(got))
+  // words relative to the biggest change: the top third "a lot", then "clearly", then "a little"
+  const changes = Object.entries(got).map(([b, amount]) => ({id: b, amount: amount / top, word: AMOUNT_WORD(amount / top), via: via[b], strong: sure[b] === 'strong'}))
+    .sort((a, b) => b.amount - a.amount)
+  return {id, changes, strong: changes.some(c => c.strong && c.via.length === 2)}
+}
+
+// grades from surest to least sure; a chain is as sure as its least sure link
+const GRADE = ['strong', 'moderate', 'emerging', 'reasoned', 'yours']
+/** The strongest chains into one node from habits pulling the wrong way (or from every habit,
+    `all`): [{nodes: [ids], score, sure: the least sure grade along it}], best first, one per
+    starting habit. */
+export function chainsInto(g, target, {all = false, max = 3} = {}) {
+  const byId = Object.fromEntries(g.nodes.map(n => [n.id, n]))
+  const into = id => g.edges.filter(e => e.b === id)
+  const out = []
+  const walk = (id, path, score, strong) => {
+    for (const e of into(id)) {
+      if (path.includes(e.a)) continue
+      const s = score * wOf(e), p = [e.a].concat(path), st = GRADE.indexOf(e.sure) > GRADE.indexOf(strong) ? e.sure : strong
+      const A = byId[e.a], drag = A ? (A.pull < 0 ? -A.pull : A.logs ? 0.75 : 0) : 0
+      if (A && A.layer === 'do' && (all || drag)) out.push({nodes: p, score: s * (drag || 1), sure: st})
+      // sleep and stress are habits too, when answered or logged
+      if (A && A.layer === 'feel' && A.habit && drag && !all) out.push({nodes: p, score: s * drag, sure: st})
+      if (p.length < 4) walk(e.a, p, s, st)
+    }
+  }
+  walk(target, [target], 1, 'strong')
+  const seen = new Set()
+  return out.sort((a, b) => b.score - a.score).filter(c => (seen.has(c.nodes[0]) ? false : seen.add(c.nodes[0]))).slice(0, max)
+}
+
+/** The top places a node feeds, as short labels: what a step of the day is for. */
+export function feedsOf(g, id, max = 3) {
+  const byId = Object.fromEntries(g.nodes.map(n => [n.id, n]))
+  return g.edges.filter(e => e.a === id && e.sure !== 'reasoned' && byId[e.b])
+    .sort((x, y) => wOf(y) * (byId[y.b].w || 1) - wOf(x) * (byId[x.b].w || 1)).slice(0, max).map(e => byId[e.b].s)
+}
+
+/** The habits as a count: working for you, pulling the wrong way, not answered. */
+export function habitCounts(g) {
+  const hs = g.nodes.filter(n => n.habit)
+  return {good: hs.filter(n => n.pull > 0).length, drag: hs.filter(n => n.pull < 0).length, open: hs.filter(n => !n.said).length}
+}
+
+/* ---------- the day's steps on the map ---------- */
+
+const STEP_ID = {
+  read: 'learn', study: 'learn', train: 'strength', cardio: 'cardio', out: 'light', walk: 'move', social: 'people', water: 'water',
+  breakfast: 'food', lunch: 'food', dinner: 'food', snack: 'food', snack2: 'food', pre: 'food', wind: 'sleep', bed: 'sleep', sleep: 'sleep',
+}
+const STEP_AREA = {fuel: 'food', train: 'strength', sleep: 'sleep', learning: 'learn', ai: 'learn', people: 'people', mood: 'unwind', leisure: 'light', career: 'work', direction: 'work', focus: 'work', week: 'work'}
+/** The node of the map a step of the day belongs to, or null. */
+export const stepNode = x => (x ? STEP_ID[x.id] || STEP_AREA[x.show || x.area] || null : null)
+/** What a step of the day feeds on the map, as short labels: a habit's top links, or the part of
+    life itself for work on a goal. */
+export function stepFeeds(g, x) {
+  const id = stepNode(x), n = id && g.nodes.find(y => y.id === id)
+  if (!n) return []
+  return n.layer === 'life' ? [n.s] : feedsOf(g, id)
+}
+
+/** How hard one answer pulls (see PULL); 0 when not known, null when the habit is not theirs. */
+export const pullOf = (q, v) => (PULL[q] && v in PULL[q] ? PULL[q][v] : 0)
+/** The words of one answer: answerText('sleep', '7') → '7–8 h'. */
+export const answerText = (q, v) => answerT(q, v)

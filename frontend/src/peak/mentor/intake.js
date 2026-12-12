@@ -17,7 +17,7 @@
 // draft that draft() builds (areas/direction.js goalsFrom).
 //
 // Imports the engine; the engine never imports this file. No DOM.
-import { clock, nice } from '../util.js'
+import { clock, nice, key } from '../util.js'
 import {
   normProfile, profileMissing, profileDefaults, PROFILE_REQUIRED, PROFILE_BOUNDS, isTime,
   SEXES, OBJECTIVES, IDENTITIES, WORK_KINDS, DIETS, CHRONOTYPES, PACES, TRAIN_TIMES, READ_TIMES, EQUIP_OPTS, LEVEL_OPTS, AVOID_OPTS,
@@ -460,7 +460,7 @@ export function actQuickStart({goals = [], work = {}, wake = '', life = {}, body
     work: Object.assign({kind}, kind === 'fixed' && isTime(work.start) && isTime(work.end) ? {start: work.start, end: work.end, days: [1, 2, 3, 4, 5]} : {}),
   }
   if (isTime(wake)) patch.sleep = {wake}
-  if (life && typeof life === 'object' && Object.keys(life).length) patch.life = life
+  if (life && typeof life === 'object' && Object.keys(life).length) { patch.life = life; patch.lifeLog = [{d: key(new Date()), life}] }
   const r = setPerson(patch)
   if (r.error) return r
   if (r.missing && r.missing.length) {

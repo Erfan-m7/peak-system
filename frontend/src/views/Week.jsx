@@ -12,6 +12,7 @@ import Scorecard from '../components/peak/week/Scorecard.jsx'
 import { WeekPlan, Proposals } from '../components/peak/week/WeekPlan.jsx'
 import ProgressNav from '../components/peak/ProgressNav.jsx'
 import KpiWeek from '../components/peak/mentor/KpiWeek.jsx'
+import MapProgress from '../components/peak/MapProgress.jsx'
 import { usePeak } from '../peak/store.js'
 import { vWeekModel, actMoney } from '../peak/week.js'
 import '../styles/week.css'
@@ -31,6 +32,9 @@ export default function Week() {
       </span>
     </Header>
     <ProgressNav cur="week" />
+
+    {/* the life map: how the habits stand and how they changed */}
+    <MapProgress />
 
     {/* with a plan running: the tracked lead measures for the week, above the scorecard */}
     <KpiWeek />

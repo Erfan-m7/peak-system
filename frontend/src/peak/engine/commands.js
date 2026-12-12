@@ -19,7 +19,7 @@
 // the caller decides what to show.
 import { state, save } from '../store.js'
 import { key } from '../util.js'
-import { normProfile, profileMissing, profileDefaults, profileFromState, PROFILE_REQUIRED, cleanText, ENGINE_BOUNDS } from './person.js'
+import { normProfile, profileMissing, profileDefaults, profileFromState, PROFILE_REQUIRED, cleanText, ENGINE_BOUNDS, normLife, normLifeLog } from './person.js'
 import { PATHS, CONFIG_GROUPS, getPath, checkChanges, diffPaths, restorePaths, buildConfig, normConfig } from './config.js'
 import { area } from './areas/index.js'
 import { project } from './project.js'
@@ -161,10 +161,16 @@ export function setPerson(patch) {
 
 /** Replace how the person lives now (person.life: the habit answers the life graph reads). Only
     the graph uses them, so a live plan is left as it is. → {ok: true, life} */
-export function setLife(life) {
+export function setLife(life, {now = new Date()} = {}) {
   const E = eng(), base = Object.assign({}, E.person || profileDefaults())
+  const before = JSON.stringify(normLife(base.life))
   delete base.life
-  E.person = normProfile(Object.assign(base, {life}))
+  const next = normProfile(Object.assign(base, {life}))
+  // a dated entry for the day, so Progress can show how the way you live changed
+  if (JSON.stringify(next.life || {}) !== before) {
+    next.lifeLog = normLifeLog((next.lifeLog || []).concat({d: key(now), life: next.life || {}}))
+  }
+  E.person = next
   save()
   return {ok: true, life: E.person.life || {}}
 }

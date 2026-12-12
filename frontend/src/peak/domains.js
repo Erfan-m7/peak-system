@@ -17,7 +17,8 @@ import { kpiWeekModel, kpiReader } from './engine/kpi.js'
 import { area } from './engine/areas/index.js'
 import { areaPlaysModel } from './engine/playbook.js'
 import { person } from './engine/commands.js'
-import { lifeModel } from './lifemodel.js'
+import { lifeModel, pullOf, answerText, NODES as MAP_NODES } from './lifemodel.js'
+import { LIFE_QS } from './engine/person.js'
 
 export const DOMAIN_MAX = 8
 
@@ -348,7 +349,36 @@ function focusDo(lv) {
 /** The one habit to work on this week: the lever that most lowered a domain's own outcome in
     the person's logs and slipped on 2 or more of the last 7 days; else none.
     → null | {lv, t: the habit, why: sentence, to: domain id, days: [{k, ok: true | false | null}]} */
+// the log levers that measure a habit of the map, and what to do about the ones with no lever
+const NODE_LV = {sleep: ['bed', 'sleep'], alcohol: ['dry'], caffeine: ['caf'], screens: ['phone'], light: ['out'], people: ['people'], protein: ['protein'], water: ['water'], strength: ['train'], stress: ['calm']}
+const NODE_DO = {
+  food: 'Cook one more meal a day from whole foods', move: 'Walk 7,000 steps a day', cardio: 'Two 30-minute runs, rides or swims',
+  unwind: '15 minutes switched off each day', learn: 'Learn something new for 20 minutes a day', purpose: 'One hour a day on what matters to you',
+  smoke: 'Plan your first smoke-free day', strength: 'Two strength sessions this week',
+}
+
+/** This week's focus: the map's biggest lever (peak/lifemodel.js, from your answers, goals and
+    logs), as one habit to keep, why in a sentence (its reach in the research, then your own logs
+    where they show it) and the week as dots where a log measures it. With no lever on the map
+    (nothing answered and nothing in the logs), the habit that most lowered a part of life in the
+    logs and slipped lately. → {lv, node, t, to, why, days} | null */
 export function weekFocus(e = runKey()) {
+  const g = lifeGraph(e)
+  if (g.lever) {
+    const node = g.nodes.find(n => n.id === g.lever.id)
+    // of the log levers that measure it, the one the logs say most about
+    const lvs = NODE_LV[node.id] || []
+    let mv = null
+    for (const id of domainIds(true)) for (const m of domainMoves(id, e)) if (lvs.includes(m.lv) && (!mv || m.score > mv.score)) mv = Object.assign({id}, m)
+    const lv = mv ? mv.lv : lvs[0] || null
+    const logs = mv ? ` In your logs, ${mv.n} of your last ${mv.of} ${BADN[mv.lv]} ${mv.n === 1 ? 'was' : 'were'} followed by ${OCN[mv.oc] || mv.ocT}.` : ''
+    return {
+      lv, node: node.id, t: lv && !NODE_DO[node.id] ? focusDo(lv) : NODE_DO[node.id] || focusDo(lv),
+      to: node.area,
+      why: `${node.s}${g.lever.said ? ` (${g.lever.said.toLowerCase()})` : ''} is your biggest lever. ${g.lever.why}${logs}`,
+      days: lv ? days(e, 7).reverse().map(k => ({k, ok: LV[lv](k)})) : null,
+    }
+  }
   let best = null
   for (const id of domainIds(true)) {
     for (const mv of domainMoves(id, e)) {
@@ -361,7 +391,7 @@ export function weekFocus(e = runKey()) {
   if (!best) return null
   const {mv, id} = best
   return {
-    lv: mv.lv, t: focusDo(mv.lv), to: id,
+    lv: mv.lv, node: null, t: focusDo(mv.lv), to: id,
     why: `${PULL[mv.lv].charAt(0).toUpperCase() + PULL[mv.lv].slice(1)} drag${/s$/.test(PULL[mv.lv]) ? '' : 's'} your ${domainName(id).toLowerCase()} down. ${mv.n} of your last ${mv.of} ${BADN[mv.lv]} ${mv.n === 1 ? 'was' : 'were'} followed by ${OCN[mv.oc] || mv.ocT}.`,
     days: days(e, 7).reverse().map(k => ({k, ok: LV[mv.lv](k)})),
   }
@@ -418,7 +448,66 @@ export function lifeGraph(k = runKey(), plan = null) {
     const a = x.id === 'read' ? 'learning' : STEP_AREA[x.show || x.area] || x.area
     ;(today[a] = today[a] || []).push({t: x.label, done: x.st === 'd'})
   }
+  for (const n of g.nodes) {
+    const x = nodeNow(n.id, k)
+    if (x) n.now = x
+    // where the logs tell a different story from the answer, the answer the logs point to
+    const la = n.habit ? logAnswer(n.habit, k) : null
+    if (la && la.ans !== n.ans) n.fromLogs = Object.assign({t: answerText(n.habit, la.ans)}, la)
+  }
   return Object.assign(g, {today, goals: engineConfigGoals(), answered: Object.keys(who.life || {}).length})
+}
+
+// the last seven days of one log field: its values where logged
+const last7 = (k, f) => days(k, 7).map(d => L(d)[f]).filter(v => v !== undefined && v !== null)
+const cls3 = (good, fair) => (good ? 'good' : fair ? 'fair' : 'low')
+const nDays = n => `${n} ${n === 1 ? 'day' : 'days'}`
+
+/** Your own numbers for a node of the map, from the last seven days: {txt, cls: 'good' | 'fair'
+    | 'low'} | null where too little is logged (three days at least). */
+export function nodeNow(id, k = runKey()) {
+  const avg = a => a.reduce((x, y) => x + y, 0) / a.length
+  const count = (f, ok) => { const v = last7(k, f); return v.length >= 3 ? {n: v.filter(ok).length, of: v.length} : null }
+  if (id === 'sleep') {
+    const h = days(k, 7).map(d => slept(d)).filter(Boolean)
+    if (h.length < 3) return null
+    const a = avg(h)
+    return {txt: `${a.toFixed(1)} h a night`, cls: cls3(a >= 7, a >= 6.5)}
+  }
+  if (id === 'energy' || id === 'mood') {
+    const v = last7(k, id)
+    if (v.length < 3) return null
+    const a = avg(v)
+    return {txt: `${a.toFixed(1)} of 5 on average`, cls: cls3(a >= 3.8, a >= 3)}
+  }
+  if (id === 'stress') {
+    const v = last7(k, 'stress')
+    if (v.length < 3) return null
+    const high = v.filter(x => x === 3).length
+    return {txt: `High on ${nDays(high)} of ${v.length}`, cls: cls3(high === 0, high <= 2)}
+  }
+  if (id === 'alcohol') {
+    const v = last7(k, 'drinks')
+    if (v.length < 3) return null
+    const n = v.reduce((x, y) => x + y, 0)
+    return {txt: `${n} ${n === 1 ? 'drink' : 'drinks'} in 7 days`, cls: cls3(n <= 3, n <= 7)}
+  }
+  const C = {
+    focus: ['blocks', v => v >= 1, 'A focus block on'], move: ['steps', v => v >= 3, '7,000+ steps on'],
+    caffeine: ['caf', v => v !== 2, 'Caffeine stopped in time on'], screens: ['phone', v => v === 1, 'Phone down on time on'],
+    light: ['out', v => v >= 1, 'Daylight on'], people: ['social', v => v >= 1, 'Time with people on'],
+    protein: ['protein', v => v === 2, 'Protein hit on'], food: ['veg', v => v >= 2, '4+ serves of veg and fruit on'],
+  }[id]
+  if (C) {
+    const c = count(C[0], C[1])
+    return c ? {txt: `${C[2]} ${c.n} of ${nDays(c.of)}`, cls: cls3(c.n / c.of >= 0.7, c.n / c.of >= 0.4)} : null
+  }
+  if (id === 'strength' || id === 'cardio') {
+    const want = id === 'strength' ? ['lift'] : ['cardio', 'sport']
+    const n = days(k, 7).filter(d => want.includes(L(d).train) || (id === 'strength' && L(d).train === undefined && state.lifts[d])).length
+    return n || last7(k, 'train').length >= 3 ? {txt: `${n} ${id === 'strength' ? 'strength' : 'cardio'} ${n === 1 ? 'session' : 'sessions'} in 7 days`, cls: cls3(n >= 2, n >= 1)} : null
+  }
+  return null
 }
 // the dated goals of the running plan (Direction), stretch ones last
 function engineConfigGoals() {
@@ -427,3 +516,76 @@ function engineConfigGoals() {
     return (d && Array.isArray(d.goals) ? d.goals : []).filter(g => g && g.t).sort((a, b) => Number(!!a.stretch) - Number(!!b.stretch)).map(g => g.t)
   } catch { return [] }
 }
+
+// the map node each habit question answers, for its short name
+const NODE_OF_Q = Object.fromEntries(MAP_NODES.filter(n => n.habit).map(n => [n.habit, n]))
+
+/** How the habit answers changed since the first entry of the history: [{id, t, from, to, better}]
+    with `since` (the first entry's date, for a heading); empty when they have not changed. */
+export function lifeChanges() {
+  const who = person() || {}, log = Array.isArray(who.lifeLog) ? who.lifeLog : []
+  const out = []
+  if (log.length < 2) return Object.assign(out, {since: ''})
+  const a = log[0].life || {}, b = who.life || log[log.length - 1].life || {}
+  // a habit that is not theirs (no alcohol, never smoked) ranks above every answer that is
+  const rank = (q, v) => { const p = pullOf(q, v); return p === null ? 2 : p }
+  for (const q of LIFE_QS) {
+    if (!a[q.id] || !b[q.id] || a[q.id] === b[q.id]) continue
+    const T = v => (q.o.find(([id]) => id === v) || [v, v])[1]
+    const node = NODE_OF_Q[q.id]
+    out.push({id: q.id, t: node ? node.s : q.t, from: T(a[q.id]), to: T(b[q.id]), better: rank(q.id, b[q.id]) > rank(q.id, a[q.id])})
+  }
+  return Object.assign(out, {since: fromKey(log[0].d).toLocaleDateString('en-AU', {day: 'numeric', month: 'long'})})
+}
+
+/** The answer to a habit question that the last seven days of logs point to, where at least five
+    days are logged and the logs can tell: {ans, why} | null. Shown beside an answer that differs,
+    with one tap to take it (Life map, a node's panel). */
+export function logAnswer(q, k = runKey()) {
+  const ds = days(k, 7)
+  const vals = f => ds.map(d => L(d)[f]).filter(v => v !== undefined && v !== null)
+  const share = (f, ok) => { const v = vals(f); return v.length >= 5 ? v.filter(ok).length / v.length : null }
+  if (q === 'sleep') {
+    const h = ds.map(d => slept(d)).filter(Boolean)
+    if (h.length < 5) return null
+    const a = h.reduce((x, y) => x + y, 0) / h.length
+    return {ans: a < 6 ? 'u6' : a < 7 ? '6' : a < 8 ? '7' : '8', why: `${a.toFixed(1)} h a night`}
+  }
+  if (q === 'drink') {
+    const v = vals('drinks')
+    if (v.length < 5) return null
+    const n = v.reduce((x, y) => x + y, 0)
+    return {ans: n === 0 ? 'none' : n <= 7 ? 'few' : n <= 14 ? 'some' : 'lots', why: `${n} ${n === 1 ? 'drink' : 'drinks'} in 7 days`}
+  }
+  if (q === 'phone') {
+    const r = share('phone', v => v === 1)
+    return r === null ? null : {ans: r >= 0.7 ? 'rare' : r >= 0.4 ? 'some' : 'most', why: `phone down on time on ${Math.round(r * 100)}% of nights`}
+  }
+  if (q === 'people') {
+    const v = vals('social')
+    if (v.length < 5) return null
+    const n = v.filter(x => x >= 1).length
+    return {ans: n >= 4 ? 'often' : n >= 1 ? 'week' : 'rare', why: `time with people on ${n} of ${v.length} days`}
+  }
+  if (q === 'move') {
+    const v = vals('steps')
+    if (v.length < 5) return null
+    const a = v.reduce((x, y) => x + y, 0) / v.length
+    return {ans: a < 1.6 ? 'sit' : a < 3 ? 'some' : 'feet', why: a < 1.6 ? 'mostly under 5,000 steps' : a < 3 ? 'about 5,000–7,000 steps' : '7,000+ steps most days'}
+  }
+  if (q === 'strength' || q === 'cardio') {
+    const v = vals('train')
+    if (v.length < 5 && !(q === 'strength' && ds.some(d => state.lifts[d]))) return null
+    const want = q === 'strength' ? ['lift'] : ['cardio', 'sport']
+    const n = ds.filter(d => want.includes(L(d).train) || (q === 'strength' && L(d).train === undefined && state.lifts[d])).length
+    return {ans: n === 0 ? 'none' : n === 1 ? 'some' : 'often', why: `${n} ${q === 'strength' ? 'strength' : 'cardio'} ${n === 1 ? 'session' : 'sessions'} in 7 days`}
+  }
+  if (q === 'stress') {
+    const v = vals('stress')
+    if (v.length < 5) return null
+    const a = v.reduce((x, y) => x + y, 0) / v.length
+    return {ans: a < 1.6 ? 'low' : a < 2.4 ? 'some' : 'high', why: `stress ${a < 1.6 ? 'mostly low' : a < 2.4 ? 'mostly some' : 'mostly high'} over ${v.length} days`}
+  }
+  return null
+}
+

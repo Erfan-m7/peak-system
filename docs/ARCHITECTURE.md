@@ -124,7 +124,17 @@ The app uses a `HashRouter`. Paths are declared once, in `ROUTES` in `frontend/s
   engine/person.js, asked in Setup step 3 and on Settings, saved with `setLife`), marks links the
   logs show, and picks the biggest lever. `lifeGraph()` in `peak/domains.js` feeds it the person
   and `domainMoves`, and adds today's steps and the dated goals. `components/peak/LifeGraph.jsx`
-  draws three columns. The evidence table is in docs/research/life-graph.md.
+  draws three columns; with `full` it adds the filter, What if and chains (`views/Life.jsx`,
+  `/life`). The evidence table is in docs/research/life-graph.md.
+- **Built around the map.**
+  - `lifemodel.js` adds `whatIf`, `chainsInto`, `feedsOf`, `stepNode` and `stepFeeds`, and
+    `habitCounts`.
+  - `domains.js` adds `nodeNow` (your last 7 days per node), `logAnswer` (the answer the logs
+    point to) and `lifeChanges` (from `person.lifeLog`, written by `setLife`).
+  - `weekFocus` takes the map's lever and picks, of the log levers that measure it, the one the
+    logs say most about.
+  - `coachq.js` answers `map:<node>` questions from `chainsInto`.
+  - `DomainHead` lists the area's nodes, and `MapProgress` heads Progress.
 - **Energy and mood** is a domain without an area (`VIRTUAL` in `peak/domains.js`): its page is
   the domain head alone. Each domain is tested only against its own outcome (an area's first
   KPI through `kpiReader` in engine/kpi.js for the newer areas). Magnesium, vitamin D and

@@ -20,7 +20,7 @@ import { mentorHomeModel } from '../peak/mentor/home.js'
 import { askModel, actAskQ, actAsk } from '../peak/mentor/chat.js'
 import { vAskModel, actAskForecast, actAskClear, forecastExamples } from '../peak/forecast.js'
 import { readQuestion, asksAnything } from '../peak/engine/scenario.js'
-import { COACH_QS, questionOf, coachAnswer, actCoachQ } from '../peak/coachq.js'
+import { COACH_QS, questionOf, coachAnswer, actCoachQ, mapQuestion } from '../peak/coachq.js'
 import { weekFocus } from '../peak/domains.js'
 import { dayBuild } from '../peak/daybuild.js'
 import { runKey } from '../peak/run.js'
@@ -50,6 +50,7 @@ function Reply({ r }) {
       <ul className="co-points">{r.points.map(t => <li key={t}>{t}</li>)}</ul>
       <p className="co-tip"><b>Try this.</b> {r.tip}</p>
       {r.src && <details className="dm-why2"><summary>Where this comes from</summary><p className="dm-src">{r.src}</p></details>}
+      {r.map && <Link className="co-more" to={`${ROUTES.life}?n=${r.map}`}>Open it on your map ›</Link>}
     </div>
   )
 }
@@ -71,7 +72,7 @@ function Composer({ am }) {
     }
     requestAnimationFrame(() => window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'}))
   }
-  const ideas = [...COACH_QS.map(x => x.q), ...forecastExamples().slice(0, 2)]
+  const ideas = [mapQuestion().q, ...COACH_QS.map(x => x.q), ...forecastExamples().slice(0, 2)]
   return (
     <div className="co-compose">
       <div className="co-ideas" role="group" aria-label="Things to ask">
@@ -122,7 +123,7 @@ export default function Coach() {
           <Says label="This week">
             <span className="co-kicker">This week</span>
             {f
-              ? <p><b>{f.t}.</b> {f.why} That is the one thing I would work on.</p>
+              ? <><p><b>{f.t}.</b> {f.why} That is the one thing I would work on.</p>{f.node && <Link className="co-more" to={`${ROUTES.life}?n=${f.node}`}>See it on your map ›</Link>}</>
               : <p>Nothing in your logs is pulling you down this week. Keep the plan as it is.</p>}
           </Says>
 

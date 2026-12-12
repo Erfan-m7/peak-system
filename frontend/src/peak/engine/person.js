@@ -128,6 +128,20 @@ export const LIFE_QS = [
   {id: 'purpose', g: 'People, outdoors, meaning', t: 'Your days feel meaningful', o: [['rare', 'Rarely'], ['some', 'Sometimes'], ['most', 'Mostly']]},
 ]
 
+export const LIFE_LOG_MAX = 24
+/** Any value → the history of the habit answers: [{d: 'YYYY-MM-DD', life}], one a day, oldest
+    first, the last LIFE_LOG_MAX kept. */
+export function normLifeLog(raw) {
+  if (!Array.isArray(raw)) return []
+  const by = {}
+  for (const x of raw.slice(-200)) {
+    try {
+      if (x && typeof x.d === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.d)) by[x.d] = normLife(x.life)
+    } catch { /* skipped */ }
+  }
+  return Object.keys(by).sort().slice(-LIFE_LOG_MAX).map(d => ({d, life: by[d]}))
+}
+
 /** Any value → the habit answers that are real: {[questionId]: optionId}, unknown ones dropped. */
 export function normLife(raw) {
   const out = {}
@@ -297,6 +311,9 @@ export function normProfile(raw) {
     // how they live now: answers only, like areas
     const life = normLife(r.life)
     if (Object.keys(life).length) out.life = life
+    // the answers as they were, a dated entry for each day they changed, oldest first
+    const hist = normLifeLog(r.lifeLog)
+    if (hist.length) out.lifeLog = hist
     return out
   } catch {
     return d   // a hostile object (throwing getters and the like): a blank profile, not a crash

@@ -114,8 +114,9 @@ describe('plain questions on Coach', () => {
 describe('the week’s focus and each domain’s week', () => {
   it('picks the one habit that lowered a domain’s own outcome and slipped lately, and says why', () => {
     const f = weekFocus()
-    expect(f).toMatchObject({lv: 'bed', t: 'Be in bed by 11:00 pm', to: 'energy'})
-    expect(f.why).toMatch(/^Late nights drag your energy and mood down\. \d+ of your last \d+ late nights were followed by a low-energy day\.$/)
+    // the map's lever is sleep; of the levers that measure it, the logs say most about late nights
+    expect(f).toMatchObject({lv: 'bed', node: 'sleep', t: 'Be in bed by 11:00 pm', to: 'sleep'})
+    expect(f.why).toMatch(/^Sleep is your biggest lever\. Your answer looks fine, but your logs show it pulling the wrong way\. Improving it would move \d+ parts of your life, most of all your focus, energy and mood, on strong evidence\. In your logs, \d+ of your last \d+ late nights were followed by a low-energy day\.$/)
     expect(f.days).toHaveLength(7)
     expect(f.days[0].k < f.days[6].k).toBe(true)   // oldest first
   })
@@ -159,3 +160,60 @@ describe('your life as a graph', () => {
     for (const e of g.edges) { expect(ids).toContain(e.a); expect(ids).toContain(e.b) }
   })
 })
+
+describe('the map around the person', () => {
+  it('puts their own numbers on the nodes they log', async () => {
+    const { nodeNow, lifeGraph } = await import('./domains.js')
+    expect(nodeNow('sleep')).toMatchObject({txt: expect.stringMatching(/^\d\.\d h a night$/), cls: expect.stringMatching(/good|fair|low/)})
+    expect(nodeNow('energy').txt).toMatch(/of 5 on average$/)
+    expect(nodeNow('purpose')).toBe(null)
+    expect(lifeGraph().nodes.find(n => n.id === 'sleep').now).toBeTruthy()
+  })
+  it('keeps how the answers changed, one entry a day', async () => {
+    const { person, setLife } = await import('./engine/commands.js')
+    expect(person().lifeLog.length).toBe(2)
+    setLife(Object.assign({}, person().life, {phone: 'rare'}))
+    expect(person().lifeLog.length).toBe(2)      // the same day: replaced
+    expect(person().lifeLog[1].life.phone).toBe('rare')
+    setLife(person().life)
+    expect(person().lifeLog.length).toBe(2)      // nothing changed: nothing added
+  })
+})
+
+
+describe('the coach reads the map', () => {
+  it('answers what is holding a part of life back with chains from the habits', async () => {
+    const { coachAnswer, questionOf, mapQuestion } = await import('./coachq.js')
+    expect(questionOf("What's holding my focus back?")).toBe('map:focus')
+    expect(questionOf('how can I improve my sleep')).toBe('map:sleep')
+    expect(questionOf('why am I tired')).toBe('tired')
+    expect(mapQuestion()).toEqual({id: 'map:work', q: "What's holding my work back?"})
+    const a = coachAnswer('map:work')
+    // afternoon caffeine costs sleep (strong evidence), and sleep reaches work; sleep itself shows in the logs
+    expect(a.t).toBe('Mostly caffeine, through your sleep.')
+    expect(a.points[0]).toMatch(/^Caffeine → Sleep → Work \(you said afternoon\)/)
+    expect(a.points).toContain('Sleep → Work (your logs show it): moderate evidence.')
+    expect(a.points.length).toBeGreaterThan(1)
+    expect(a.map).toBe('work')
+  })
+  it('says how the answers changed since the first time', async () => {
+    const { lifeChanges } = await import('./domains.js')
+    const ch = lifeChanges()
+    expect(ch.since).toBeTruthy()
+    expect(ch.find(x => x.id === 'sleep')).toMatchObject({t: 'Sleep', from: 'Under 6 h', to: '7–8 h', better: true})
+    expect(ch.find(x => x.id === 'caf')).toMatchObject({from: 'Evening', to: 'Afternoon', better: true})
+    expect(ch.every(x => x.better)).toBe(true)
+  })
+})
+
+describe('answers checked against the logs', () => {
+  it('offers the answer the logs point to where it differs', async () => {
+    const { lifeGraph, logAnswer } = await import('./domains.js')
+    expect(logAnswer('sleep')).toMatchObject({ans: '7'})
+    const g = lifeGraph()
+    expect(g.nodes.find(n => n.id === 'sleep').fromLogs).toBeUndefined()   // answered 7–8 h, the logs agree
+    expect(g.nodes.find(n => n.id === 'screens').fromLogs).toMatchObject({ans: 'some', t: 'Some nights', why: expect.stringMatching(/^phone down on time on \d+% of nights$/)})
+    expect(logAnswer('purpose')).toBe(null)
+  })
+})
+

@@ -85,7 +85,10 @@ describe('the person over it', () => {
     // ultra-processed food with otherwise fine habits: food is the lever, it reaches so much
     expect(lifeModel({life: {food: 'ready', sleep: '7', phone: 'most'}}).lever.id).toBe('food')
     const g = lifeModel({life: SAMPLE, goals: ['career', 'mind', 'fitness']})
-    expect(g.lever).toMatchObject({id: 'sleep', said: '6–7 h', why: 'It reaches your focus, health and work, and 8 more, on strong evidence.'})
+    expect(g.lever).toMatchObject({id: 'sleep', basis: 'answer', said: '6–7 h', why: expect.stringMatching(/^Improving it would move \d+ parts of your life, most of all your focus, energy and mood, on strong evidence\.$/)})
+    // answered 7–8 h, but the logs show sleep pulling energy down: still the lever, from the logs
+    const l = lifeModel({life: Object.assign({}, SAMPLE, {sleep: '7'}), goals: ['career'], seen: [{a: 'sleep', b: 'energy', txt: 'A late night → lower energy'}]})
+    expect(l.lever).toMatchObject({id: 'sleep', basis: 'logs', said: '', why: expect.stringMatching(/^Your answer looks fine, but your logs show it pulling the wrong way\. Improving it/)})
     expect(lifeModel({}).lever).toBe(null)
   })
   it('a link seen in the logs is marked on the research link, or added as their own', () => {
@@ -113,5 +116,57 @@ describe('the habit answers on the person', () => {
   it('asks in groups, each question once', () => {
     expect([...new Set(LIFE_QS.map(q => q.g))]).toEqual(['Food', 'Alcohol, smoking, caffeine', 'Moving', 'Sleep and stress', 'People, outdoors, meaning'])
     expect(new Set(LIFE_QS.map(q => q.id)).size).toBe(LIFE_QS.length)
+  })
+})
+
+import { whatIf, chainsInto, feedsOf, betterAnswers, habitCounts } from './lifemodel.js'
+
+describe('what if, chains and feeds', () => {
+  const g = lifeModel({life: SAMPLE, goals: ['career', 'mind', 'fitness']})
+  it('better sleep moves focus, energy and mood most, and reaches work and health through them', () => {
+    const w = whatIf(g, 'sleep')
+    const ids = w.changes.map(c => c.id)
+    expect(ids.slice(0, 3)).toEqual(expect.arrayContaining(['focus', 'energy']))
+    expect(ids).toEqual(expect.arrayContaining(['work', 'health', 'mood', 'brain']))
+    expect(w.strong).toBe(true)
+    expect(w.changes.find(c => c.id === 'focus')).toMatchObject({via: ['sleep', 'focus'], word: 'a lot'})
+  })
+  it('caffeine in the morning only drops its cost to sleep; drinking less only drops harms', () => {
+    const c = whatIf(g, 'caffeine').changes
+    expect(c[0].id).toBe('sleep')
+    // health moves through better sleep, not through coffee's own link to health
+    expect(c.find(x => x.id === 'health').via).toEqual(['caffeine', 'sleep', 'health'])
+    expect(c.some(x => x.id === 'focus' && x.via.length === 2)).toBe(false)
+    const a = whatIf(g, 'alcohol')
+    expect(a.changes.map(x => x.id)).toEqual(expect.arrayContaining(['sleep', 'health', 'brain', 'mental']))
+  })
+  it('chains into an outcome start from the habits pulling the wrong way', () => {
+    const ch = chainsInto(g, 'work')
+    expect(ch.length).toBeGreaterThan(0)
+    for (const c of ch) {
+      expect(c.nodes[c.nodes.length - 1]).toBe('work')
+      expect(g.nodes.find(n => n.id === c.nodes[0]).pull).toBeLessThan(0)
+    }
+    expect(ch[0].nodes[0]).toBe('sleep')
+    expect(chainsInto(g, 'work', {all: true, max: 10}).length).toBeGreaterThan(ch.length)
+  })
+  it('says what a habit feeds, the better answers, and how the habits stand', () => {
+    expect(feedsOf(g, 'strength')).toEqual(['Muscle', 'Health', 'Mental health'])
+    expect(betterAnswers('sleep', '6').map(a => a.id)).toEqual(['8', '7'])
+    expect(betterAnswers('sleep', '8')).toEqual([])
+    expect(habitCounts(g)).toEqual({good: 3, drag: 5, open: 0})   // late caffeine, sitting, 6–7 h, phone in bed, little daylight
+  })
+})
+
+import { stepNode, stepFeeds } from './lifemodel.js'
+describe('the day on the map', () => {
+  const g = lifeModel({life: SAMPLE})
+  it('puts each step on its node and says what it feeds', () => {
+    expect(stepNode({id: 'train', area: 'train'})).toBe('strength')
+    expect(stepNode({id: 'dinner', area: 'fuel'})).toBe('food')
+    expect(stepNode({id: 'goal', area: 'career'})).toBe('work')
+    expect(stepNode({id: 'x', area: 'nothing'})).toBe(null)
+    expect(stepFeeds(g, {id: 'dinner', area: 'fuel'})).toEqual(['Health', 'Metabolism', 'Cravings'])
+    expect(stepFeeds(g, {id: 'goal', area: 'career'})).toEqual(['Work'])
   })
 })
