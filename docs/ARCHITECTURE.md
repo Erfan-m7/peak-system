@@ -126,6 +126,10 @@ The app uses a `HashRouter`. Paths are declared once, in `ROUTES` in `frontend/s
   and `domainMoves`, and adds today's steps and the dated goals. `components/peak/LifeGraph.jsx`
   draws three columns; with `full` it adds the filter, What if and chains (`views/Life.jsx`,
   `/life`). The evidence table is in docs/research/life-graph.md.
+- **The path to your goal.** `goalView(g)` takes the habits with the most `toGoal` (more for the
+  ones pulling the wrong way; lever always first), the states their best routes pass through and
+  the links along them. `routeEdges(g, id)` gives a node's chain to the goal. `GoalMap` draws it
+  (compact on Home; full on `/life` beside the whole-map `LifeGraph`).
 - **The goal.**
   - `lifeModel({goal})` sets the map around one node from `GOAL_IDS` (`goalOf` falls back to the
     first objective, then health).

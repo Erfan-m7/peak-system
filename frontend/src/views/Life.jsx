@@ -5,6 +5,7 @@
 // map, a domain's page and the Coach link here), else on your biggest lever.
 // Models: peak/domains.js lifeGraph (the person over peak/lifemodel.js), lifeChanges.
 import { Link, useSearchParams } from 'react-router-dom'
+import { useState } from 'react'
 import { usePeak, state } from '../peak/store.js'
 import { runKey, dayRun } from '../peak/run.js'
 import { nums } from '../peak/core.js'
@@ -15,6 +16,9 @@ import { useArrive } from '../components/peak/Shared.jsx'
 import Header from '../components/Header.jsx'
 import Icon from '../components/Icon.jsx'
 import LifeGraph from '../components/peak/LifeGraph.jsx'
+import GoalMap from '../components/peak/GoalMap.jsx'
+import { GOAL_IDS, GOAL_T } from '../peak/lifemodel.js'
+import { setMapGoal } from '../peak/engine/commands.js'
 import '../styles/home.css'
 import '../styles/mentor.css'
 
@@ -26,10 +30,23 @@ export default function Life() {
   const R = state.setup ? dayRun(nums(), k) : null
   const g = lifeGraph(k, R ? {items: R.items, links: R.p.links} : null)
   const c = habitCounts(g), ch = lifeChanges()
+  // the whole map when a link names a node on it, else the path to your goal
+  const [view, setView] = useState(q.get('view') === 'all' || q.get('n') ? 'all' : 'goal')
   return (
     <>
       <Header title="The Peak System" subtitle="How your whole life fits together, set around your goal" back={ROUTES.home} backLabel="Home" />
-      <LifeGraph g={g} full start={q.get('n')} key={q.get('n') || 'map'} />
+      <div className="lg-goalset">
+        <span className="lg-sh">Your goal</span>
+        <div className="lg-wib" role="group" aria-label="Your goal">
+          {GOAL_IDS.map(id => <button key={id} type="button" className={'chip nocap' + (g.goal && g.goal.id === id ? ' on' : '')} aria-pressed={!!g.goal && g.goal.id === id} onClick={() => setMapGoal(id)}>{GOAL_T[id].charAt(0).toUpperCase() + GOAL_T[id].slice(1)}</button>)}
+        </div>
+      </div>
+      <div className="qs-seg lg-filter" role="group" aria-label="View">
+        {[['goal', 'Your goal'], ['all', 'Whole map']].map(([id, t]) => <button key={id} type="button" className={'qs-segb' + (view === id ? ' on' : '')} aria-pressed={view === id} onClick={() => setView(id)}>{t}</button>)}
+      </div>
+      {view === 'goal'
+        ? <GoalMap g={g} key={g.goal ? g.goal.id : 'goal'} />
+        : <LifeGraph g={g} full start={q.get('n')} key={q.get('n') || 'map'} />}
       <section className="sect lm-you" aria-labelledby="lm-you-h">
         <h2 className="sect-t" id="lm-you-h">How you live</h2>
         <div className="sect-b lm-sum">

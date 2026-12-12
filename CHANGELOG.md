@@ -5,6 +5,19 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
 
 ## Unreleased
 
+- **The map makes sense at a glance: your path to your goal** (`components/peak/GoalMap.jsx`,
+  `goalView` and `routeEdges` in `peak/lifemodel.js`). The whole map (31 nodes, about 80 links)
+  was too much to read, and a goal such as a leaner body sat in the middle column. The default view
+  now cuts it down to the goal:
+  - **Columns:** the goal on the right, the parts of how you are that carry the most to it in the
+    middle, and the 5–6 habits that reach it most for you on the left, lever first.
+  - **Links:** only the ones along those routes, with thickness for how sure and how big each is.
+  - **A plain lead:** "Start with alcohol. It reaches work and career through your sleep."
+  - **What moves your goal most:** a ranked list; tap one for its chain of links with findings and
+    sources.
+  - **Where it shows:** Home has the compact view (top three). The map page has the goal picker
+    and a "Your goal / Whole map" switch; links naming a node open the whole map.
+
 - **The Peak System: set a goal and everything follows it.** The map page is now "The Peak System:
   how your whole life fits together, set around your goal". Home shows "Your Peak System" with your
   goal.

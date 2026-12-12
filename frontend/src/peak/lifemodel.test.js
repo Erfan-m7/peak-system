@@ -195,3 +195,29 @@ describe('set around a goal', () => {
   })
 })
 
+
+import { goalView, routeEdges } from './lifemodel.js'
+describe('the path to your goal', () => {
+  const VARIED = {food: 'ready', water: 'mid', smoke: 'never', drink: 'some', caf: 'am', move: 'sit', cardio: 'none', strength: 'none', sleep: '7', bedtime: 'same', stress: 'high', unwind: 'rare', phone: 'some', light: 'mid', people: 'rare', learn: 'week', purpose: 'some'}
+  it('cuts the map down to the habits and states that reach the goal, lever first', () => {
+    const g = lifeModel({life: VARIED, goal: 'fat'})
+    const v = goalView(g)
+    expect(v.goal.id).toBe('fat')
+    expect(v.habits[0].id).toBe(g.lever.id)
+    expect(v.habits.length).toBeLessThanOrEqual(6)
+    expect(v.states.map(n => n.id)).toEqual(expect.arrayContaining(['cravings']))
+    // every link shown joins two nodes on the view, and the whole view is far smaller than the map
+    const ids = new Set([...v.habits, ...v.states].map(n => n.id).concat('fat'))
+    for (const e of v.edges) { expect(ids.has(e.a)).toBe(true); expect(ids.has(e.b)).toBe(true) }
+    expect(v.edges.length).toBeLessThan(g.edges.length / 3)
+    // every habit shown has a way to the goal
+    for (const h of v.habits) expect(routeEdges(g, h.id).length).toBeGreaterThan(0)
+  })
+  it('gives the chain of links from a habit to the goal, in order', () => {
+    const g = lifeModel({life: VARIED, goal: 'work'})
+    const r = routeEdges(g, 'alcohol')
+    expect(r[0].a).toBe('alcohol')
+    expect(r[r.length - 1].b).toBe('work')
+    for (let i = 1; i < r.length; i++) expect(r[i].a).toBe(r[i - 1].b)
+  })
+})

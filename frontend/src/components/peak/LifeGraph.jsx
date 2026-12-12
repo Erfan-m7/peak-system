@@ -16,8 +16,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Icon from '../Icon.jsx'
 import { areaPath, ROUTES } from '../../lib/nav.js'
-import { LAYERS, SOURCES, SURE_WORD, SIZE_WORD, nodeLinks, pullLine, whatIf, chainsInto, betterAnswers, GOAL_IDS, GOAL_T } from '../../peak/lifemodel.js'
-import { person, setLife, setMapGoal } from '../../peak/engine/commands.js'
+import { LAYERS, SOURCES, SURE_WORD, SIZE_WORD, nodeLinks, pullLine, whatIf, chainsInto, betterAnswers } from '../../peak/lifemodel.js'
+import { person, setLife } from '../../peak/engine/commands.js'
 
 const W = 360, TOP = 22, ROW = 25, PH = 20
 const COL = {do: {x: 0, w: 106}, feel: {x: 134, w: 90}, life: {x: 256, w: 104}}
@@ -81,16 +81,6 @@ export default function LifeGraph({ g, full = false, start = null }) {
             <Link className="sy-link" to={ROUTES.life}>Open map</Link>
           </header>
         )}
-      {g.goal && (full
-        ? (
-          <div className="lg-goalset">
-            <span className="lg-sh">Your goal</span>
-            <div className="lg-wib" role="group" aria-label="Your goal">
-              {GOAL_IDS.map(id => <button key={id} type="button" className={'chip nocap' + (g.goal.id === id ? ' on' : '')} aria-pressed={g.goal.id === id} onClick={() => { setMapGoal(id); setSel(id) }}>{GOAL_T[id].charAt(0).toUpperCase() + GOAL_T[id].slice(1)}</button>)}
-            </div>
-          </div>
-        )
-        : <p className="lg-goal">Your goal: <b>{GOAL_T[g.goal.id]}</b> <Link to={`${ROUTES.life}?n=${g.goal.id}`}>Change</Link></p>)}
       {g.lever
         ? <p className="lg-lead"><b>Biggest lever: {byId[g.lever.id].s}{g.lever.said ? ` (${g.lever.said.toLowerCase()})` : g.lever.basis === 'logs' ? ' (from your logs)' : ''}.</b> {g.lever.why}</p>
         : <p className="lg-lead">How what you do reaches how you are and your life, from research.</p>}

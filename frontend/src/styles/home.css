@@ -402,3 +402,35 @@
 .lg-goalset .lg-sh{margin:0}
 .lg-n.target rect{stroke:#f5c84b;stroke-width:2.4}
 .lg-n.target text{fill:#fff}
+/* the path to your goal (GoalMap) */
+.gm{margin:0 0 24px}
+.gm-lead{margin:-2px 0 10px;font-size:15px;line-height:1.45;color:var(--label-2)}
+.gm-lead b{color:var(--label)}
+.gm-card{padding:12px 10px 10px}
+.gm-e{fill:none;stroke-opacity:.75}
+.gm-e.pos{stroke:#5fd4cf}
+.gm-e.neg{stroke:#ff8a6b}
+.gm-e.seen{stroke:#f5c84b}
+.gm-e.on{stroke-opacity:1}
+.gm-goal rect{fill:#f5c84b}
+.gm-goal text{fill:#2b2100;font-size:13px;font-weight:700;font-family:inherit}
+.gm-card .lg-n text{font-size:12px}
+.gm-sh{margin:14px 0 6px}
+.gm-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.gm-list>li{background:var(--surface);border-radius:16px}
+.gm-list>li>button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:none;border:0;font:inherit;color:var(--label);text-align:left;cursor:pointer}
+.gm-n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--surface-3);display:grid;place-items:center;font-size:13px;font-weight:700}
+.gm-m{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.gm-m b{font-size:16px;font-weight:600}
+.gm-m span{font-size:13px;color:var(--label-2)}
+.gm-tag{flex:none;font-size:11px;font-weight:700;letter-spacing:.02em;border-radius:8px;padding:3px 7px;background:var(--surface-3);color:var(--label-2);max-width:120px;text-align:center}
+.gm-tag.drag,.gm-tag.drag2{background:rgba(255,138,107,.18);color:#b13e1c}
+.gm-tag.help{background:rgba(63,201,195,.16);color:#0f7f79}
+.gm-tag.lever{background:#f5c84b;color:#3d2c00}
+.gm-chain{list-style:none;margin:0;padding:0 14px 14px 52px;display:flex;flex-direction:column;gap:10px}
+.gm-chain li{display:flex;flex-direction:column;gap:3px;font-size:14px;line-height:1.4}
+.gm-chain b{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:600}
+.gm-chain span{color:var(--label-2)}
+.gm-chain .lg-ev{margin:0}
+.gm-acts{flex-direction:row!important;gap:16px!important}
+.gm-acts a{color:var(--acc-text);text-decoration:none;font-weight:600;font-size:14px}

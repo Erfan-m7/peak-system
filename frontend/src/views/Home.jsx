@@ -1,7 +1,8 @@
 // Home: one thing at a time, with the water tracker under the greeting. People open the app for a few seconds, so the page answers one
 // question first, "what now?", with a single button, then what carries the day (your three),
 // then your protocols (peak/habit.js: up to three, each with today's step, one tap and days toward
-// automatic; and the next one your life map ranks first), then your
+// automatic; and the next one your life map ranks first), then your Peak System cut down to your
+// goal (GoalMap: what moves it most, in order), and below that, your
 // life map (peak/lifemodel.js): what you do, how you are and your life, from research, with you
 // over it. The step on now says which parts of life it feeds. In the evening the first card is a
 // two-tap check-in instead. No grades: a week of dots says more than "Fair".
@@ -17,7 +18,7 @@ import { vRunModel, actTick } from '../peak/run.js'
 import { lifeGraph, phaseOf, greeting, lastNight } from '../peak/domains.js'
 import ProtocolsCard from '../components/peak/ProtocolsCard.jsx'
 import { stepFeeds } from '../peak/lifemodel.js'
-import LifeGraph from '../components/peak/LifeGraph.jsx'
+import GoalMap from '../components/peak/GoalMap.jsx'
 import { FIELDS } from '../peak/store.js'
 import { ROUTES, go } from '../lib/nav.js'
 import '../styles/today.css'
@@ -96,7 +97,7 @@ export default function Home() {
       <Now m={m} phase={phase} g={g} />
       <Three m={m} />
       <ProtocolsCard k={m.k} />
-      <LifeGraph g={g} />
+      <GoalMap g={g} compact />
     </>
   )
 }

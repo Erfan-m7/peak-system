@@ -439,6 +439,8 @@ export function pullLine(n) {
 // (caffeine in the morning keeps the focus and drops the cost to sleep)
 const IMPROVE = {alcohol: 'less', smoke: 'less', screens: 'less', stress: 'less', caffeine: 'time'}
 const wOf = e => (SURE_W[e.sure] || 0.5) * (SIZE_W[e.size] || 0.6)
+/** How much a link carries: how sure the research is × how big the effect is. */
+export const linkWeight = e => wOf(e)
 export const AMOUNT_WORD = x => (x >= 0.67 ? 'a lot' : x >= 0.34 ? 'clearly' : 'a little')
 
 /** The best answer to a habit's question, and the one a step better than theirs. */
@@ -540,3 +542,40 @@ export function stepFeeds(g, x) {
 export const pullOf = (q, v) => (PULL[q] && v in PULL[q] ? PULL[q][v] : 0)
 /** The words of one answer: answerText('sleep', '7') → '7–8 h'. */
 export const answerText = (q, v) => answerT(q, v)
+
+/* ---------- the path to your goal: the map, cut down to what matters for it ---------- */
+
+/** The map cut down to your goal: the habits that reach it most for you (by how strongly they
+    reach it, more for the ones pulling the wrong way, the lever always in), the parts of how you
+    are they reach it through, and only the links along those routes. For the goal view, where the
+    whole map is too much to read.
+    → {goal, habits: [node], states: [node], edges: [edge], lever} | null */
+export function goalView(g, {habits = 6, states = 4} = {}) {
+  const target = g.goal && g.goal.id
+  const G = target && g.nodes.find(n => n.id === target)
+  if (!G) return null
+  const lever = g.lever && g.lever.id
+  // the habits: what you do, ranked by how strongly it reaches the goal for you
+  const weight = n => (n.toGoal || 0) * (1 + Math.max(0, -n.pull) + (n.logs ? 0.75 : 0)) + (n.id === lever ? 100 : 0)
+  const H = g.nodes.filter(n => n.layer === 'do' && n.toGoal > 0).sort((a, b) => weight(b) - weight(a)).slice(0, habits)
+  // the states: the parts of how you are (and of your life) the habits' best routes pass through,
+  // and the ones that feed the goal directly, strongest first
+  const onRoute = new Set(H.flatMap(n => (n.goalVia || []).slice(1, -1)))
+  if (lever) { const L = g.nodes.find(n => n.id === lever); if (L && L.layer !== 'do') onRoute.add(L.id); for (const id of (L && L.goalVia) || []) if (id !== lever && id !== target) onRoute.add(id) }
+  const S = g.nodes.filter(n => n.layer !== 'do' && n.id !== target && (onRoute.has(n.id) || g.edges.some(e => e.a === n.id && e.b === target && e.sure !== 'reasoned')))
+    .sort((a, b) => (onRoute.has(b.id) - onRoute.has(a.id)) || ((b.toGoal || 0) - (a.toGoal || 0))).slice(0, Math.max(states, [...onRoute].length))
+  const on = new Set([...H, ...S].map(n => n.id).concat(target))
+  const sIds = new Set(S.map(n => n.id))
+  // the links: a habit's links into the states or the goal, the states' links on toward the goal
+  const edges = g.edges.filter(e => on.has(e.a) && on.has(e.b) && e.b !== e.a && (
+    (H.some(n => n.id === e.a) && (sIds.has(e.b) || e.b === target)) ||
+    (sIds.has(e.a) && (e.b === target || (sIds.has(e.b) && (g.nodes.find(n => n.id === e.b).toGoal || 0) > 0)))))
+  return {goal: G, habits: H, states: S, edges, lever}
+}
+
+/** The links along a node's best route to the goal, in order: [edge] (empty when it has none). */
+export function routeEdges(g, id) {
+  const n = g.nodes.find(x => x.id === id)
+  const via = (n && n.goalVia) || []
+  return via.slice(1).map((b, i) => g.edges.find(e => e.a === via[i] && e.b === b)).filter(Boolean)
+}
