@@ -1,7 +1,7 @@
 // Home: one thing at a time, with the water tracker under the greeting. People open the app for a few seconds, so the page answers one
 // question first, "what now?", with a single button, then what carries the day (your three),
-// then the one habit worth working on this week and why (from your own logs), then each part
-// of your life as a calm row with its last seven days. In the evening the first card is a
+// then the one habit worth working on this week and why (from your own logs), then your life as
+// a graph: the main areas, what each holds today, and how they connect. In the evening the first card is a
 // two-tap check-in instead. No grades: a week of dots says more than "Fair".
 // Models: run.js vRunModel (the day), peak/domains.js (the focus and the rows).
 import { Link } from 'react-router-dom'
@@ -12,7 +12,8 @@ import { Three } from './Today.jsx'
 import WaterStrip from '../components/peak/WaterStrip.jsx'
 import { usePeak, state, L, setL, save, nums, key, nice, fromKey } from '../peak/core.js'
 import { vRunModel, actTick } from '../peak/run.js'
-import { homeDomains, weekFocus, phaseOf, greeting, lastNight } from '../peak/domains.js'
+import { lifeGraph, weekFocus, phaseOf, greeting, lastNight } from '../peak/domains.js'
+import LifeGraph from '../components/peak/LifeGraph.jsx'
 import { FIELDS } from '../peak/store.js'
 import { ROUTES, areaPath, go } from '../lib/nav.js'
 import '../styles/today.css'
@@ -98,32 +99,6 @@ function Focus({ f }) {
   )
 }
 
-// each part of life as a quiet row: what it is measured on, and its week
-function Life({ list }) {
-  return (
-    <section className="hm-life" aria-labelledby="hm-life-h">
-      <header className="hm-lifeh">
-        <h2 id="hm-life-h">Your life</h2>
-        <Link className="sy-link" to={ROUTES.areas}>All</Link>
-      </header>
-      <ul>
-        {list.map(d => (
-          <li key={d.id}>
-            <Link to={areaPath(d.id)} className="hm-row">
-              <span className="hm-rowi" aria-hidden="true"><Icon name={d.id === 'energy' ? 'bolt' : d.id} /></span>
-              <span className="hm-rowm">
-                <span className="hm-rowt">{d.t}</span>
-                <span className={'hm-rows' + (d.pull ? ' pull' : '')}>{d.pull ? d.pull.t : d.short}</span>
-              </span>
-              <Dots days={d.days} label={`${d.t}, last 7 days`} />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
-}
-
 export default function Home() {
   usePeak()
   useArrive()
@@ -141,7 +116,7 @@ export default function Home() {
       <Now m={m} phase={phase} />
       <Three m={m} />
       <Focus f={weekFocus()} />
-      <Life list={homeDomains()} />
+      <LifeGraph g={lifeGraph(m.k, {items: m.R.items, links: m.R.p.links})} />
     </>
   )
 }

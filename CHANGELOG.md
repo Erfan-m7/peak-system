@@ -5,6 +5,15 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
 
 ## Unreleased
 
+- **Your life as a graph** on Home (`components/peak/LifeGraph.jsx`, `lifeGraph` in
+  `peak/domains.js`). The main areas are large nodes, the first goal's area at the centre; around
+  each, small nodes for what it holds today: its planned steps (filled once done), what it tracks,
+  and for Career your dated goals. Links between areas say why they are joined: lined up today
+  (Training and Food around the session), from your logs (late nights and Energy and mood), or
+  how the goal areas serve each other (Learning and Focus serve Career). Tap an area to ring it:
+  what is not connected fades, and the panel below lists each link with its reason, today's steps,
+  the goals, and a way into the area. The layout is a small force simulation, the same every time.
+
 - **Every step says which part of your life it serves.** Your three, the timeline and Home's Now
   card show the step's category with its time ("Career · 11:30 am", "Learning · 9:00 pm",
   "Training · 5:30 pm"). The career goal's step is named after the goal itself where you gave one

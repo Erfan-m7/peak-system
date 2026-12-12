@@ -201,3 +201,45 @@
 .co-more{display:inline-block;margin-top:10px;font-size:15px;color:var(--acc-text);text-decoration:none}
 .hm-water{margin:0 0 16px}
 .hm-water .td-water{margin:0}
+
+/* ---------------------------------------------- your life, as a graph (LifeGraph.jsx) -- */
+.lg{margin:0 0 24px}
+.lg-card{background:#1f2a30;border-radius:24px;padding:8px 8px 10px;overflow:hidden}
+.lg-card svg{display:block;width:100%;height:auto;touch-action:manipulation}
+.lg-e{stroke:#5fd4cf;stroke-opacity:.35;stroke-width:1.4}
+.lg-e.align{stroke:#f5c84b;stroke-opacity:.55;stroke-width:1.8}
+.lg-e.log{stroke:#ff9f6e;stroke-opacity:.5;stroke-dasharray:4 3}
+.lg-e.on{stroke-opacity:.95;stroke-width:2.2}
+.lg-e.dim{stroke-opacity:.12}
+.lg-ie{stroke:#5fd4cf;stroke-opacity:.18;stroke-width:1}
+.lg-ie.on{stroke-opacity:.5}
+.lg-i{fill:#3fc9c3;transition:opacity .2s}
+.lg-i:not(.done){fill:#1f2a30;stroke:#3fc9c3;stroke-width:1.4}
+.lg-i.goal{fill:#f5c84b;stroke:none}
+.lg-i.kpi{fill:#8fe9e4;stroke:none}
+.lg-i.dim{opacity:.3}
+.lg-a{cursor:pointer;transition:opacity .2s}
+.lg-a.dim{opacity:.4}
+.lg-ac{fill:#9ff0eb}
+.lg-a.sel .lg-ac{fill:#c9faf6}
+.lg-ring{fill:none;stroke:#f5c84b;stroke-width:4}
+.lg-a text{fill:#14323a;font-weight:700;font-family:inherit;pointer-events:none}
+.lg-a:focus-visible .lg-ac{stroke:#fff;stroke-width:2}
+.lg-key{display:flex;flex-wrap:wrap;gap:4px 14px;padding:4px 10px 2px;font-size:11px;color:#b9cfd0}
+.lg-key i{display:inline-block;width:14px;height:0;border-top:2px solid;margin-right:6px;vertical-align:middle}
+.lg-key .k-al{border-color:#f5c84b}
+.lg-key .k-lg{border-color:#ff9f6e;border-top-style:dashed}
+.lg-key .k-sv{border-color:#5fd4cf}
+.lg-panel{background:var(--surface);border-radius:20px;padding:16px 18px;margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.lg-ph{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.lg-pt{font-size:19px;font-weight:700;letter-spacing:-.018em}
+.lg-pw{font-size:14px;font-weight:600;color:var(--acc-text)}
+.lg-pb{margin:0;font-size:14px;color:var(--label-2)}
+.lg-pl{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.lg-pl button{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;background:var(--surface-2);border:0;border-radius:14px;padding:10px 12px;font:inherit;color:var(--label);cursor:pointer}
+.lg-pl b{font-size:14px;font-weight:600}
+.lg-pl span{font-size:13px;color:var(--label-2);line-height:1.35}
+.lg-pi{margin:0;font-size:13px;color:var(--label-2);line-height:1.45}
+.lg-open{display:inline-flex;align-items:center;gap:2px;align-self:flex-start;font-size:15px;color:var(--acc-text);text-decoration:none;margin-top:2px}
+.lg-pi b{color:var(--label);font-weight:600;margin-right:6px}
+.lg-pi ul{margin:4px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:3px}

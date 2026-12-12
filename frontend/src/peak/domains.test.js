@@ -138,3 +138,24 @@ describe('how the coach built today', () => {
     expect(b.links.find(l => l.to === 'dinner').t).toMatch(/recovery meal/)
   })
 })
+
+describe('your life as a graph', () => {
+  it('has the main areas, what each holds, and links that come from the plan, the logs and the goals', async () => {
+    const { lifeGraph } = await import('./domains.js')
+    const { dayRun } = await import('./run.js')
+    const { nums } = await import('./core.js')
+    const R = dayRun(nums(), runKey())
+    const g = lifeGraph(runKey(), {items: R.items, links: R.p.links})
+    const areas = g.nodes.filter(n => n.kind === 'area').map(n => n.id)
+    expect(areas[0]).toBe('career')
+    expect(areas).toEqual(expect.arrayContaining(['energy', 'train', 'fuel', 'sleep', 'learning']))
+    expect(g.nodes.filter(n => n.goal && n.area === 'career').length).toBe(5)
+    expect(g.links).toEqual(expect.arrayContaining([
+      expect.objectContaining({kind: 'align', t: expect.stringMatching(/fuel for training/)}),
+      expect.objectContaining({kind: 'log', b: 'energy'}),
+      expect.objectContaining({kind: 'serves', a: 'learning', b: 'career'}),
+    ]))
+    // every link joins two areas that are on the graph
+    for (const l of g.links) { expect(areas).toContain(l.a); expect(areas).toContain(l.b) }
+  })
+})

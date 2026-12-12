@@ -386,3 +386,59 @@ export function domainDays(id, e = runKey()) {
   }
   return days(e, 7).reverse().map(k => ({k, ok: f(k)}))
 }
+
+/* ---------- your life as a graph ---------- */
+
+// how the goal areas lean on each other, where no link in the logs says more
+const SERVES = {learning: 'career', focus: 'career', ai: 'career', sleep: 'energy', fuel: 'train', train: 'energy'}
+const SERVES_T = {
+  learning: 'Study builds the skills your career goal needs', focus: 'Deep work is where the career work gets done', ai: 'Building with AI is part of the skill set',
+  sleep: 'Sleep sets how much energy you start the day with', fuel: 'Food fuels and repairs what training asks', train: 'Training lifts energy and mood',
+}
+
+/** Your life as nodes and links, for Home: the main areas (r by how central they are to your
+    goals), around each the small things it holds today (its planned steps, done or not, its tracked
+    numbers, and for Career your dated goals), and links between areas from today's alignments,
+    the links in your logs and how the goal areas serve each other.
+    → {nodes: [{id, kind: 'area' | 'item', area, t, r, done?}], links: [{a, b, kind: 'align' | 'log' | 'serves', t}]} */
+export function lifeGraph(k = runKey(), plan = null) {
+  const list = homeDomains(k), ids = list.map(d => d.id)
+  const who = person(), goals = who && Array.isArray(who.objectives) ? who.objectives : []
+  const goalAreas = new Set(goals.flatMap(g => FOR_GOAL[g] || []))
+  const nodes = list.map((d, i) => ({id: d.id, kind: 'area', area: d.id, t: d.t, r: i === 0 ? 30 : goalAreas.has(d.id) ? 24 : d.id === 'energy' ? 22 : 17, word: d.word, basis: d.basis}))
+  const add = (area, t, extra = {}) => { if (ids.includes(area)) nodes.push(Object.assign({id: `${area}:${nodes.length}`, kind: 'item', area, t, r: 4}, extra)) }
+  // today's planned steps, under the area they belong to
+  const AREA_OF = {focus: 'focus', fuel: 'fuel', train: 'train', sleep: 'sleep', career: 'career', learning: 'learning', ai: 'ai', direction: 'career', week: 'career'}
+  for (const x of (plan && plan.items) || []) {
+    if (x.quiet) continue
+    const a = x.id === 'read' ? 'learning' : AREA_OF[x.show || x.area] || x.area
+    add(a, x.label, {done: x.st === 'd', r: 5})
+  }
+  // what each area tracks this week
+  for (const r of kpiWeekModel().rows) { const a = listArea(r.id); if (a) add(a, r.t, {r: 3.5, kpi: true}) }
+  // your dated goals sit with Career
+  const dir = engineConfigGoals()
+  for (const g of dir) add('career', g, {r: 6, goal: true})
+  // links between areas
+  const links = [], seen = new Set()
+  const link = (a, b, kind, t) => {
+    if (!ids.includes(a) || !ids.includes(b) || a === b) return
+    const key2 = [a, b].sort().join('|')
+    if (seen.has(key2)) return
+    seen.add(key2); links.push({a, b, kind, t})
+  }
+  for (const l of (plan && plan.links) || []) {
+    const A = {train: 'train', dinner: 'fuel', lunch: 'fuel', snack: 'fuel', snack2: 'fuel', breakfast: 'fuel', pre: 'fuel', read: 'learning'}
+    link(A[l.from] || l.from, A[l.to] || l.to, 'align', l.t)
+  }
+  for (const id of ids) for (const mv of domainMoves(id, k)) link(mv.to, id, 'log', mv.txt)
+  for (const [a, b] of Object.entries(SERVES)) link(a, b, 'serves', SERVES_T[a])
+  return {nodes, links}
+}
+// the dated goals of the running plan (Direction), stretch ones last
+function engineConfigGoals() {
+  try {
+    const c = state.engine && state.engine.config, d = c && c.areas && c.areas.direction
+    return (d && Array.isArray(d.goals) ? d.goals : []).filter(g => g && g.t).sort((a, b) => Number(!!a.stretch) - Number(!!b.stretch)).map(g => g.t)
+  } catch { return [] }
+}
