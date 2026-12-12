@@ -22,6 +22,7 @@ import { vAskModel, actAskForecast, actAskClear, forecastExamples } from '../pea
 import { readQuestion, asksAnything } from '../peak/engine/scenario.js'
 import { COACH_QS, questionOf, coachAnswer, actCoachQ, mapQuestion } from '../peak/coachq.js'
 import { weekFocus } from '../peak/domains.js'
+import { habitModel } from '../peak/habit.js'
 import { dayBuild } from '../peak/daybuild.js'
 import { runKey } from '../peak/run.js'
 import { ROUTES } from '../lib/nav.js'
@@ -90,7 +91,7 @@ export default function Coach() {
   const state = usePeak()
   useArrive()
   if (!state.setup) return <Setup />
-  const m = mentorHomeModel(), am = askModel(), a = vAskModel(), f = weekFocus(), b = dayBuild(runKey())
+  const m = mentorHomeModel(), am = askModel(), a = vAskModel(), f = weekFocus(), b = dayBuild(runKey()), h = habitModel()
   const turns = am.can ? am.turns : (am.recorded || [])
   const r = ui.coachQ ? coachAnswer(ui.coachQ) : null
   return (
@@ -120,11 +121,16 @@ export default function Coach() {
               <div id="waiting"><Proposal c={c} compact /></div>
             </Says>
           ))}
-          <Says label="This week">
-            <span className="co-kicker">This week</span>
-            {f
-              ? <><p><b>{f.t}.</b> {f.why} That is the one thing I would work on.</p>{f.node && <Link className="co-more" to={`${ROUTES.life}?n=${f.node}`}>See it on your map ›</Link>}</>
-              : <p>Nothing in your logs is pulling you down this week. Keep the plan as it is.</p>}
+          <Says label="Your habit">
+            <span className="co-kicker">Your habit</span>
+            {h.active
+              ? <><p>{h.soon
+                  ? <><b>Starts tomorrow: {h.todayT.charAt(0).toLowerCase() + h.todayT.slice(1)}.</b> </>
+                  : <><b>{h.todayT}{h.ramp ? ' today' : ''}.</b> Day {h.day}: {h.kept} kept{h.missed ? `, ${h.missed} missed, which doesn’t set you back` : ''}. </>}
+                {h.ramp ? `You reach ${h.ramp.goal} by ${h.ramp.by}, 15 minutes at a time.` : `About ${Math.max(0, h.of - h.kept)} more days and it should run on its own.`}</p><Link className="co-more" to={ROUTES.habit}>Your habit ›</Link></>
+              : h.suggest
+                ? <><p>I’d build one habit next: <b>{h.suggest.t}</b>. {f ? f.why : ''}</p><Link className="co-more" to={ROUTES.habit}>Start it ›</Link></>
+                : <><p>Pick one habit to build, step by step.</p><Link className="co-more" to={ROUTES.habit}>Choose a habit ›</Link></>}
           </Says>
 
           {b && (

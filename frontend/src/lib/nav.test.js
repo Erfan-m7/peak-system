@@ -8,7 +8,7 @@ beforeEach(() => { navigate.mockClear(); setNav(navigate); takeArrive(); delete 
 describe('ROUTES', () => {
   it('puts every page under one of the three tabs', () => {
     expect(ROUTES).toEqual({
-      home: '/home', today: '/today', areas: '/domains', life: '/life',
+      home: '/home', today: '/today', areas: '/domains', life: '/life', habit: '/habit',
       gym: '/gym', workout: '/gym/workout',
       mentor: '/coach', profile: '/coach/answers', playbook: '/coach/ideas', character: '/coach/identity',
       protocol: '/coach/evidence', know: '/coach/evidence/claims', verdicts: '/coach/evidence/claims',
@@ -85,7 +85,7 @@ describe('routeId', () => {
 
 describe('tabOf', () => {
   it('knows the tab of every route', () => {
-    for (const p of ['/home', '/today', '/domains', '/gym', '/gym/workout', '/area/sleep', '/life']) expect(tabOf(p)).toBe('home')
+    for (const p of ['/home', '/today', '/domains', '/gym', '/gym/workout', '/area/sleep', '/life', '/habit']) expect(tabOf(p)).toBe('home')
     for (const p of ['/coach', '/coach/answers', '/coach/ideas', '/coach/identity', '/coach/evidence', '/coach/evidence/claims', '/coach/plan', '/coach/forecast', '/coach/']) expect(tabOf(p)).toBe('mentor')
     for (const p of ['/progress', '/progress/overall']) expect(tabOf(p)).toBe('progress')
   })

@@ -1,6 +1,7 @@
 // Home: one thing at a time, with the water tracker under the greeting. People open the app for a few seconds, so the page answers one
 // question first, "what now?", with a single button, then what carries the day (your three),
-// then the one habit worth working on this week (the life map's biggest lever) and why, then your
+// then the habit you're building (peak/habit.js: today's step, one tap, days toward automatic; with
+// none, the one your life map suggests), then your
 // life map (peak/lifemodel.js): what you do, how you are and your life, from research, with you
 // over it. The step on now says which parts of life it feeds. In the evening the first card is a
 // two-tap check-in instead. No grades: a week of dots says more than "Fair".
@@ -11,27 +12,18 @@ import Setup from '../components/peak/Setup.jsx'
 import { useArrive } from '../components/peak/Shared.jsx'
 import { Three } from './Today.jsx'
 import WaterStrip from '../components/peak/WaterStrip.jsx'
-import { usePeak, state, L, setL, save, nums, key, nice, fromKey } from '../peak/core.js'
+import { usePeak, state, L, setL, save, nums, key, nice } from '../peak/core.js'
 import { vRunModel, actTick } from '../peak/run.js'
-import { lifeGraph, weekFocus, phaseOf, greeting, lastNight } from '../peak/domains.js'
+import { lifeGraph, phaseOf, greeting, lastNight } from '../peak/domains.js'
+import HabitCard from '../components/peak/HabitCard.jsx'
 import { stepFeeds } from '../peak/lifemodel.js'
 import LifeGraph from '../components/peak/LifeGraph.jsx'
 import { FIELDS } from '../peak/store.js'
-import { ROUTES, areaPath, go } from '../lib/nav.js'
+import { ROUTES, go } from '../lib/nav.js'
 import '../styles/today.css'
 import '../styles/home.css'
 
-const DAY = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 const list3 = a => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0] || '')
-
-// seven days as dots, oldest first: kept, missed, or nothing logged
-function Dots({ days, label }) {
-  return (
-    <span className="hm-dots" role="img" aria-label={label}>
-      {days.map(d => <span key={d.k} className={'hm-dot ' + (d.ok === true ? 'y' : d.ok === false ? 'n' : 'o')} />)}
-    </span>
-  )
-}
 
 // one answer a tap, as equal segments on one row
 function Scale({ f, k, label }) {
@@ -86,25 +78,6 @@ function Now({ m, phase, g }) {
   )
 }
 
-// the one habit to work on this week, and why
-function Focus({ f }) {
-  if (!f) return null
-  const first = f.days ? fromKey(f.days[0].k).getDay() : 0
-  return (
-    <Link className="hm-focus" to={f.node ? `${ROUTES.life}?n=${f.node}` : areaPath(f.to)}>
-      <span className="hm-eyebrow">This week’s focus</span>
-      <span className="hm-focust">{f.t}</span>
-      <span className="hm-focusw">{f.why}</span>
-      {f.days && (
-        <span className="hm-focusd">
-          <Dots days={f.days} label={`Last 7 days: kept on ${f.days.filter(d => d.ok === true).length}`} />
-          <span className="hm-dayl" aria-hidden="true">{f.days.map((d, i) => <span key={d.k}>{DAY[(first + i) % 7]}</span>)}</span>
-        </span>
-      )}
-    </Link>
-  )
-}
-
 export default function Home() {
   usePeak()
   useArrive()
@@ -122,7 +95,7 @@ export default function Home() {
       {m.water && <div className="hm-water"><WaterStrip k={m.k} /></div>}
       <Now m={m} phase={phase} g={g} />
       <Three m={m} />
-      <Focus f={weekFocus()} />
+      <HabitCard k={m.k} />
       <LifeGraph g={g} />
     </>
   )

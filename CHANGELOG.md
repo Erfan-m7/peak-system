@@ -5,6 +5,25 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
 
 ## Unreleased
 
+- **A habit builder replaces "This week's focus"** (`peak/habit.js`, `HabitCard`,
+  `views/Habit.jsx`, `/habit`).
+  - **One habit at a time:** a preset (wake up at 5 am, in bed by, phone out of the bedroom, 10
+    minutes outside, a walk after lunch, cook dinner, no caffeine after 1 pm and more) or your own.
+  - **A plan for each:** a "when, then what" cue.
+  - **Ramped sleep times:** a wake or bed time is reached 15 minutes every two days. A wake habit
+    begun after the morning's alarm starts tomorrow, and says the bedtime it needs.
+  - **Marking days:** wake and bed habits fill in from the sleep log (within 15 or 30 minutes);
+    others are one tap. Days kept count toward ~66, and a miss never resets.
+  - **Suggested from the map:** with no habit, Home offers the life map's lever as a habit. The
+    Coach's note is about the habit.
+  - Stored as `person.build`.
+  - The sample person is ten days into "In bed by 11:00 pm".
+- **Regular sleep times on the life map**: a new habit, "Sleep times", with its own question
+  (bedtime from night to night). It has links to health (Windred 2024), sleep and grades
+  (Phillips 2017), mental health (Fang 2021) and body fat (Roenneberg 2012). Sleep length's link
+  to health is now the RAND figure. "In bed on time" in the logs measures it.
+- **The logs' pull scales with how much they show**: three quarters of a step at 8 nights or more.
+
 - **The life map is the backbone of the app.**
   - The map itself:
     - **What if:** pick a habit to improve and see which parts of life move, how much (relative

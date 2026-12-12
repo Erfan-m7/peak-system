@@ -77,6 +77,9 @@ export const SOURCES = {
   spiegel1999: {cite: 'Spiegel et al. 1999, Lancet', what: 'Lab trial, 11 young men', url: 'https://pubmed.ncbi.nlm.nih.gov/10543671/'},
   newbury2021: {cite: 'Newbury et al. 2021, Psychological Bulletin', what: 'Meta-analysis of sleep-loss experiments', url: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8893218/'},
   windred2024: {cite: 'Windred et al. 2024, Sleep', what: 'UK Biobank, 60,977 adults', url: 'https://pubmed.ncbi.nlm.nih.gov/37995126/'},
+  phillips2017: {cite: 'Phillips et al. 2017, Scientific Reports', what: '61 students, 30 days of sleep diaries', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5468315'},
+  fang2021: {cite: 'Fang et al. 2021, npj Digital Medicine', what: '2,115 doctors in training, wearables', url: 'https://www.nature.com/articles/s41746-021-00400-z'},
+  roenneberg2012: {cite: 'Roenneberg et al. 2012, Current Biology', what: 'About 65,000 Europeans', url: 'https://pubmed.ncbi.nlm.nih.gov/22578422/'},
   hafner2017: {cite: 'Hafner et al. 2017, RAND Europe', what: 'Five-country economic study', url: 'https://www.rand.org/pubs/research_reports/RR1791.html'},
   gordonchen2014: {cite: 'Gordon & Chen 2014, Soc Psych Pers Science', what: 'Diary and lab studies of couples', url: 'https://news.berkeley.edu/2013/07/08/sleep-fights/'},
   // stress and rest
@@ -117,6 +120,7 @@ export const NODES = [
   {id: 'smoke', layer: 'do', s: 'Smoking', t: 'Smoking or vaping', area: 'limits', habit: 'smoke'},
   {id: 'caffeine', layer: 'do', s: 'Caffeine', t: 'Caffeine', area: 'focus', habit: 'caf'},
   {id: 'screens', layer: 'do', s: 'Screens', t: 'Phone and screens', area: 'sleep', habit: 'phone'},
+  {id: 'regular', layer: 'do', s: 'Sleep times', t: 'Regular sleep times: the same bedtime most nights', area: 'sleep', habit: 'bedtime'},
   {id: 'light', layer: 'do', s: 'Outdoors', t: 'Daylight and nature', area: 'leisure', habit: 'light'},
   {id: 'unwind', layer: 'do', s: 'Switching off', t: 'Switching off: rest, meditation, hobbies', area: 'mood', habit: 'unwind'},
   {id: 'people', layer: 'do', s: 'People', t: 'Time with people', area: 'people', habit: 'people'},
@@ -213,9 +217,15 @@ export const EDGES = [
   E('sleep', 'metabolic', 1, 'moderate', 'medium', ['spiegel1999'], 'Six nights of 4 hours lowered glucose tolerance and insulin release by about 30%, like ageing.'),
   E('sleep', 'muscle', 1, 'moderate', 'medium', ['lamon2021', 'leproult2011'], 'One night without sleep cut muscle building by 18%; a week of 5-hour nights lowered testosterone 10–15%.'),
   E('sleep', 'brain', 1, 'strong', 'small', ['newbury2021'], 'Sleep after studying holds on to what you learned; losing that night costs recall.'),
-  E('sleep', 'health', 1, 'moderate', 'medium', ['windred2024'], 'Regular sleep times went with a 20–48% lower risk of death, a stronger sign than sleep length.'),
+  E('sleep', 'health', 1, 'moderate', 'small', ['hafner2017'], 'People sleeping under 6 hours had a 13% higher risk of death than those sleeping 7 or more.'),
   E('sleep', 'work', 1, 'moderate', 'medium', ['hafner2017'], 'Short sleep costs the US about 1.2 million working days a year, through absence and working below par.'),
   E('sleep', 'relations', 1, 'emerging', 'small', ['gordonchen2014'], 'After poor nights couples fought more and read each other’s feelings less well.'),
+  // regular sleep times
+  E('regular', 'health', 1, 'moderate', 'medium', ['windred2024'], 'Regular sleep times went with a 20–48% lower risk of death, a stronger sign than sleep length.'),
+  E('regular', 'sleep', 1, 'moderate', 'medium', ['phillips2017'], 'Irregular sleepers had body clocks running later (melatonin rose later) and dimmer days.'),
+  E('regular', 'mental', 1, 'moderate', 'small', ['fang2021'], 'Bedtimes and wake times that varied from day to day went with more depressive symptoms, about as much as short sleep did.'),
+  E('regular', 'brain', 1, 'moderate', 'small', ['phillips2017'], 'Students with more regular sleep got better grades (r = 0.37).'),
+  E('regular', 'fat', -1, 'moderate', 'small', ['roenneberg2012'], 'Each hour of gap between workday and weekend sleep times went with a higher BMI.'),
   // stress
   E('stress', 'sleep', -1, 'moderate', 'medium', ['linton2004'], 'A stressful job doubled the odds of developing sleep problems within a year.'),
   E('stress', 'health', -1, 'moderate', 'small', ['kivimaki2012'], 'Job strain raised the risk of heart disease by 23% across 197,000 workers.'),
@@ -263,6 +273,7 @@ const PULL = {
   cardio: {none: -1, some: 0, often: 1},
   strength: {none: -1, some: 0, often: 1},
   sleep: {u6: -2, 6: -1, 7: 0, 8: 1},
+  bedtime: {same: 1, some: 0, varies: -1},
   stress: {low: 1, some: 0, high: -2},
   unwind: {rare: -1, some: 0, most: 1},
   phone: {rare: 1, some: 0, most: -1},
@@ -276,7 +287,7 @@ const OFF_UNLESS_SAID = new Set(['smoke'])
 
 // what each goal makes matter more, by node
 const GOAL_NODES = {
-  career: ['work', 'focus'], mind: ['brain', 'focus'], sleep: ['sleep'], mood: ['mood', 'mental'], social: ['relations'],
+  career: ['work', 'focus'], mind: ['brain', 'focus'], sleep: ['sleep', 'regular'], mood: ['mood', 'mental'], social: ['relations'],
   fitness: ['fitness', 'health', 'energy'], lean: ['fat', 'cravings'], muscle: ['muscle'], strength: ['muscle'],
 }
 
@@ -305,8 +316,8 @@ export function lifeModel({life = {}, goals = [], seen = []} = {}) {
   const edges = EDGES.filter(e => on.has(e.a) && on.has(e.b)).map(e => Object.assign({}, e))
   for (const s of seen) {
     const e = edges.find(x => x.a === s.a && x.b === s.b)
-    if (e) { if (!e.seen) e.seen = s.txt; continue }
-    if (on.has(s.a) && on.has(s.b)) edges.push({a: s.a, b: s.b, sign: s.sign || 1, sure: 'yours', size: null, src: [], t: 'Not one of the research links, but your own logs show it.', seen: s.txt})
+    if (e) { if (!e.seen) { e.seen = s.txt; e.seenN = s.n || 0 } continue }
+    if (on.has(s.a) && on.has(s.b)) edges.push({a: s.a, b: s.b, sign: s.sign || 1, sure: 'yours', size: null, src: [], t: 'Not one of the research links, but your own logs show it.', seen: s.txt, seenN: s.n || 0})
   }
   for (const e of edges) { e.help = helps(e); e.verb = verbOf(e) }
   // reach: how much a node matters, itself and through what it feeds, two steps on
@@ -322,7 +333,9 @@ export function lifeModel({life = {}, goals = [], seen = []} = {}) {
     const own = edges.filter(e => e.a === n.id && e.seen).length
     // the answer's pull, or, where the answer looks fine but the logs show the habit pulling the
     // wrong way, a pull from the logs
-    const drag = n.pull < 0 ? -n.pull : own > 0 ? 0.75 : 0
+    // (as strong as the logs are: three quarters of a step at 8 times or more)
+    const logN = Math.max(0, ...edges.filter(e => e.a === n.id && e.seen).map(e => e.seenN || 8))
+    const drag = n.pull < 0 ? -n.pull : own > 0 ? 0.75 * Math.min(1, logN / 8) : 0
     if (!drag) continue
     const score = drag * reach(n.id) * (1 + own)
     if (!lever || score > lever.score) lever = {id: n.id, score, basis: n.pull < 0 ? 'answer' : 'logs'}
@@ -454,7 +467,7 @@ export function habitCounts(g) {
 
 const STEP_ID = {
   read: 'learn', study: 'learn', train: 'strength', cardio: 'cardio', out: 'light', walk: 'move', social: 'people', water: 'water',
-  breakfast: 'food', lunch: 'food', dinner: 'food', snack: 'food', snack2: 'food', pre: 'food', wind: 'sleep', bed: 'sleep', sleep: 'sleep',
+  breakfast: 'food', lunch: 'food', dinner: 'food', snack: 'food', snack2: 'food', pre: 'food', wind: 'sleep', bed: 'regular', sleep: 'sleep',
 }
 const STEP_AREA = {fuel: 'food', train: 'strength', sleep: 'sleep', learning: 'learn', ai: 'learn', people: 'people', mood: 'unwind', leisure: 'light', career: 'work', direction: 'work', focus: 'work', week: 'work'}
 /** The node of the map a step of the day belongs to, or null. */

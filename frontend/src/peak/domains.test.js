@@ -115,8 +115,8 @@ describe('the week’s focus and each domain’s week', () => {
   it('picks the one habit that lowered a domain’s own outcome and slipped lately, and says why', () => {
     const f = weekFocus()
     // the map's lever is sleep; of the levers that measure it, the logs say most about late nights
-    expect(f).toMatchObject({lv: 'bed', node: 'sleep', t: 'Be in bed by 11:00 pm', to: 'sleep'})
-    expect(f.why).toMatch(/^Sleep is your biggest lever\. Your answer looks fine, but your logs show it pulling the wrong way\. Improving it would move \d+ parts of your life, most of all your focus, energy and mood, on strong evidence\. In your logs, \d+ of your last \d+ late nights were followed by a low-energy day\.$/)
+    expect(f).toMatchObject({lv: 'bed', node: 'regular', t: 'Be in bed by 11:00 pm', to: 'sleep'})
+    expect(f.why).toMatch(/^Your biggest lever is sleep times\. Your answer looks fine, but your logs show it pulling the wrong way\. Improving it would move \d+ parts of your life, most of all your health, sleep and energy\. In your logs, \d+ of your last \d+ late nights were followed by a low-energy day\.$/)
     expect(f.days).toHaveLength(7)
     expect(f.days[0].k < f.days[6].k).toBe(true)   // oldest first
   })
@@ -150,11 +150,11 @@ describe('your life as a graph', () => {
     const ids = g.nodes.map(n => n.id)
     expect(ids).toEqual(expect.arrayContaining(['food', 'sleep', 'caffeine', 'alcohol', 'screens', 'work', 'brain', 'health']))
     expect(ids).not.toContain('smoke')               // he never smoked
-    expect(g.answered).toBe(16)
+    expect(g.answered).toBe(17)
     expect(g.nodes.find(n => n.id === 'work').goal).toBe(true)
-    expect(g.lever.id).toBe('sleep')
+    expect(g.lever.id).toBe('regular')
     // his late nights pull his energy down in the logs, and that shows on the research link
-    expect(g.edges.find(e => e.a === 'sleep' && e.b === 'energy').seen).toMatch(/lower energy/)
+    expect(g.edges.find(e => e.a === 'regular' && e.b === 'energy')).toMatchObject({sure: 'yours', seen: expect.stringMatching(/lower energy/)})
     expect(g.goals.length).toBe(5)
     expect(Object.keys(g.today).length).toBeGreaterThan(0)
     for (const e of g.edges) { expect(ids).toContain(e.a); expect(ids).toContain(e.b) }
@@ -192,7 +192,7 @@ describe('the coach reads the map', () => {
     // afternoon caffeine costs sleep (strong evidence), and sleep reaches work; sleep itself shows in the logs
     expect(a.t).toBe('Mostly caffeine, through your sleep.')
     expect(a.points[0]).toMatch(/^Caffeine → Sleep → Work \(you said afternoon\)/)
-    expect(a.points).toContain('Sleep → Work (your logs show it): moderate evidence.')
+    expect(a.points).toContain('Sleep times → Sleep → Work (your logs show it): moderate evidence.')
     expect(a.points.length).toBeGreaterThan(1)
     expect(a.map).toBe('work')
   })

@@ -18,7 +18,7 @@ if (out) mkdirSync(out, { recursive: true })
 const AREAS = ['sleep', 'train', 'fuel', 'focus', 'mood', 'people', 'limits', 'looks',
   'health', 'learning', 'comms', 'ai', 'career', 'money', 'home', 'community', 'direction', 'leisure']
 const ROUTES = [
-  '/home', '/today', '/domains', '/life', '/gym', '/gym/workout',
+  '/home', '/today', '/domains', '/life', '/habit', '/gym', '/gym/workout',
   '/coach', '/coach/answers', '/coach/ideas', '/coach/identity', '/coach/evidence', '/coach/evidence/claims',
   '/coach/plan', '/coach/forecast',
   '/progress', '/progress/overall',

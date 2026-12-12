@@ -350,7 +350,7 @@ function focusDo(lv) {
     the person's logs and slipped on 2 or more of the last 7 days; else none.
     → null | {lv, t: the habit, why: sentence, to: domain id, days: [{k, ok: true | false | null}]} */
 // the log levers that measure a habit of the map, and what to do about the ones with no lever
-const NODE_LV = {sleep: ['bed', 'sleep'], alcohol: ['dry'], caffeine: ['caf'], screens: ['phone'], light: ['out'], people: ['people'], protein: ['protein'], water: ['water'], strength: ['train'], stress: ['calm']}
+const NODE_LV = {sleep: ['sleep'], regular: ['bed'], alcohol: ['dry'], caffeine: ['caf'], screens: ['phone'], light: ['out'], people: ['people'], protein: ['protein'], water: ['water'], strength: ['train'], stress: ['calm']}
 const NODE_DO = {
   food: 'Cook one more meal a day from whole foods', move: 'Walk 7,000 steps a day', cardio: 'Two 30-minute runs, rides or swims',
   unwind: '15 minutes switched off each day', learn: 'Learn something new for 20 minutes a day', purpose: 'One hour a day on what matters to you',
@@ -375,7 +375,7 @@ export function weekFocus(e = runKey()) {
     return {
       lv, node: node.id, t: lv && !NODE_DO[node.id] ? focusDo(lv) : NODE_DO[node.id] || focusDo(lv),
       to: node.area,
-      why: `${node.s}${g.lever.said ? ` (${g.lever.said.toLowerCase()})` : ''} is your biggest lever. ${g.lever.why}${logs}`,
+      why: `Your biggest lever is ${node.s.toLowerCase()}${g.lever.said ? ` (${g.lever.said.toLowerCase()})` : ''}. ${g.lever.why}${logs}`,
       days: lv ? days(e, 7).reverse().map(k => ({k, ok: LV[lv](k)})) : null,
     }
   }
@@ -422,7 +422,7 @@ export function domainDays(id, e = runKey()) {
 
 // the logs' levers and outcomes as nodes of the research graph (peak/lifemodel.js); the app's
 // training is the gym program, so it is strength
-const LV_NODE = {sleep: 'sleep', bed: 'sleep', dry: 'alcohol', caf: 'caffeine', phone: 'screens', train: 'strength', out: 'light', people: 'people', protein: 'protein', water: 'water', calm: 'stress'}
+const LV_NODE = {sleep: 'sleep', bed: 'regular', dry: 'alcohol', caf: 'caffeine', phone: 'screens', train: 'strength', out: 'light', people: 'people', protein: 'protein', water: 'water', calm: 'stress'}
 // levers whose good side is less of the node: a link from them goes the other way
 const LV_LESS = new Set(['dry', 'caf', 'phone', 'calm'])
 const OC_NODE = {energy: 'energy', mood: 'mood', sleepH: 'sleep', blocks: 'focus'}
@@ -438,7 +438,7 @@ export function lifeGraph(k = runKey(), plan = null) {
   for (const id of Object.keys(MOVES)) {
     for (const mv of domainMoves(id, k)) {
       const a = LV_NODE[mv.lv], b = mv.oc === 'kpi' ? KPI_NODE[id] || null : OC_NODE[mv.oc]
-      if (a && b && a !== b && !seen.some(x => x.a === a && x.b === b)) seen.push({a, b, txt: mv.txt, sign: LV_LESS.has(mv.lv) ? -1 : 1})
+      if (a && b && a !== b && !seen.some(x => x.a === a && x.b === b)) seen.push({a, b, txt: mv.txt, sign: LV_LESS.has(mv.lv) ? -1 : 1, n: mv.n})
     }
   }
   const g = lifeModel({life: who.life || {}, goals: who.objectives || [], seen})
@@ -473,6 +473,12 @@ export function nodeNow(id, k = runKey()) {
     if (h.length < 3) return null
     const a = avg(h)
     return {txt: `${a.toFixed(1)} h a night`, cls: cls3(a >= 7, a >= 6.5)}
+  }
+  if (id === 'regular') {
+    const v = days(k, 7).map(d => LV.bed(d)).filter(x => x !== null)
+    if (v.length < 3) return null
+    const n = v.filter(Boolean).length
+    return {txt: `In bed on time on ${n} of ${nDays(v.length)}`, cls: cls3(n / v.length >= 0.7, n / v.length >= 0.4)}
   }
   if (id === 'energy' || id === 'mood') {
     const v = last7(k, id)
@@ -550,6 +556,15 @@ export function logAnswer(q, k = runKey()) {
     if (h.length < 5) return null
     const a = h.reduce((x, y) => x + y, 0) / h.length
     return {ans: a < 6 ? 'u6' : a < 7 ? '6' : a < 8 ? '7' : '8', why: `${a.toFixed(1)} h a night`}
+  }
+  if (q === 'bedtime') {
+    const b = ds.map(d => state.sleep[d] && /^\d\d:\d\d$/.test(state.sleep[d].b || '') ? state.sleep[d].b : null).filter(Boolean)
+    if (b.length < 5) return null
+    // minutes from noon, so 23:30 and 00:30 are an hour apart
+    const m = b.map(t => { const [h, mi] = t.split(':').map(Number); return ((h * 60 + mi) - 720 + 1440) % 1440 })
+    const mean = m.reduce((x, y) => x + y, 0) / m.length
+    const sd = Math.sqrt(m.reduce((x, y) => x + (y - mean) ** 2, 0) / m.length)
+    return {ans: sd <= 30 ? 'same' : sd <= 60 ? 'some' : 'varies', why: `your bedtime moved by about ${Math.round(sd)} minutes from night to night`}
   }
   if (q === 'drink') {
     const v = vals('drinks')

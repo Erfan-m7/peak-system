@@ -119,6 +119,7 @@ export const LIFE_QS = [
   {id: 'cardio', g: 'Moving', t: 'Cardio: run, cycle, swim, sport', o: [['none', 'None'], ['some', '1–2 a week'], ['often', '3+ a week']]},
   {id: 'strength', g: 'Moving', t: 'Strength training', o: [['none', 'None'], ['some', 'Once a week'], ['often', '2+ a week']]},
   {id: 'sleep', g: 'Sleep and stress', t: 'Sleep on a work night', o: [['u6', 'Under 6 h'], ['6', '6–7 h'], ['7', '7–8 h'], ['8', '8 h+']]},
+  {id: 'bedtime', g: 'Sleep and stress', t: 'Bedtime from night to night', o: [['same', 'Within 30 min'], ['some', 'Within an hour'], ['varies', 'Varies a lot']]},
   {id: 'stress', g: 'Sleep and stress', t: 'Stress on most days', o: [['low', 'Low'], ['some', 'Some'], ['high', 'High']]},
   {id: 'unwind', g: 'Sleep and stress', t: 'Time to switch off: a walk, meditation, a hobby', o: [['rare', 'Rarely'], ['some', 'Sometimes'], ['most', 'Most days']]},
   {id: 'phone', g: 'Sleep and stress', t: 'Phone in bed', o: [['rare', 'Rarely'], ['some', 'Some nights'], ['most', 'Most nights']]},
@@ -127,6 +128,37 @@ export const LIFE_QS = [
   {id: 'learn', g: 'People, outdoors, meaning', t: 'Learning something new', o: [['rare', 'Rarely'], ['week', 'Weekly'], ['most', 'Most days']]},
   {id: 'purpose', g: 'People, outdoors, meaning', t: 'Your days feel meaningful', o: [['rare', 'Rarely'], ['some', 'Sometimes'], ['most', 'Mostly']]},
 ]
+
+// the habit being built: one at a time. kind 'wake' and 'bed' carry a target clock time and the
+// time it started from (the target is reached in steps); 'check' is done or not each day. days
+// holds each day's mark, 1 kept or 0 missed, the last BUILD_DAYS of them.
+export const BUILD_KINDS = ['wake', 'bed', 'check']
+export const BUILD_DAYS = 120
+/** Any value → the habit being built, or null. */
+export function normBuild(raw) {
+  try {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+    const t = cleanText(raw.t, 80)
+    const start = typeof raw.start === 'string' && /^\d{4}-\d\d-\d\d$/.test(raw.start) ? raw.start : ''
+    if (!t || !start) return null
+    const kind = BUILD_KINDS.includes(raw.kind) ? raw.kind : 'check'
+    const days = {}
+    if (raw.days && typeof raw.days === 'object' && !Array.isArray(raw.days)) {
+      for (const d of Object.keys(raw.days).filter(d => /^\d{4}-\d\d-\d\d$/.test(d)).sort().slice(-BUILD_DAYS)) {
+        if (raw.days[d] === 1 || raw.days[d] === 0) days[d] = raw.days[d]
+      }
+    }
+    const out = {id: /^[a-z][a-z0-9-]{0,23}$/.test(raw.id || '') ? raw.id : 'own', t, kind, start, cue: cleanText(raw.cue, 80), node: /^[a-z]{2,16}$/.test(raw.node || '') ? raw.node : '', days}
+    if (kind !== 'check') {
+      if (!isTime(raw.time)) return null
+      out.time = raw.time
+      out.from = isTime(raw.from) ? raw.from : raw.time
+    }
+    return out
+  } catch {
+    return null
+  }
+}
 
 export const LIFE_LOG_MAX = 24
 /** Any value → the history of the habit answers: [{d: 'YYYY-MM-DD', life}], one a day, oldest
@@ -314,6 +346,9 @@ export function normProfile(raw) {
     // the answers as they were, a dated entry for each day they changed, oldest first
     const hist = normLifeLog(r.lifeLog)
     if (hist.length) out.lifeLog = hist
+    // the habit being built (peak/habit.js), when there is one
+    const build = normBuild(r.build)
+    if (build) out.build = build
     return out
   } catch {
     return d   // a hostile object (throwing getters and the like): a blank profile, not a crash

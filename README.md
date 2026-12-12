@@ -69,7 +69,14 @@ every page header.
 
 | Tab | What it does |
 | --- | --- |
-| **Home** | One thing at a time. The first visit is a 60-second start (goals, your day, how you live now: 16 one-tap questions on food, water, smoking, alcohol, caffeine, movement, cardio, strength, sleep, stress, switching off, phone, daylight, people, learning and purpose; then about you) that builds, forecasts and starts your plan. After that the first card is **the one thing to do now**, with Done and Not today (in the evening, a two-tap check-in for energy and mood). Then **your three for today** with Rough day. Then **this week's focus**: the one habit that most lowered a part of your life in your own logs and slipped lately, why in a sentence with your numbers, and the week as dots. Then **your life map** ([docs/research/life-graph.md](docs/research/life-graph.md)), which the rest of the app is built around. It's a causal map of a human life, built from research on how people live, not from what the app tracks:
+| **Home** | One thing at a time. The first visit is a 60-second start (goals, your day, how you live now: 16 one-tap questions on food, water, smoking, alcohol, caffeine, movement, cardio, strength, sleep, stress, switching off, phone, daylight, people, learning and purpose; then about you) that builds, forecasts and starts your plan. After that the first card is **the one thing to do now**, with Done and Not today (in the evening, a two-tap check-in for energy and mood). Then **your three for today** with Rough day. Then **the habit you're building** (`/habit`): one habit at a time, such as waking up at 5 am, built the way the research says habits form.
+  - It shows today's step, with one tap to mark the day. Wake and bed habits fill in from your sleep log.
+  - It counts days kept toward the ~66 it takes on average to become automatic, and a missed day never resets it (Lally 2010).
+  - Each habit has a "when, then what" plan (Gollwitzer & Sheeran 2006).
+  - A new wake or bed time is reached 15 minutes every two days, with morning daylight (Eastman & Burgess 2009). An earlier alarm comes with the bedtime it needs.
+  - With no habit yet, the card offers the one your life map suggests. The page also offers 13 others or your own, a four-week calendar, what the habit feeds on your map, and how habits form.
+
+Then **your life map** ([docs/research/life-graph.md](docs/research/life-graph.md)), which the rest of the app is built around. It's a causal map of a human life, built from research on how people live, not from what the app tracks:
   - **Three columns.** What you do on the left: the lifestyle-medicine pillars and the big modifiable risks (food quality, protein, water, alcohol, smoking, caffeine, screens, outdoors, switching off, people, purpose, learning, movement, cardio, strength). How you are in the middle: cravings, body fat, metabolism, sleep, energy, stress, mood, focus, fitness, muscle. Your life on the right: health, mental health, memory, work, relationships, satisfaction.
   - **80 links from 62 sources.** Each link helps or harms, is graded by how sure the research is and how big the effect is, and carries its finding and source. Food reaches 8 parts of life, sleep 11.
   - **You over it.** Your answers set which habits are drawn and how hard each pulls. Your last 7 days colour a dot on each node you log. Links your logs show are gold. Where your logs disagree with an answer, the map offers the answer they point to. A habit the logs show pulling the wrong way can be your lever even when the answer looks fine.
@@ -77,7 +84,7 @@ every page header.
   - **The map page** (`/life`) adds an evidence filter, **What if** (pick a habit to improve and see which parts of life move, how much and through what), the chains from your habits into any part of life, and how the way you live has changed since you first answered.
 
 **Built around the map:**
-  - This week's focus is the map's biggest lever.
+  - The habit builder's suggestion is the map's biggest lever.
   - The step on now says which parts of life it feeds.
   - Each area's page shows where it sits on the map.
   - The Coach answers "What's holding my work back?" with chains from your habits.

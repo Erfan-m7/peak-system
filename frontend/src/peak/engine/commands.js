@@ -175,6 +175,15 @@ export function setLife(life, {now = new Date()} = {}) {
   return {ok: true, life: E.person.life || {}}
 }
 
+/** Start, change or end (null) the habit being built (person.build, peak/habit.js). → {ok, build} */
+export function setBuild(build) {
+  const E = eng(), base = Object.assign({}, E.person || profileDefaults())
+  delete base.build
+  E.person = normProfile(build ? Object.assign(base, {build}) : base)
+  save()
+  return {ok: true, build: E.person.build || null}
+}
+
 /* ---------- plan and rehearse ---------- */
 
 /** Build a definition from the person and hold it as the draft: {config, sim: null, tuning: [],

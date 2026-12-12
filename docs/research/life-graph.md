@@ -201,6 +201,35 @@ fine. The sample person's lever is sleep, from his logs; see below.
   late nights were followed by a low-energy day 9 times out of 9. Sleep is his lever from the logs,
   which fits the research on regular sleep times (Windred 2024).
 
+## Regular sleep times
+
+Sleep times is a habit of its own, separate from how long you sleep:
+
+- Regular sleep went with a 20–48% lower risk of death, more than sleep length did (Windred 2024).
+- Irregular sleepers had later body clocks (melatonin rose later) and lower grades, r = 0.37
+  (Phillips 2017, [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC5468315)).
+- Day-to-day variability in bed and wake times went with more depressive symptoms, about as much as
+  short sleep (Fang 2021, [npj Digit Med](https://www.nature.com/articles/s41746-021-00400-z)).
+- Each hour of "social jetlag" went with a higher BMI (Roenneberg 2012,
+  [PubMed](https://pubmed.ncbi.nlm.nih.gov/22578422/)).
+
+Sleep length's link to health is now the RAND figure: under 6 hours had a 13% higher mortality risk
+than 7 or more (Hafner 2017).
+
+## The habit builder
+
+The map's biggest lever becomes the suggested habit (`peak/habit.js`). The builder follows the
+research on how habits form:
+
+- **About 66 days.** It took 66 days on average to become automatic, ranging from 18 to 254, and
+  one missed day didn't undo progress (Lally 2010,
+  [UCL](https://www.ucl.ac.uk/news/2009/aug/how-long-does-it-take-form-habit)).
+- **A when-then plan.** "When X, I will Y" plans had d = 0.65 across 94 studies (Gollwitzer &
+  Sheeran 2006).
+- **Sleep times move in steps.** The body clock follows about an hour a day at most, with morning
+  light (Eastman & Burgess 2009, [PMC](https://pmc.ncbi.nlm.nih.gov/articles/PMC2829880)). The
+  builder moves 15 minutes every two days.
+
 ## Limits
 
 - **Observational links are not causal.** Many moderate links come from cohorts, including diet and
