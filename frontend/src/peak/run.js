@@ -28,6 +28,10 @@ export function tclock(m) { return clock(pad(Math.floor(m / 60)) + ':' + pad(m %
 export const MEALS = ['breakfast', 'lunch', 'dinner']
 // every meal step a live definition can plan (food.meals of 2 to 5): the three above, a mid-morning and an afternoon one
 export const MEAL_STEPS = ['breakfast', 'snack2', 'lunch', 'snack', 'dinner']
+// the part of life a step belongs to, in a word, so a step says which goal it serves
+const CAT = {career: 'Career', learning: 'Learning', focus: 'Work', fuel: 'Food', train: 'Training', sleep: 'Sleep', ai: 'AI', direction: 'Direction',
+  mood: 'Mood', people: 'People', limits: 'Limits', looks: 'Looks', money: 'Money', health: 'Health', comms: 'Communication', home: 'Home', leisure: 'Leisure', community: 'Community', week: 'Week'}
+export const catOf = x => CAT[x.show || x.area] || ''
 // step -> [log field, value when done, value when skipped]
 export const DONEF = {
   out: ['out', l => Math.max(1, l.out || 0), () => 0],
@@ -250,6 +254,7 @@ export function stepRowModel(x, k) {
     id: x.id, k, st,
     time: tclock(x.m),
     label: x.label,
+    cat: catOf(x),
     adj: !!x.adj,
     fit: x.fit || '',
     rule: rule ? rule.t : '',
@@ -293,7 +298,7 @@ export function curStepModel(R, k, n) {
   const eb = R.mode === 'now' ? `Now · ${tclock(x.m)}` : R.mode === 'next' ? `Next · ${inTxt}` : `Still to do · ${tclock(x.m)}`
   const r = ruleFor(x.id, k)
   return {
-    kind: 'step', mode: R.mode, id: x.id, k, area: x.show || x.area, fit: x.fit || '',
+    kind: 'step', mode: R.mode, id: x.id, k, area: x.show || x.area, cat: catOf(x), fit: x.fit || '',
     aria: `${R.mode === 'now' ? 'Now' : 'Next'}: ${x.label}`,
     eyebrow: eb,
     title: x.label,
@@ -369,7 +374,7 @@ export function vRunModel(n, today) {
   // your three: what carries the day, and the ring counts them
   const objectives = ((enginePerson() || {}).objectives) || []
   const three = threeOf(R.items, objectives).map(x => ({
-    id: x.id, label: x.label, do: x.do, area: x.area, at: tclock(x.m), st: x.st, done: x.st === 'd', skipped: x.st === 's',
+    id: x.id, label: x.label, do: x.do, area: x.area, cat: catOf(x), at: tclock(x.m), st: x.st, done: x.st === 'd', skipped: x.st === 's',
   }))
   if (three.length) {
     const d = three.filter(x => x.done).length

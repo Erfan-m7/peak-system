@@ -1,4 +1,4 @@
-// Home: one thing at a time. People open the app for a few seconds, so the page answers one
+// Home: one thing at a time, with the water tracker under the greeting. People open the app for a few seconds, so the page answers one
 // question first, "what now?", with a single button, then what carries the day (your three),
 // then the one habit worth working on this week and why (from your own logs), then each part
 // of your life as a calm row with its last seven days. In the evening the first card is a
@@ -9,6 +9,7 @@ import Icon from '../components/Icon.jsx'
 import Setup from '../components/peak/Setup.jsx'
 import { useArrive } from '../components/peak/Shared.jsx'
 import { Three } from './Today.jsx'
+import WaterStrip from '../components/peak/WaterStrip.jsx'
 import { usePeak, state, L, setL, save, nums, key, nice, fromKey } from '../peak/core.js'
 import { vRunModel, actTick } from '../peak/run.js'
 import { homeDomains, weekFocus, phaseOf, greeting, lastNight } from '../peak/domains.js'
@@ -66,7 +67,7 @@ function Now({ m, phase }) {
   const sl = phase === 'morning' ? lastNight(k) : null
   return (
     <section className="hm-now" aria-label={cur.aria}>
-      <span className="hm-eyebrow">{cur.eyebrow}{sl ? ` · ${sl} of sleep last night` : ''}{cur.fit ? <span className="hm-fit">{cur.fit}</span> : null}</span>
+      <span className="hm-eyebrow">{cur.cat ? `${cur.cat} · ` : ''}{cur.eyebrow}{sl ? ` · ${sl} of sleep last night` : ''}{cur.fit ? <span className="hm-fit">{cur.fit}</span> : null}</span>
       <h2 className="hm-nowt">{cur.title}</h2>
       {cur.do && <p className="hm-nowd">{cur.do}</p>}
       <div className="hm-nowa">
@@ -136,6 +137,7 @@ export default function Home() {
         <h1>{greeting(phase)}</h1>
         <Link className="iconbtn hm-gear" to={ROUTES.settings} aria-label="Settings"><Icon name="gear" /></Link>
       </header>
+      {m.water && <div className="hm-water"><WaterStrip k={m.k} /></div>}
       <Now m={m} phase={phase} />
       <Three m={m} />
       <Focus f={weekFocus()} />

@@ -331,3 +331,4 @@ button.td-pill:active{background:var(--surface-3)}
 .td-fits ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .td-fits li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4;background:var(--acc-soft);border-radius:16px;padding:12px 14px}
 .td-fitic{color:var(--acc-text);font-size:16px;margin-top:2px;flex:none}
+.td-scat{font-size:12px;color:var(--label-2);margin-left:8px}

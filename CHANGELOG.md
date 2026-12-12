@@ -5,6 +5,12 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
 
 ## Unreleased
 
+- **Every step says which part of your life it serves.** Your three, the timeline and Home's Now
+  card show the step's category with its time ("Career · 11:30 am", "Learning · 9:00 pm",
+  "Training · 5:30 pm"). The career goal's step is named after the goal itself where you gave one
+  ("The weekly note"), not "Time on your goal".
+- **Water on Home**: the water tracker sits under the greeting.
+
 - **Busy is not productive: a planned day holds blocks, not rules.** With a plan running, the day
   shown (Home, Your day, your three) leaves out what is a rule or a fragment of another block: the
   caffeine cut-off, daylight, the afternoon dip, winding down, phone down, the drink limit, the

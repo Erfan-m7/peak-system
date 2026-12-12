@@ -81,7 +81,7 @@ export function Three({ m }) {
             <span className={'chk' + (x.done ? ' on' : '')} aria-hidden="true"><Icon name="check" /></span>
             <span className="lrow-m">
               <span className="lrow-t">{x.label}</span>
-              <span className="lrow-s">{x.at}</span>
+              <span className="lrow-s">{x.cat ? `${x.cat} · ${x.at}` : x.at}</span>
             </span>
           </button>
         ))}

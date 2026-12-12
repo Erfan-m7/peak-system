@@ -23,7 +23,11 @@ export function seedSample() {
     body: {age: 22, sex: 'm', cm: 180, kg: 76},
     objectives: ['career', 'mind', 'fitness'], identities: ['intellectual', 'builder', 'athlete'], pace: 'steady',
     training: {daysPerWeek: 4}, mind: {read: 60, readAt: 'evening', topics: 'Fixed income: bonds, the yield curve and swaps'},
-    areas: {direction: {mission: 'Become a quant developer: know the markets behind the trading software I build, and stay sharp and fit enough to keep learning.'}},
+    areas: {
+      direction: {mission: 'Become a quant developer: know the markets behind the trading software I build, and stay sharp and fit enough to keep learning.'},
+      // the hour a week on the career goal is the weekly note
+      career: {goal: 'The weekly note: write up one thing I learned this week, in public'},
+    },
   })
   draftFromApp()
   rehearse()

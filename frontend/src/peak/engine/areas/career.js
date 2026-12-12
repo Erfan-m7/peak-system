@@ -308,6 +308,14 @@ const PLAYS = [
   },
 ]
 
+// what the goal step asks: the words after the goal's name where it has one ("The weekly note: write
+// up one thing" → "write up one thing"), else the goal as written
+function goalDo(goal) {
+  if (!goal) return 'time on your career goal'
+  const g = goal.slice(0, 120).replace(/[.\s]+$/, ''), i = g.search(/[:;]/)
+  return i > 0 && g.slice(i + 1).trim() ? g.slice(i + 1).trim() : g
+}
+
 registerArea({
   id: 'career',
   modelDefs: {
@@ -389,7 +397,9 @@ registerArea({
       })
     }
     const g = shareOn(mine.goalHours * 60, mine.goalDays, d)
-    if (g > 0) out.push({id: 'career-goal', at: spare, label: 'Time on your goal', do: `${mTxt(g)} on your goal${K.goal ? ': ' + K.goal.slice(0, 120).replace(/[.\s]+$/, '') : ''}.`, why: 'Planned hours on the goal you set. The engine counts them; it does not promise where they lead.'})
+    // named after the goal itself where the person gave one ("The weekly note"), not "your goal"
+    const gName = K.goal ? K.goal.split(/[:.;,(]/)[0].trim().slice(0, 40) : ''
+    if (g > 0) out.push({id: 'career-goal', at: spare, label: gName || 'Career goal', do: `${mTxt(g)}: ${goalDo(K.goal)}.`, why: 'Planned hours on the goal you set. The engine counts them; it does not promise where they lead.'})
     acceptedCourses(def).slice(0, 2).forEach((c, i) => {
       const m = courseMinutes(c, d)
       if (m > 0) out.push({id: `career-course${i + 1}`, at: spare, label: c.name.slice(0, 40), do: `${mTxt(m)} of coursework today.`, why: `${hTxt(c.hoursPerWeek)} a week for ${plural(c.weeks, 'week')}, as you planned it. The engine keeps the time; it promises nothing about the result.`})
