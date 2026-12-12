@@ -3,7 +3,7 @@ import './engine/index.js'
 import { seedSample } from './demo.js'
 import { state, L } from './store.js'
 import { runKey } from './run.js'
-import { homeDomains, domainIds, domainHead, domainMoves, domainUnchecked, actLogField, actLogNutrient, foodGaps, phaseOf, greeting, DOMAIN_MAX } from './domains.js'
+import { homeDomains, domainIds, domainHead, domainMoves, domainUnchecked, actLogField, actLogNutrient, foodGaps, phaseOf, greeting, weekFocus, domainDays, DOMAIN_MAX } from './domains.js'
 import { coachAnswer, questionOf } from './coachq.js'
 
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 11, 11, 13, 0)); seedSample() })
@@ -108,5 +108,21 @@ describe('plain questions on Coach', () => {
     const a = coachAnswer('week')
     expect(a.points[0]).toMatch(/planned steps done in the last 7 days/)
     expect(coachAnswer('nope')).toBe(null)
+  })
+})
+
+describe('the week’s focus and each domain’s week', () => {
+  it('picks the one habit that lowered a domain’s own outcome and slipped lately, and says why', () => {
+    const f = weekFocus()
+    expect(f).toMatchObject({lv: 'bed', t: 'Be in bed by 11:00 pm', to: 'energy'})
+    expect(f.why).toMatch(/^Late nights drag your energy and mood down\. \d+ of your last \d+ late nights were followed by a low-energy day\.$/)
+    expect(f.days).toHaveLength(7)
+    expect(f.days[0].k < f.days[6].k).toBe(true)   // oldest first
+  })
+  it('marks each day of a domain kept, missed or not known, with no grades', () => {
+    const d = domainDays('sleep')
+    expect(d).toHaveLength(7)
+    for (const x of d) expect([true, false, null]).toContain(x.ok)
+    expect(homeDomains().every(x => Array.isArray(x.days) && x.days.length === 7)).toBe(true)
   })
 })

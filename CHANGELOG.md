@@ -5,6 +5,19 @@ fork), see the changelog in the [upstream repository](https://github.com/DuarteS
 
 ## Unreleased
 
+- **Designed around how people behave, not around what the engine knows.**
+  - **Home is one thing at a time.** The first card is the one thing to do now, with Done, Not
+    today and the whole day a tap away; in the evening it is the two-tap check-in. Then your
+    three. Then **this week's focus**: the one habit that most lowered a part of your life in your
+    own logs and slipped lately ("Be in bed by 11:00 pm. Late nights drag your energy and mood
+    down. 9 of your last 9 late nights were followed by a low-energy day."), with the week as
+    dots. Then **your life** as calm rows: what each is measured on and its last seven days as
+    dots. No grade words. `weekFocus`, `domainDays` in `peak/domains.js`.
+  - **Coach is a conversation.** Oldest first like any chat: what you talked about, the change
+    the coach suggests as a message with Accept and Decline, this week's note, then your own
+    questions with their answers in the thread. A composer stays at the bottom with things worth
+    asking; your plan, where it leads and ideas are links under the title.
+
 - **The sample runs on a real career plan** (with made-up logs): 22, an eTrading engineer at a bank
   in Perth working toward a quant developer role. Five dated goals from the plan (a trade's full
   path through the system from memory, the WorldQuant MScFE entrance exam, the 33-week fixed

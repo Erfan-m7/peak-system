@@ -293,7 +293,7 @@ export function homeDomains(e = runKey()) {
     const mv = domainMoves(id, e).find(x => !named.has(x.lv) && days(e, 7).filter(d => LV[x.lv](d) === false).length >= 2)
     if (mv) named.add(mv.lv)
     const pull = mv ? {dir: 'down', t: `Pulled down by ${PULL[mv.lv]}`, short: PULL[mv.lv].charAt(0).toUpperCase() + PULL[mv.lv].slice(1), lv: mv.lv} : null
-    return {id, t: domainName(id), word: st.word, cls: st.cls, basis: st.why, short: st.short, pull}
+    return {id, t: domainName(id), word: st.word, cls: st.cls, basis: st.why, short: st.short, pull, days: domainDays(id, e)}
   }).filter(d => d.cls !== 'none').slice(0, DOMAIN_MAX)   // nothing tracked yet: it waits under All domains
 }
 
@@ -325,3 +325,64 @@ export function lastNight(k = runKey()) {
   return h ? hm(h) : null
 }
 export const yesterday = k => key(addDays(fromKey(k), -1))
+
+/* ---------- the week's focus, and each domain's last seven days ---------- */
+
+// the lever's bad side as things you can count, and the outcome that followed
+const BADN = {
+  bed: 'late nights', sleep: 'short nights', dry: 'nights with 3 or more drinks', caf: 'days with late caffeine', phone: 'nights the phone stayed out',
+  train: 'days without training', out: 'days without daylight', people: 'days alone', calm: 'stressful days', protein: 'days protein was missed', water: 'days short on water',
+}
+const OCN = {energy: 'a low-energy day', mood: 'a low-mood day', sleepH: 'a shorter night', blocks: 'a day without a focus block', protein: 'a missed protein day', drinks: '3 or more drinks'}
+// the habit to keep, as an instruction, for each lever
+function focusDo(lv) {
+  const n = nums()
+  return {
+    sleep: 'Sleep 7 hours or more', bed: `Be in bed by ${n.bedTxt}`, dry: 'Keep to 2 drinks or fewer', caf: `No caffeine after ${n.coffee.txt}`,
+    phone: `Phone down by ${n.phone.txt}`, train: 'Train on your training days', out: 'Daylight before screens', people: 'See someone in person',
+    calm: 'Keep the evening calm', protein: `Hit ${n.protein} g of protein`, water: 'Drink your water',
+  }[lv]
+}
+
+/** The one habit to work on this week: the lever that most lowered a domain's own outcome in
+    the person's logs and slipped on 2 or more of the last 7 days; else none.
+    → null | {lv, t: the habit, why: sentence, to: domain id, days: [{k, ok: true | false | null}]} */
+export function weekFocus(e = runKey()) {
+  let best = null
+  for (const id of domainIds(true)) {
+    for (const mv of domainMoves(id, e)) {
+      const recent = days(e, 7).filter(d => LV[mv.lv](d) === false).length
+      if (recent < 2) continue
+      const score = mv.score * (1 + recent / 7)
+      if (!best || score > best.score) best = {mv, id, score}
+    }
+  }
+  if (!best) return null
+  const {mv, id} = best
+  return {
+    lv: mv.lv, t: focusDo(mv.lv), to: id,
+    why: `${PULL[mv.lv].charAt(0).toUpperCase() + PULL[mv.lv].slice(1)} drag${/s$/.test(PULL[mv.lv]) ? '' : 's'} your ${domainName(id).toLowerCase()} down. ${mv.n} of your last ${mv.of} ${BADN[mv.lv]} ${mv.n === 1 ? 'was' : 'were'} followed by ${OCN[mv.oc] || mv.ocT}.`,
+    days: days(e, 7).reverse().map(k => ({k, ok: LV[mv.lv](k)})),
+  }
+}
+
+// one domain's day as kept (true), missed (false) or not known (null)
+const MARK = {
+  energy: d => (L(d).energy === undefined ? null : L(d).energy >= 4),
+  sleep: d => (slept(d) ? slept(d) >= 7 : null),
+  focus: d => (L(d).blocks === undefined ? null : L(d).blocks >= 1),
+  fuel: d => (L(d).protein === undefined ? null : L(d).protein === 2),
+  train: d => (state.lifts[d] ? true : L(d).train === undefined ? null : L(d).train !== 'rest' ? true : null),
+  mood: d => (L(d).mood === undefined ? null : L(d).mood >= 4),
+  people: d => (L(d).social === undefined ? null : L(d).social >= 1),
+  limits: d => (L(d).drinks === undefined ? null : L(d).drinks < 3),
+}
+/** The last seven days of a domain, oldest first: [{k, ok}] (an area's tracked number for the newer ones). */
+export function domainDays(id, e = runKey()) {
+  let f = MARK[id]
+  if (!f) {
+    const O = kpiOutcome(id)
+    f = O ? O.v : () => null
+  }
+  return days(e, 7).reverse().map(k => ({k, ok: f(k)}))
+}

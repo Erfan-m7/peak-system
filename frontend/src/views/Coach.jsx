@@ -1,77 +1,85 @@
-// Coach: one place to ask, and to decide. Ask anything; a what-if ("what if I sleep at 10:30?")
-// is forecast from your own data and answered here, beside your plan. Then the changes waiting
-// for your yes or no, where your plan leads in one line, the conversation so far, and the way
-// into the plan and what it is built from. Models: peak/mentor/chat.js askModel, peak/forecast.js
-// vAskModel and vForecastModel, peak/mentor/home.js mentorHomeModel.
+// Coach: a conversation, because that is what coaching is. Oldest first, like any chat: what you
+// have talked about, then any change the coach suggests (a message you accept or not), then this
+// week's note (the one habit to work on, from your logs), then your own questions with their
+// answers: a plain question ("why am I tired today?") is answered from your logs, a
+// what-if is forecast beside your plan. The box to write in stays at the bottom, with a few
+// things worth asking above it. Your plan and the forecast are one tap away under the title.
+// Models: peak/domains.js weekFocus, peak/mentor/home.js mentorHomeModel (proposals),
+// peak/mentor/chat.js askModel, peak/coachq.js, peak/forecast.js.
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import Header from '../components/Header.jsx'
 import Icon from '../components/Icon.jsx'
 import Setup from '../components/peak/Setup.jsx'
 import Proposal from '../components/peak/mentor/Proposal.jsx'
 import { Turn } from '../components/peak/mentor/Ask.jsx'
 import { useArrive } from '../components/peak/Shared.jsx'
-import { Button, Row, TextField } from '../components/ui.jsx'
 import { Answer } from './Forecast.jsx'
 import { First } from './Mentor.jsx'
 import { usePeak, ui } from '../peak/store.js'
 import { mentorHomeModel } from '../peak/mentor/home.js'
 import { askModel, actAskQ, actAsk } from '../peak/mentor/chat.js'
-import { vForecastModel, vAskModel, actAskForecast, actAskClear, forecastExamples } from '../peak/forecast.js'
-import { COACH_QS, questionOf, coachAnswer, actCoachQ } from '../peak/coachq.js'
+import { vAskModel, actAskForecast, actAskClear, forecastExamples } from '../peak/forecast.js'
 import { readQuestion, asksAnything } from '../peak/engine/scenario.js'
-import { ROUTES, go } from '../lib/nav.js'
+import { COACH_QS, questionOf, coachAnswer, actCoachQ } from '../peak/coachq.js'
+import { weekFocus } from '../peak/domains.js'
+import { ROUTES } from '../lib/nav.js'
 import '../styles/mentor.css'
 import '../styles/forecast.css'
 import '../styles/ask.css'
 import '../styles/home.css'
 
-const toWaiting = () => {
-  const el = document.getElementById('waiting')
-  if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' })
+// a message from the coach
+function Says({ children, label }) {
+  return (
+    <li className="co-msg coach" aria-label={label}>
+      <span className="co-av" aria-hidden="true"><Icon name="sparkles" /></span>
+      <div className="co-body">{children}</div>
+    </li>
+  )
+}
+// a message from you
+const You = ({ text }) => <li className="co-msg you"><div className="co-body">{text}</div></li>
+
+// a plain question, answered from the logs
+function Reply({ r }) {
+  return (
+    <div className="co-reply">
+      <p className="co-replyt">{r.t}</p>
+      <ul className="co-points">{r.points.map(t => <li key={t}>{t}</li>)}</ul>
+      <p className="co-tip"><b>Try this.</b> {r.tip}</p>
+      {r.src && <details className="dm-why2"><summary>Where this comes from</summary><p className="dm-src">{r.src}</p></details>}
+    </div>
+  )
 }
 
-// one box: a what-if goes to the forecast, anything else to the conversation (where Claude is on)
-function AskBox({ am }) {
+// the box at the bottom: a plain question, a what-if, or (with Claude on) anything else
+function Composer({ am }) {
   const [q, setQ] = useState('')
   const busy = !!ui.fcBusy || !!am.busy
   const send = text => {
     const t = (text ?? q).trim()
     if (!t) return
     setQ('')
-    // a plain question the logs can answer, a what-if for the forecast, else the conversation
     const plain = questionOf(t)
-    if (plain && !/^\s*what if\b/i.test(t)) { actAskClear(); actCoachQ(plain); return }
-    actCoachQ(null)
-    if (!am.can || asksAnything(readQuestion(t)) || /^\s*what if\b/i.test(t)) actAskForecast(t)
-    else { actAskQ(t); actAsk() }
+    if (plain && !/^\s*what if\b/i.test(t)) { actAskClear(); actCoachQ(plain) }
+    else {
+      actCoachQ(null)
+      if (!am.can || asksAnything(readQuestion(t)) || /^\s*what if\b/i.test(t)) actAskForecast(t)
+      else { actAskQ(t); actAsk() }
+    }
+    requestAnimationFrame(() => window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'}))
   }
+  const ideas = [...COACH_QS.map(x => x.q), ...forecastExamples().slice(0, 2)]
   return (
-    <section className="co-ask" aria-label="Ask your coach">
-      <form className="fc-askf" onSubmit={e => { e.preventDefault(); send() }}>
-        <TextField id="co-q" value={q} maxLength={300} onChange={e => setQ(e.target.value)} placeholder="Ask your coach…" aria-label="Your question" enterKeyHint="send" />
-        <Button variant="primary" type="submit" disabled={busy || !q.trim()}>{busy ? 'Working…' : 'Ask'}</Button>
-      </form>
-      <div className="fc-askx co-qs" role="group" aria-label="Try asking">
-        {COACH_QS.map(x => <button key={x.id} type="button" className={'chip nocap co-q' + (ui.coachQ === x.id ? ' on' : '')} disabled={busy} onClick={() => send(x.q)}>{x.q}</button>)}
-        {forecastExamples().slice(0, 1).map(x => <button key={x} type="button" className="chip nocap co-q" disabled={busy} onClick={() => send(x)}>{x}</button>)}
+    <div className="co-compose">
+      <div className="co-ideas" role="group" aria-label="Things to ask">
+        {ideas.map(x => <button key={x} type="button" className="co-idea" disabled={busy} onClick={() => send(x)}>{x}</button>)}
       </div>
-    </section>
-  )
-}
-
-// a plain question, answered from the logs
-function Reply({ r }) {
-  return (
-    <section className="card co-reply" aria-live="polite" aria-labelledby="co-reply-h">
-      <span className="pk-tiny">You asked</span>
-      <b className="co-replyq">“{r.q}”</b>
-      <h3 className="fc-ansh" id="co-reply-h">{r.t}</h3>
-      <ul className="co-points">{r.points.map(t => <li key={t}>{t}</li>)}</ul>
-      <p className="co-tip"><b>Try this.</b> {r.tip}</p>
-      {r.src && <p className="dm-src"><b>From the guide:</b> {r.src}</p>}
-      <div className="fc-start"><Button variant="plain" size="sm" onClick={() => actCoachQ(null)}>Clear</Button></div>
-    </section>
+      <form className="co-form" onSubmit={e => { e.preventDefault(); send() }}>
+        <input id="co-q" value={q} maxLength={300} onChange={e => setQ(e.target.value)} placeholder="Message your coach" aria-label="Message your coach" enterKeyHint="send" autoComplete="off" />
+        <button type="submit" className="co-send" disabled={busy || !q.trim()} aria-label="Send"><Icon name="arrowUp" /></button>
+      </form>
+    </div>
   )
 }
 
@@ -79,56 +87,50 @@ export default function Coach() {
   const state = usePeak()
   useArrive()
   if (!state.setup) return <Setup />
-  const m = mentorHomeModel(), am = askModel(), a = vAskModel(), f = vForecastModel()
+  const m = mentorHomeModel(), am = askModel(), a = vAskModel(), f = weekFocus()
   const turns = am.can ? am.turns : (am.recorded || [])
+  const r = ui.coachQ ? coachAnswer(ui.coachQ) : null
   return (
-    <>
-      <Header title="Coach" />
-      <AskBox am={am} />
-      {ui.coachQ && coachAnswer(ui.coachQ) && <Reply r={coachAnswer(ui.coachQ)} />}
-      {a && <Answer a={a} />}
-
-      {m.first && <First f={m.first} />}
-
-      {m.open.length > 0 && (
-        <section className="sect" id="waiting" aria-labelledby="co-wait-h">
-          <h2 className="sect-t" id="co-wait-h">Waiting for your yes ({m.open.length})</h2>
-          <div className="mn-props">{m.open.map(c => <Proposal key={c.id} c={c} compact />)}</div>
-        </section>
-      )}
-
-      {f && f.simulated && (
-        <Link className="card co-out" to={ROUTES.simulate}>
-          <span className="hm-eyebrow"><Icon name="chartLine" /> Where your plan leads</span>
-          <span className="co-outh">{f.headline}</span>
-          <span className="hm-sub">See the forecast ›</span>
-        </Link>
-      )}
-
-      {turns.length > 0 && (
-        <details className="fold ak">
-          <summary><b>Your conversation</b></summary>
-          <div className="ak-in">
-            <ol className="ak-log" aria-label="Conversation" tabIndex={0}>{turns.map((t, i) => <Turn key={i} t={t} onWaiting={toWaiting} />)}</ol>
-            {!am.can && am.notice && <p className="small muted ak-note">{am.notice}</p>}
-          </div>
-        </details>
-      )}
-
-      {!m.first && (
-        <nav className="sect" aria-labelledby="co-plan-h">
-          <h2 className="sect-t" id="co-plan-h">Your plan</h2>
-          <div className="sect-b">
-            {[
-              ['plan', 'clipboard', 'Your plan'],
-              ['character', 'personCircle', 'Who you are becoming'],
-              ['playbook', 'book', 'Ideas to try'],
-              ['profile', 'person', 'Your answers'],
-              ['protocol', 'shield', 'Why the plan looks this way'],
-            ].map(([v, icon, t]) => <Row key={v} icon={icon} title={t} accessory="chevron" onClick={() => go(v)} />)}
-          </div>
+    <div className="co-page">
+      <header className="co-head">
+        <h1>Coach</h1>
+        <nav className="co-links" aria-label="Your plan">
+          <Link to={ROUTES.plan}>Your plan</Link>
+          <Link to={ROUTES.simulate}>Where it leads</Link>
+          <Link to={ROUTES.playbook}>Ideas</Link>
         </nav>
+        <Link className="iconbtn co-gear" to={ROUTES.settings} aria-label="Settings"><Icon name="gear" /></Link>
+      </header>
+
+      {m.first ? <First f={m.first} /> : (
+        <ol className="co-thread" aria-label="Conversation with your coach">
+
+
+          {turns.map((t, i) => (t.role === 'you'
+            ? <You key={'t' + i} text={t.blocks.map(b => b.t || (b.items || []).join(' ')).join(' ')} />
+            : <li key={'t' + i} className="co-msg coach"><span className="co-av" aria-hidden="true"><Icon name="sparkles" /></span><div className="co-body"><ol className="co-turn"><Turn t={t} /></ol></div></li>))}
+          {!am.can && am.notice && turns.length > 0 && <li className="co-note">{am.notice}</li>}
+
+          {m.open.map(c => (
+            <Says key={c.id} label="A suggestion">
+              <span className="co-kicker">A suggestion</span>
+              <div id="waiting"><Proposal c={c} compact /></div>
+            </Says>
+          ))}
+          <Says label="This week">
+            <span className="co-kicker">This week</span>
+            {f
+              ? <p><b>{f.t}.</b> {f.why} That is the one thing I would work on.</p>
+              : <p>Nothing in your logs is pulling you down this week. Keep the plan as it is.</p>}
+          </Says>
+
+          {r && <><You text={r.q} /><Says label="Answer"><Reply r={r} /></Says></>}
+          {a && <><You text={a.q} /><Says label="Forecast"><Answer a={a} /></Says></>}
+          {(am.busy || ui.fcBusy) && <Says label="Thinking"><p className="co-typing"><span /><span /><span /></p></Says>}
+        </ol>
       )}
-    </>
+
+      <Composer am={am} />
+    </div>
   )
 }
