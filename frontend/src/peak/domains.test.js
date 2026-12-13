@@ -114,10 +114,10 @@ describe('plain questions on Coach', () => {
 describe('the week’s focus and each domain’s week', () => {
   it('picks the one habit that lowered a domain’s own outcome and slipped lately, and says why', () => {
     const f = weekFocus()
-    // the map's lever is sleep; of the levers that measure it, the logs say most about late nights
-    // for his goal, work and career, the lever is drinking: it reaches work through sleep, and his logs show it
-    expect(f).toMatchObject({lv: 'dry', node: 'alcohol', t: 'Keep to 2 drinks or fewer', to: 'limits'})
-    expect(f.why).toMatch(/^Your biggest lever is alcohol\. Your answer looks fine, but your logs show it pulling the wrong way\. For your goal of work and career, start here: it reaches it through your sleep\. .* In your logs, \d+ of your last \d+ nights with 3 or more drinks were followed by a low-energy day\.$/)
+    // for his goal, work, the lever is his afternoon coffee: caffeine within 9 h of bed costs sleep,
+    // and sleep reaches work; the log lever that measures it is the caffeine cut-off
+    expect(f).toMatchObject({lv: 'caf', node: 'caffeine', t: 'No caffeine after 2:00 pm', to: 'fuel'})
+    expect(f.why).toMatch(/^Your biggest lever is late caffeine \(afternoon\)\. For your goal of work performance, start here: it reaches it through your sleep\. Improving it would move \d+ parts of the map, most of all your sleep, mood and attention/)
     expect(f.days).toHaveLength(7)
     expect(f.days[0].k < f.days[6].k).toBe(true)   // oldest first
   })
@@ -149,14 +149,15 @@ describe('your life as a graph', () => {
     const R = dayRun(nums(), runKey())
     const g = lifeGraph(runKey(), {items: R.items, links: R.p.links})
     const ids = g.nodes.map(n => n.id)
-    expect(ids).toEqual(expect.arrayContaining(['food', 'sleep', 'caffeine', 'alcohol', 'screens', 'work', 'brain', 'health']))
+    expect(ids).toEqual(expect.arrayContaining(['food', 'sleep', 'caffeine', 'alcohol', 'screens', 'work', 'learning', 'health']))
     expect(ids).not.toContain('smoke')               // he never smoked
     expect(g.answered).toBe(17)
     expect(g.nodes.find(n => n.id === 'work').goal).toBe(true)
-    expect(g.lever.id).toBe('alcohol')
+    expect(g.lever.id).toBe('caffeine')
     expect(g.goal.id).toBe('work')
-    // his late nights pull his energy down in the logs, and that shows on the research link
-    expect(g.edges.find(e => e.a === 'regular' && e.b === 'energy')).toMatchObject({sure: 'yours', seen: expect.stringMatching(/lower energy/)})
+    // his late nights and his drinking pull his energy (attention on the map) down in the logs: his own links
+    expect(g.edges.find(e => e.a === 'regular' && e.b === 'focus')).toMatchObject({sure: 'yours', seen: expect.stringMatching(/lower energy/)})
+    expect(g.edges.find(e => e.a === 'drinks' && e.b === 'focus')).toMatchObject({sure: 'yours', sign: -1, help: false})
     expect(g.goals.length).toBe(5)
     expect(Object.keys(g.today).length).toBeGreaterThan(0)
     for (const e of g.edges) { expect(ids).toContain(e.a); expect(ids).toContain(e.b) }
@@ -191,10 +192,10 @@ describe('the coach reads the map', () => {
     expect(questionOf('why am I tired')).toBe('tired')
     expect(mapQuestion()).toEqual({id: 'map:work', q: "What's holding my work back?"})
     const a = coachAnswer('map:work')
-    // afternoon caffeine costs sleep (strong evidence), and sleep reaches work; sleep itself shows in the logs
-    expect(a.t).toBe('Mostly caffeine, through your sleep.')
-    expect(a.points[0]).toMatch(/^Caffeine → Sleep → Work \(you said afternoon\)/)
-    expect(a.points).toContain('Sleep times → Sleep → Work (your logs show it): moderate evidence.')
+    // afternoon caffeine costs sleep, and sleep reaches work; so do his phone in bed and little daylight
+    expect(a.t).toBe('Mostly late caffeine, through your sleep.')
+    expect(a.points[0]).toBe('Late caffeine → Sleep → Work (you said afternoon): moderate evidence.')
+    expect(a.points).toContain('Screens in bed → Sleep → Work (you said most nights): moderate evidence.')
     expect(a.points.length).toBeGreaterThan(1)
     expect(a.map).toBe('work')
   })

@@ -448,3 +448,102 @@ SIZE = {
     ('Write if-then plans', 'Follow-through'): 'large',         # d 0.65
     ('Sleep before learning', 'Learning'): 'large',             # g 0.62
 }
+
+
+# ── two habits the app asks about that the performance research left out; their links are below ──
+DO['health']['Smoking or vaping'] = 'Smoking cigarettes, or vaping nicotine. Stopping at any age gains years; stopping by 30 avoids almost all of the loss.'
+DO['people']['Time with friends and family'] = 'Seeing or talking with people close to you, most weeks.'
+EXTRA += [
+    {'a': 'Smoking or vaping', 'b': 'Health', 'up': False, 'grade': 'strong',
+     't': 'Lifelong smokers died about 10 years earlier than non-smokers; stopping at 30 gained back about 10 years, at 40 about 9, at 50 about 6.',
+     'effect': 'About 10 years of life lost; stopping by 30 avoided almost all of it', 'pop': '34,439 British male doctors followed for 50 years', 'study': 'cohort',
+     'limits': 'Observational, but the dose-response, the gains from stopping and the mechanisms make the cause clear. Vaping is newer and far less studied; it delivers the same nicotine.',
+     'cite': 'Doll et al. 2004, BMJ', 'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC437139'},
+    {'a': 'Time with friends and family', 'b': 'Health', 'up': True, 'grade': 'moderate',
+     't': 'People with stronger social ties had 50% better odds of survival over the follow-up, on a par with not smoking.',
+     'effect': 'OR 1.50 for survival (95% CI 1.42–1.59)', 'pop': '148 studies, 308,849 people followed for 7.5 years on average', 'study': 'meta-analysis',
+     'limits': 'Observational: healthier people may also see more people. Measures of ties varied across studies.',
+     'cite': 'Holt-Lunstad, Smith & Layton 2010, PLoS Medicine', 'url': 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2910600'},
+    {'a': 'Time with friends and family', 'b': 'Mood', 'up': True, 'grade': 'early',
+     't': 'Moments with more conversation, and more substantive conversation, were happier moments, measured from audio recordings rather than only by asking.',
+     'effect': 'Within-person: more time talking went with higher momentary happiness', 'pop': 'Adults, about one week of recordings and check-ins', 'study': 'cohort',
+     'limits': 'Observational and short; happier moments may invite more talk.',
+     'cite': 'Sun, Harris & Vazire 2020, J Personality and Social Psychology', 'url': 'https://pubmed.ncbi.nlm.nih.gov/31647273/'},
+]
+
+# ── the app: each node's id (the app's own ids where it had one, so saved plans keep working) and
+# the short label drawn on its map. Nodes not listed get an id from their name and their full name.
+APP = {
+    # states and goals
+    'Sleep': ('sleep', 'Sleep'), 'Alertness & attention': ('focus', 'Attention'), 'Working memory': ('workmem', 'Working memory'),
+    'Memory': ('memory', 'Memory'), 'Mood': ('mood', 'Mood'), 'Anxiety': ('anxiety', 'Anxiety'), 'Stress': ('stress', 'Stress'),
+    'Burnout': ('burnout', 'Burnout'), 'Intrinsic motivation': ('motivation', 'Motivation'), 'Follow-through': ('followthrough', 'Follow-through'),
+    'Skill': ('skill', 'Skill'), 'Muscle mass': ('muscle', 'Muscle'), 'Strength': ('maxstrength', 'Strength'),
+    'Aerobic fitness': ('fitness', 'Fitness'), 'Blood sugar': ('sugar', 'Blood sugar'),
+    # sleep
+    '8 h in bed every night': ('sleephours', '8 h in bed'), 'No all-nighters': ('allnighter', 'No all-nighters'),
+    'Same sleep and wake times': ('regular', 'Sleep times'), 'Extend sleep (athletes)': ('extend', 'Sleep longer'),
+    'Nap 10–20 min, afternoon': ('nap', 'Short nap'), 'Nap 30+ min before a task': ('longnap', 'Long nap first'),
+    'Napping 1 h+ every day': ('dailynap', 'Hour-long naps'), 'Screens before sleep': ('screens', 'Screens in bed'),
+    'Bright days, dim evenings': ('light', 'Daylight'), 'Bedroom at 20–25 °C': ('bedroom', 'Cool bedroom'),
+    'Warm bath 1–2 h before bed': ('bath', 'Warm bath'), 'Sleep before learning': ('sleepbefore', 'Sleep before'),
+    'Sleep after learning': ('sleepafter', 'Sleep after'), 'Treat sleep apnoea (CPAP)': ('apnoea', 'Treat apnoea'),
+    # food
+    'Coffee in the morning': ('coffee', 'Morning coffee'), 'Caffeine after a short night': ('cafshort', 'Coffee if short'),
+    'Caffeine 3–6 mg/kg pre-training': ('cafpre', 'Pre-workout caf'), 'Caffeine if you rarely have it': ('cafrare', 'Rare caffeine'),
+    'Caffeine within 9 h of bed': ('caffeine', 'Late caffeine'), 'Alcohol in the evening': ('alcohol', 'Evening drinks'),
+    'A heavy drinking night': ('binge', 'Heavy night'), 'More than 7 drinks a week': ('drinks', '7+ drinks/wk'),
+    'Protein ~1.6 g/kg a day': ('protein', 'Protein'), 'Creatine 3–5 g a day': ('creatine', 'Creatine'),
+    'Carbs 60–90 g/h in long efforts': ('carbslong', 'Carbs on the go'), 'Carbs matched to training': ('carbs', 'Training carbs'),
+    'Drink enough to lose <2%': ('water', 'Water'), 'Mostly whole, unprocessed food': ('food', 'Whole food'),
+    # training
+    'Lift 10+ sets/muscle/week': ('volume', '10+ sets/week'), '1 hard set, 1–3× a week': ('minlift', 'Minimal lifting'),
+    'Strength train 30–60 min/wk': ('strength', 'Strength'), 'Brisk walk or jog': ('walkjog', 'Brisk walk/jog'),
+    'Steady cardio': ('cardio', 'Cardio'), 'Hard intervals of 2+ min': ('intervals', 'Intervals'),
+    'Sprint intervals': ('sprints', 'Sprints'), 'Exercise before hard thinking': ('preexercise', 'Move first'),
+    'Exercise most days': ('dailyex', 'Exercise daily'), 'Walk 2 min every 20 min': ('sitbreak', 'Sitting breaks'),
+    '7–10k steps a day': ('move', 'Steps'),
+    # health
+    'Iron, only if ferritin is low': ('iron', 'Iron if low'), 'Treat raised blood pressure': ('bp', 'Blood pressure'),
+    'Treat high LDL cholesterol': ('ldl', 'LDL'), 'Get depression treated': ('depression', 'Treat depression'),
+    'Smoking or vaping': ('smoke', 'Smoking'),
+    # psychology
+    'Build confidence (small wins)': ('confidence', 'Small wins'), 'Cue-word self-talk': ('selftalk', 'Self-talk'),
+    'Mental rehearsal': ('imagery', 'Rehearsal'), 'Reframe nerves as fuel': ('reframe', 'Nerves as fuel'),
+    'Reappraise the situation': ('reappraise', 'Reappraise'), 'Push upsetting thoughts away': ('suppress', 'Suppressing'),
+    'Mindfulness course, 8 weeks': ('mindful', 'Mindfulness'), 'Slow breathing, 5 min a day': ('unwind', 'Slow breathing'),
+    'Expressive writing': ('writing', 'Writing it out'), 'CBT-based programme': ('cbt', 'CBT'),
+    'Harsh self-criticism': ('selfcrit', 'Self-criticism'),
+    # focus
+    'Switching between tasks': ('switching', 'Task switching'), 'Interruptions mid-task': ('interrupt', 'Interruptions'),
+    'Phone notifications on': ('notifs', 'Notifications'), 'Alerts off or batched 3× a day': ('batch', 'Alerts batched'),
+    'Cut back social media': ('social', 'Less socials'), 'Microbreaks of up to 10 min': ('microbreak', 'Microbreaks'),
+    'Scheduled breaks': ('breaks', 'Set breaks'),
+    # drive
+    'Set a specific, hard goal': ('hardgoal', 'Hard goal'), 'Set a shared, hard team goal': ('teamgoal', 'Team goal'),
+    'Learning goal on new tasks': ('learngoal', 'Learning goal'), 'Pay tied to output': ('pay', 'Pay for output'),
+    'Rewards for enjoyable tasks': ('reward', 'Rewards'),
+    # habits
+    'Write if-then plans': ('ifthen', 'If-then plans'), 'Track progress in writing': ('track', 'Track progress'),
+    'Same cue, every day': ('cue', 'Same cue'), 'Pair a chore with a treat': ('bundle', 'Chore + treat'),
+    'Put money on the line': ('stake', 'Money on it'),
+    # skill
+    'Deliberate practice': ('learn', 'Practice'), 'Self-test, don’t reread': ('selftest', 'Self-testing'),
+    'Space out your reviews': ('spacing', 'Spaced review'), 'Mix problem types': ('mixing', 'Mixed practice'),
+    'Get task-focused feedback': ('feedback', 'Feedback'), 'Study worked examples': ('examples', 'Worked examples'),
+    # people
+    'Have a mentor': ('mentor', 'Mentor'), 'Work with a coach': ('coach', 'Coach'),
+    'Build supportive work ties': ('ties', 'Work ties'), 'Loneliness at work': ('lonely', 'Lonely at work'),
+    'Make it safe to speak up': ('safety', 'Safe to speak'), 'Time with friends and family': ('people', 'People'),
+    # environment
+    'Keep the room near 22 °C': ('roomtemp', 'Room at 22 °C'), 'Fresh, well-ventilated air': ('air', 'Fresh air'),
+    'Plants in your workspace': ('plants', 'Plants'), 'Time in nature, 2 h a week': ('nature', 'Nature'),
+    'Working 50+ hours a week': ('longhours', '50+ h weeks'), 'Work from home': ('wfh', 'Work from home'),
+    'Ease money worries': ('money', 'Money buffer'),
+}
+# the app page each element, state and goal opens
+APP_AREA = {'sleep': 'sleep', 'food': 'fuel', 'train': 'train', 'health': 'health', 'psych': 'mood', 'focus': 'focus',
+            'drive': 'direction', 'habits': 'direction', 'skill': 'learning', 'people': 'people', 'env': 'leisure',
+            'work': 'career', 'physical': 'train', 'learning': 'learning'}
+# drinking and smoking open the app's Limits page, as they always have
+APP_AREA.update({'alcohol': 'limits', 'drinks': 'limits', 'binge': 'limits', 'smoke': 'limits'})

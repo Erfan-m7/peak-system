@@ -30,4 +30,4 @@ say what tends to happen rather than what will happen to one person.
 
 `scripts/map/model.py` maps each researcher's wording onto one set of behaviours, states and goals, adds the few
 state-to-goal links the map needs (each with its own source), and flags small and large effects.
-`python3 scripts/map/build.py` writes `docs/peak-system-map.html` from these files and `scripts/map/template.html`.
+`python3 scripts/map/build.py` writes `docs/peak-system-map.html` (from these files and `scripts/map/template.html`) and the app's copy of the map, `frontend/src/peak/research.js`, which `frontend/src/peak/lifemodel.js` reads. Edit the research or `scripts/map/model.py`, never the generated files.

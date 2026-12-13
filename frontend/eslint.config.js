@@ -3,7 +3,7 @@ import react from 'eslint-plugin-react'
 import globals from 'globals'
 
 export default [
-  { ignores: ['dist/**', 'src/lib/exercises-data.js', 'src/lib/body-paths.js'] },
+  { ignores: ['dist/**', 'src/lib/exercises-data.js', 'src/lib/body-paths.js', 'src/peak/research.js'] },
   {
     files: ['src/**/*.{js,jsx}', 'e2e/**/*.{js,mjs}', '*.js'],
     languageOptions: {

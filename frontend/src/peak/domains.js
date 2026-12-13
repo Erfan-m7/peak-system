@@ -350,11 +350,13 @@ function focusDo(lv) {
     the person's logs and slipped on 2 or more of the last 7 days; else none.
     → null | {lv, t: the habit, why: sentence, to: domain id, days: [{k, ok: true | false | null}]} */
 // the log levers that measure a habit of the map, and what to do about the ones with no lever
-const NODE_LV = {sleep: ['sleep'], regular: ['bed'], alcohol: ['dry'], caffeine: ['caf'], screens: ['phone'], light: ['out'], people: ['people'], protein: ['protein'], water: ['water'], strength: ['train'], stress: ['calm']}
+const NODE_LV = {sleep: ['sleep'], sleephours: ['sleep'], regular: ['bed'], alcohol: ['dry'], drinks: ['dry'], caffeine: ['caf'], screens: ['phone'], light: ['out'], nature: ['out'], people: ['people'], protein: ['protein'], water: ['water'], strength: ['train'], volume: ['train'], stress: ['calm']}
 const NODE_DO = {
   food: 'Cook one more meal a day from whole foods', move: 'Walk 7,000 steps a day', cardio: 'Two 30-minute runs, rides or swims',
   unwind: '15 minutes switched off each day', learn: 'Learn something new for 20 minutes a day', purpose: 'One hour a day on what matters to you',
   smoke: 'Plan your first smoke-free day', strength: 'Two strength sessions this week',
+  motivation: 'One hour a day on what matters to you', sitbreak: 'Stand up and walk for 2 minutes every 20 minutes', volume: 'About 10 hard sets per muscle this week',
+  drinks: 'Keep to 7 drinks or fewer this week', nature: 'Two hours in green space this week', sleephours: 'Give yourself 8 hours in bed each night',
 }
 
 /** This week's focus: the map's biggest lever (peak/lifemodel.js, from your answers, goals and
@@ -373,7 +375,7 @@ export function weekFocus(e = runKey()) {
     const lv = mv ? mv.lv : lvs[0] || null
     const logs = mv ? ` In your logs, ${mv.n} of your last ${mv.of} ${BADN[mv.lv]} ${mv.n === 1 ? 'was' : 'were'} followed by ${OCN[mv.oc] || mv.ocT}.` : ''
     return {
-      lv, node: node.id, t: lv && !NODE_DO[node.id] ? focusDo(lv) : NODE_DO[node.id] || focusDo(lv),
+      lv, node: node.id, t: (lv && !NODE_DO[node.id] ? focusDo(lv) : NODE_DO[node.id] || focusDo(lv)) || node.t,
       to: node.area,
       why: `Your biggest lever is ${node.s.toLowerCase()}${g.lever.said ? ` (${g.lever.said.toLowerCase()})` : ''}. ${g.lever.why}${logs}`,
       days: lv ? days(e, 7).reverse().map(k => ({k, ok: LV[lv](k)})) : null,
@@ -422,11 +424,11 @@ export function domainDays(id, e = runKey()) {
 
 // the logs' levers and outcomes as nodes of the research graph (peak/lifemodel.js); the app's
 // training is the gym program, so it is strength
-const LV_NODE = {sleep: 'sleep', bed: 'regular', dry: 'alcohol', caf: 'caffeine', phone: 'screens', train: 'strength', out: 'light', people: 'people', protein: 'protein', water: 'water', calm: 'stress'}
+const LV_NODE = {sleep: 'sleep', bed: 'regular', dry: 'drinks', caf: 'caffeine', phone: 'screens', train: 'strength', out: 'light', people: 'people', protein: 'protein', water: 'water', calm: 'stress'}
 // levers whose good side is less of the node: a link from them goes the other way
 const LV_LESS = new Set(['dry', 'caf', 'phone', 'calm'])
-const OC_NODE = {energy: 'energy', mood: 'mood', sleepH: 'sleep', blocks: 'focus'}
-const KPI_NODE = {career: 'work', learning: 'brain'}
+const OC_NODE = {energy: 'focus', mood: 'mood', sleepH: 'sleep', blocks: 'focus'}
+const KPI_NODE = {career: 'work', learning: 'learning'}
 const STEP_AREA = {focus: 'focus', fuel: 'fuel', train: 'train', sleep: 'sleep', career: 'career', learning: 'learning', ai: 'career', direction: 'career', week: 'career'}
 
 /** Your life as the research graph, with you over it: your habit answers (person.life) and goals
@@ -466,6 +468,8 @@ const nDays = n => `${n} ${n === 1 ? 'day' : 'days'}`
 /** Your own numbers for a node of the map, from the last seven days: {txt, cls: 'good' | 'fair'
     | 'low'} | null where too little is logged (three days at least). */
 export function nodeNow(id, k = runKey()) {
+  // the nodes that move with a habit's answer read the same logs
+  id = {sleephours: 'sleep', drinks: 'alcohol', volume: 'strength', nature: 'light'}[id] || id
   const avg = a => a.reduce((x, y) => x + y, 0) / a.length
   const count = (f, ok) => { const v = last7(k, f); return v.length >= 3 ? {n: v.filter(ok).length, of: v.length} : null }
   if (id === 'sleep') {

@@ -434,3 +434,25 @@
 .gm-chain .lg-ev{margin:0}
 .gm-acts{flex-direction:row!important;gap:16px!important}
 .gm-acts a{color:var(--acc-text);text-decoration:none;font-weight:600;font-size:14px}
+/* the research map in the app: elements, doses, study details, what holds a goal back */
+.lg-els{margin:0 0 10px}
+.lg-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.lg-el{stroke:none;pointer-events:none}
+.lg-dose{margin:0;font-size:14px;line-height:1.45;color:var(--label);background:var(--surface-2);border-radius:12px;padding:8px 11px}
+.lg-det{margin:6px 0 0;font-size:12.5px;color:var(--label-2);line-height:1.4}
+.lg-det summary{cursor:pointer;font-weight:600;color:var(--label-2)}
+.lg-det p{margin:5px 0 0}
+.lg-det b{font-weight:700;color:var(--label);margin-right:4px}
+.lg-det a,.lg-also a{color:var(--acc-text);text-decoration:none}
+.gm-holdh{fill:#ff9d82}
+.lg-n.hold rect{fill:#3a2e31}
+.gm-list>li.hold .gm-n{background:rgba(255,138,107,.18);color:#b13e1c}
+.gm-chain .gm-dose{font-size:14px;color:var(--label);background:var(--surface-2);border-radius:12px;padding:8px 11px}
+.lm-ev details{background:var(--surface);border-radius:16px;padding:12px 14px;margin:0 0 8px}
+.lm-ev summary{cursor:pointer;font-weight:600;font-size:15px}
+.lm-ev ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.lm-ev li{font-size:14px;line-height:1.4;display:flex;flex-direction:column;gap:2px}
+.lm-ev li b{font-weight:600}
+.lm-ev li span{color:var(--label-2)}
+.lm-ev li a{color:var(--acc-text);text-decoration:none;font-size:12.5px}
+.lm-ev .lm-act{color:var(--label)}

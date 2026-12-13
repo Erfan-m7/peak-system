@@ -8,12 +8,13 @@ followed by sections headed MYTHS, PANEL and GAPS. scripts/map/model.py says
 how those lines become one map. Run: python3 scripts/map/build.py
 """
 import json, re, sys, pathlib
-from model import STATES, GOAL_NAMES, TO, FROM, DO, EXTRA, PANEL, MYTH_SKIP, MYTH_CITE, ACUTE, SIZE
+from model import STATES, GOAL_NAMES, TO, FROM, DO, EXTRA, PANEL, MYTH_SKIP, MYTH_CITE, ACUTE, SIZE, APP, APP_AREA
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 RES = ROOT / 'docs' / 'research' / 'performance'
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = ROOT / 'docs' / 'peak-system-map.html'
+APP_OUT = ROOT / 'frontend' / 'src' / 'peak' / 'research.js'
 ORDER = ['nutrition', 'sleep-training', 'psychology-focus', 'drive-skill-people-environment', 'health-markers']
 
 GROUPS = {
@@ -162,7 +163,50 @@ def main():
     html = (HERE / 'template.html').read_text().replace('/*__DATA__*/null', json.dumps(data, ensure_ascii=False, separators=(',', ':')))
     OUT.write_text(html)
     n_do = sum(n['layer'] == 'do' for n in N)
+    APP_OUT.write_text('// Built by scripts/map/build.py from docs/research/performance: do not edit by hand.\n'
+                       'export default ' + json.dumps(app_data(N, L, myths), ensure_ascii=False, indent=1) + '\n')
     print(f'{n_do} behaviours, {len(N) - n_do - 4} states, {len(L)} links, {len(myths)} myths -> {OUT.relative_to(ROOT)}')
+
+
+def app_data(N, L, myths):
+    """The same map for the app (frontend/src/peak/lifemodel.js): short ids it can store, short
+    labels for its map, the page each node opens, and sources keyed for its link lists."""
+    name = {n['id']: n['s'] for n in N}
+    ids = {}
+    for n in N:
+        app = APP.get(n['s']) or (GOAL_NAMES.get(n['s']), n['s']) if n['layer'] == 'goal' else APP.get(n['s'])
+        if not app: sys.exit(f'no app id for {n["s"]!r} in model.py APP')
+        ids[n['id']] = app
+    if len({a for a, _ in ids.values()}) != len(ids): sys.exit('two nodes share an app id')
+    layer = {'do': 'do', 'how': 'feel', 'goal': 'life'}
+    nodes = []
+    for n in N:
+        i, s = ids[n['id']]
+        area = APP_AREA.get(i) or ('health' if i == 'health' else APP_AREA[n['el']])
+        x = {'id': i, 'layer': layer[n['layer']], 's': s, 't': n['s'], 'el': n['el'], 'area': area, 'd': n['d']}
+        if n.get('bad'): x['bad'] = True
+        nodes.append(x)
+    sources, edges = {}, []
+    def key(cite, url):
+        # the first author's surname and the year: "Van Dongen et al. 2003" -> vandongen2003
+        name = re.split(r' et al|,| &| and |\(|\d', cite)[0]
+        year = re.search(r'(19|20)\d\d', cite)
+        k = re.sub(r'[^a-z]', '', name.lower()) + (year.group(0) if year else '')
+        k = re.sub('[^a-z0-9]', '', k.replace('ä', 'a').replace('ö', 'o').replace('é', 'e').replace('ü', 'u'))
+        base, j = k, 2
+        while k in sources and sources[k]['cite'] != cite: k, j = f'{base}{chr(96 + j)}', j + 1
+        sources[k] = {'cite': cite, 'url': url}
+        return k
+    sure = {'strong': 'strong', 'moderate': 'moderate', 'early': 'emerging', 'part': 'part', 'reasoned': 'reasoned'}
+    for e in L:
+        x = {'a': ids[e['a']][0], 'b': ids[e['b']][0], 'sign': 1 if e['up'] else -1, 'sure': sure[e['grade']], 'size': e['size'] or None,
+             'src': [key(e['cite'], e['url'])] if e['cite'] else [], 't': e['t'], 'verb': e['verb']}
+        for f in ('effect', 'pop', 'study', 'limits'):
+            if e.get(f): x[f] = e[f]
+        if e.get('also'): x['also'] = [{'t': o['t'], 'effect': o['effect'], 'sure': sure[o['grade']], 'src': key(o['cite'], o['url'])} for o in e['also'] if o['cite']]
+        edges.append(x)
+    els = [{'id': i, 't': t, 'g': g} for i, t, g in ELEMENTS]
+    return {'groups': GROUPS, 'elements': els, 'nodes': nodes, 'edges': edges, 'sources': sources, 'myths': myths, 'panel': PANEL}
 
 
 if __name__ == '__main__':
