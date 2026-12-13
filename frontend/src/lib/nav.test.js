@@ -85,8 +85,10 @@ describe('routeId', () => {
 
 describe('tabOf', () => {
   it('knows the tab of every route', () => {
-    for (const p of ['/home', '/today', '/domains', '/gym', '/gym/workout', '/area/sleep', '/life', '/protocols']) expect(tabOf(p)).toBe('home')
-    for (const p of ['/coach', '/coach/answers', '/coach/ideas', '/coach/identity', '/coach/evidence', '/coach/evidence/claims', '/coach/plan', '/coach/forecast', '/coach/']) expect(tabOf(p)).toBe('mentor')
+    // Peak: the briefing, the day, the conversation (/coach is the same screen), the plan and the Gym
+    for (const p of ['/home', '/today', '/gym', '/gym/workout', '/coach', '/coach/answers', '/coach/ideas', '/coach/identity', '/coach/plan', '/coach/forecast', '/coach/']) expect(tabOf(p)).toBe('home')
+    // Map: the map, the areas and their pages, the protocols and the evidence behind them
+    for (const p of ['/life', '/domains', '/area/sleep', '/protocols', '/coach/evidence', '/coach/evidence/claims']) expect(tabOf(p)).toBe('map')
     for (const p of ['/progress', '/progress/overall']) expect(tabOf(p)).toBe('progress')
   })
   it('gives Settings and unknown paths no tab', () => {
@@ -100,9 +102,9 @@ describe('tabOf', () => {
     expect(tabOf('/mentor/week')).toBe('progress')
     expect(tabOf('/plan/gym')).toBe('home')
     expect(tabOf('/system/gym/workout')).toBe('home')
-    expect(tabOf('/know/claims')).toBe('mentor')
-    expect(tabOf('/forecast')).toBe('mentor')
-    expect(tabOf('/plan')).toBe('mentor')
+    expect(tabOf('/know/claims')).toBe('map')
+    expect(tabOf('/forecast')).toBe('home')
+    expect(tabOf('/plan')).toBe('home')
   })
   it('an empty path is Home', () => {
     expect(tabOf('')).toBe('home')

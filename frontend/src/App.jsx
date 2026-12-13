@@ -20,7 +20,6 @@ import RestTimer from './components/RestTimer.jsx'
 import Login from './views/Login.jsx'
 import Home from './views/Home.jsx'
 import Today from './views/Today.jsx'
-import Coach from './views/Coach.jsx'
 import Mentor from './views/Mentor.jsx'
 import Week from './views/Week.jsx'
 import System from './views/System.jsx'
@@ -103,11 +102,11 @@ function Shell() {
           {!authed ? <Login /> : (
             <Suspense fallback={<Splash />}>
               <Routes>
-                {/* three tabs: Home (the domains, the day, the gym), Coach (ask, decide, the plan
-                    and forecast beneath it) and Progress; the paths are in lib/nav.js */}
+                {/* three tabs: Peak (the briefing, the day and the conversation; /coach is the same screen), Map (the
+                    Peak System map, the areas and protocols) and Progress */}
                 <Route path={ROUTES.home} element={<Home />} />
                 <Route path={ROUTES.today} element={<Today />} />
-                <Route path={ROUTES.mentor} element={<Coach />} />
+                <Route path={ROUTES.mentor} element={<Home />} />
                 <Route path={ROUTES.plan} element={<Mentor />} />
                 <Route path={ROUTES.profile} element={<MentorProfile />} />
                 <Route path={ROUTES.week} element={<Week />} />

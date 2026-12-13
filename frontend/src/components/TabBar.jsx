@@ -9,16 +9,16 @@ import Icon from './Icon.jsx'
 const SR = { position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 }
 
 const TABS = [
-  { k: 'home', icon: 'house', label: 'Home' },
-  { k: 'mentor', icon: 'sparkles', label: 'Coach' },
+  { k: 'home', icon: 'sparkles', label: 'Peak' },
+  { k: 'map', icon: 'compass', label: 'Map' },
   { k: 'progress', icon: 'medal', label: 'Progress' },
 ]
 
 // where each tab opens
-const ROOT = { home: ROUTES.home, mentor: ROUTES.mentor, progress: ROUTES.week }
+const ROOT = { home: ROUTES.home, map: ROUTES.life, progress: ROUTES.week }
 
-// Three equal tabs: Home · Coach · Progress (which tab a path belongs to: tabOf in lib/nav.js).
-// Coach carries a dot while a change waits for a decision.
+// Three equal tabs: Peak · Map · Progress (which tab a path belongs to: tabOf in lib/nav.js).
+// Peak carries a dot while a change waits for a decision.
 //
 // A guided workout in progress (state.gym.active) adds an orange "Resume" pill at the end of the
 // bar on every page but the workout itself. It lives inside the bar, so it never covers the page.
@@ -41,8 +41,8 @@ export default function TabBar() {
       <nav id="tabbar" aria-label="Sections">
         {TABS.map(t => (
           <button key={t.k} type="button" className={cur === t.k ? 'on' : ''} aria-current={cur === t.k ? 'page' : undefined}
-            aria-label={t.k === 'mentor' && waiting ? `Coach, ${waiting} waiting for you` : undefined} onClick={() => navigate(ROOT[t.k])}>
-            <span className="tb-ic"><Icon name={t.icon} />{t.k === 'mentor' && waiting > 0 && <span className="tb-dot" aria-hidden="true" />}</span><span>{t.label}</span>
+            aria-label={t.k === 'home' && waiting ? `Peak, ${waiting} waiting for you` : undefined} onClick={() => navigate(ROOT[t.k])}>
+            <span className="tb-ic"><Icon name={t.icon} />{t.k === 'home' && waiting > 0 && <span className="tb-dot" aria-hidden="true" />}</span><span>{t.label}</span>
           </button>
         ))}
         {resume && (

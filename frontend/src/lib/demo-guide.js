@@ -4,9 +4,15 @@
 import { ROUTES } from './nav.js'
 
 export const PAGES = [
-  { path: ROUTES.home, title: 'Home', short: 'Your day and your life at a glance.',
-    what: 'The top follows the clock: a morning outlook, then energy, focus and caffeine in working hours, then a ten-second check-in at night. Below: your three for today, and each part of life with how it is going and what pulls it up or down.',
-    try: 'Tap Focus or Food to see what moves it in this person’s own logs.' },
+  { path: ROUTES.home, title: 'Peak', short: 'Your briefing, your one move, and a box to ask.',
+    what: 'Peak tells you what matters in a few sentences: last night’s sleep and what it means today, the one move that matters most for your goal and how it gets there, what is next, and what your logs keep showing. Under it, the step on now, then ask anything: your path, your day or your protocols come up right here.',
+    try: 'Tap “Where should I start?”, or “Read it to me” to hear the briefing.' },
+  { path: ROUTES.mentor, title: 'Peak', short: 'Ask anything. Decide what changes.',
+    what: 'The same Peak screen: ask anything, and a what-if is forecast from this person’s own logs. Changes Peak suggests wait here for a yes or no, and nothing changes until then.',
+    try: 'Tap “What’s my day?”, then accept or decline a suggestion if one is waiting.' },
+  { path: ROUTES.life, title: 'The map', short: 'How your whole life fits together.',
+    what: 'The Peak System map, set around a goal: what you do on the left, how you perform in the middle, your goal on the right, from verified research. Your path shows what moves the goal most and what holds it back; every link has its effect size, limits and source.',
+    try: 'Pick a different goal, then tap the first item to see its chain of evidence.' },
   { path: ROUTES.today, title: 'Your day', short: 'The whole day, hour by hour.',
     what: 'The day, hour by hour, built from this person’s goals and working hours. The highlighted card is what to do right now.',
     try: 'Tap Done or Skip on the highlighted card.' },
@@ -16,9 +22,6 @@ export const PAGES = [
   { path: ROUTES.week, title: 'Progress', short: 'How it is going: this week and overall.',
     what: 'How it is going. This week: the few daily numbers this person tracks and how the week is going against them; Overall: scores and what has changed since starting.',
     try: 'Look at Your numbers this week to see which habits are holding and which are slipping.' },
-  { path: ROUTES.mentor, title: 'Coach', short: 'Ask anything. Decide what changes.',
-    what: 'Ask your coach anything; a what-if is forecast from this person’s own logs. Changes the coach suggests wait here for a yes or no, and nothing changes until then.',
-    try: 'Tap “What if I only keep half the plan?”, then accept or decline “Outreach twice a week”.' },
   { path: ROUTES.plan, title: 'Your plan', short: 'What is set, and why.',
     what: 'The mission and the plan part by part. Each tile opens its part of life.',
     try: 'Tap the Career tile.' },
@@ -57,7 +60,7 @@ export const PAGES = [
     try: 'Look at the scores by area to see which part of life is lagging.' },
 ]
 
-export const TOUR = [ROUTES.home, '/area/focus', '/area/fuel', ROUTES.mentor, ROUTES.week, ROUTES.gym, ROUTES.today]
+export const TOUR = [ROUTES.home, ROUTES.life, '/area/focus', ROUTES.week, ROUTES.gym, ROUTES.today]
 
 const matches = (path, page) => page.path.endsWith('/') ? path.startsWith(page.path) : path === page.path || path.startsWith(page.path + '/')
 

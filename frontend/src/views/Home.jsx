@@ -1,30 +1,37 @@
-// Home: one thing at a time, with the water tracker under the greeting. People open the app for a few seconds, so the page answers one
-// question first, "what now?", with a single button, then what carries the day (your three),
-// then your protocols (peak/habit.js: up to three, each with today's step, one tap and days toward
-// automatic; and the next one your life map ranks first), then your Peak System cut down to your
-// goal (GoalMap: what moves it most, in order), and below that, your
-// life map (peak/lifemodel.js): what you do, how you are and your life, from research, with you
-// over it. The step on now says which parts of life it feeds. In the evening the first card is a
-// two-tap check-in instead. No grades: a week of dots says more than "Fair".
-// Models: run.js vRunModel (the day), peak/domains.js (the focus and the rows).
+// Peak: the one screen you open. Like an assistant that knows your whole map, it starts by telling
+// you what matters in a few sentences (peak/brief.js): last night's sleep and what it means today,
+// your one move for your goal and the route by which it gets there, what is next, what your logs
+// keep showing, anything waiting for your yes. It can read that out. Under it, the step on now
+// with one button (in the evening, a two-tap check-in), then the conversation: ask anything, and
+// your path, your day or your protocols are pulled up here rather than kept on pages to browse.
+// The map, the areas and the plan are still there, one tap away, when you want to look deeper.
+// Models: peak/brief.js briefing, run.js vRunModel (the day), peak/domains.js lifeGraph (the map),
+// peak/mentor/home.js and chat.js (the conversation).
 import { Link } from 'react-router-dom'
+import { useState } from 'react'
 import Icon from '../components/Icon.jsx'
 import Setup from '../components/peak/Setup.jsx'
 import { useArrive } from '../components/peak/Shared.jsx'
-import { Three } from './Today.jsx'
 import WaterStrip from '../components/peak/WaterStrip.jsx'
+import { Thread, Composer } from '../components/peak/Converse.jsx'
+import { First } from './Mentor.jsx'
 import { usePeak, state, L, setL, save, nums, key, nice } from '../peak/core.js'
 import { vRunModel, actTick } from '../peak/run.js'
-import { lifeGraph, phaseOf, greeting, lastNight } from '../peak/domains.js'
-import ProtocolsCard from '../components/peak/ProtocolsCard.jsx'
+import { lifeGraph, phaseOf, lastNight } from '../peak/domains.js'
 import { stepFeeds } from '../peak/lifemodel.js'
-import GoalMap from '../components/peak/GoalMap.jsx'
+import { briefing } from '../peak/brief.js'
+import { mentorHomeModel } from '../peak/mentor/home.js'
+import { askModel } from '../peak/mentor/chat.js'
 import { FIELDS } from '../peak/store.js'
 import { ROUTES, go } from '../lib/nav.js'
 import '../styles/today.css'
 import '../styles/home.css'
+import '../styles/mentor.css'
+import '../styles/forecast.css'
+import '../styles/ask.css'
 
 const list3 = a => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0] || '')
+const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function'
 
 // one answer a tap, as equal segments on one row
 function Scale({ f, k, label }) {
@@ -39,6 +46,39 @@ function Scale({ f, k, label }) {
         ))}
       </div>
     </div>
+  )
+}
+
+// what Peak tells you when you open it, and a way to hear it
+function Brief({ b }) {
+  const [on, setOn] = useState(false)
+  const speak = () => {
+    const s = window.speechSynthesis
+    if (on) { s.cancel(); setOn(false); return }
+    const u = new window.SpeechSynthesisUtterance(b.speech)
+    u.rate = 1.02
+    u.onend = () => setOn(false)
+    u.onerror = () => setOn(false)
+    s.cancel(); s.speak(u); setOn(true)
+  }
+  return (
+    <section className="pk-brief" aria-labelledby="pk-brief-h">
+      <header>
+        <span className="pk-orb" aria-hidden="true" />
+        <h2 id="pk-brief-h">Peak</h2>
+        {canSpeak() && <button type="button" className="pk-say" onClick={speak} aria-pressed={on}>{on ? 'Stop' : 'Read it to me'}</button>}
+      </header>
+      <ul>
+        {b.lines.map(l => (
+          <li key={l.id} className={'pk-l ' + l.id}>
+            {l.t}
+            {l.to && l.to.startsWith('map:') && <> <Link to={`${ROUTES.life}?n=${l.to.slice(4)}`}>On your map ›</Link></>}
+            {l.to === 'habits' && <> <Link to={ROUTES.settings + '#habits'}>Answer 17 quick questions ›</Link></>}
+            {l.to === 'waiting' && <> <a href="#waiting">See it ›</a></>}
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -86,18 +126,27 @@ export default function Home() {
   const now = new Date(), phase = phaseOf(now)
   const m = vRunModel(nums(), key(now))
   const g = lifeGraph(m.k, {items: m.R.items, links: m.R.p.links})
+  const mh = mentorHomeModel(), am = askModel()
+  const b = briefing({k: m.k, now, g, cur: m.timeline.cur, waiting: mh.open.length})
   return (
-    <>
+    <div className="co-page pk-page">
       <header className="hm-head">
         <span className="hm-date">{nice(m.k, {weekday: 'long', day: 'numeric', month: 'long'})}</span>
-        <h1>{greeting(phase)}</h1>
+        <h1>{b.hello}</h1>
         <Link className="iconbtn hm-gear" to={ROUTES.settings} aria-label="Settings"><Icon name="gear" /></Link>
       </header>
-      {m.water && <div className="hm-water"><WaterStrip k={m.k} /></div>}
+      <Brief b={b} />
       <Now m={m} phase={phase} g={g} />
-      <Three m={m} />
-      <ProtocolsCard k={m.k} />
-      <GoalMap g={g} compact />
-    </>
+      {m.water && <div className="hm-water"><WaterStrip k={m.k} /></div>}
+      {mh.first && <First f={mh.first} />}
+      <Thread mh={mh} am={am} g={g} m={m} />
+      <nav className="pk-deeper" aria-label="Look deeper">
+        <Link to={ROUTES.plan}>Your plan</Link>
+        <Link to={ROUTES.simulate}>Where it leads</Link>
+        <Link to={ROUTES.areas}>All areas</Link>
+        <Link to={ROUTES.gym}>Gym</Link>
+      </nav>
+      <Composer am={am} asks={b.asks} />
+    </div>
   )
 }

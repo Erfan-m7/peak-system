@@ -456,3 +456,22 @@
 .lm-ev li span{color:var(--label-2)}
 .lm-ev li a{color:var(--acc-text);text-decoration:none;font-size:12.5px}
 .lm-ev .lm-act{color:var(--label)}
+/* Peak: the briefing */
+.pk-page .hm-head{margin-bottom:10px}
+.pk-brief{position:relative;overflow:hidden;background:radial-gradient(120% 140% at 0% 0%,#1d3d46 0%,#16262d 55%,#121c21 100%);color:#e6f4f5;border-radius:24px;padding:16px 18px 18px;margin:0 0 14px;box-shadow:0 0 0 1px rgba(95,212,207,.18) inset}
+.pk-brief header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.pk-brief h2{margin:0;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#9ff0eb}
+.pk-orb{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e9fffd,#5fd4cf 45%,#1d7f7b 100%);box-shadow:0 0 12px 2px rgba(95,212,207,.55);animation:pk-pulse 3.2s ease-in-out infinite}
+@keyframes pk-pulse{50%{box-shadow:0 0 18px 5px rgba(95,212,207,.3)}}
+@media (prefers-reduced-motion:reduce){.pk-orb{animation:none}}
+.pk-say{margin-left:auto;font:inherit;font-size:13px;font-weight:600;color:#9ff0eb;background:rgba(95,212,207,.12);border:1px solid rgba(95,212,207,.35);border-radius:999px;padding:5px 12px;cursor:pointer}
+.pk-say[aria-pressed="true"]{background:#5fd4cf;color:#10292c}
+.pk-brief ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
+.pk-l{font-size:15.5px;line-height:1.45;color:#d6e9ea}
+.pk-l.move{font-size:17px;font-weight:600;color:#fff}
+.pk-l.waiting{color:#f5c84b}
+.pk-l a{color:#9ff0eb;text-decoration:none;font-weight:600;white-space:nowrap}
+.pk-deeper{display:flex;flex-wrap:wrap;gap:6px 16px;margin:18px 2px 0}
+.pk-deeper a{color:var(--acc-text);text-decoration:none;font-weight:600;font-size:14px}
+.co-put{background:none;border:0;padding:0;font:inherit;cursor:pointer}
+.co-body .gm{margin:0}

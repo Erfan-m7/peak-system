@@ -6,7 +6,7 @@
 //   COACH_QS             [{id, q}] the questions offered
 //   questionOf(text)     a typed question → an id, or null
 //   coachAnswer(id)      → {q, t, points: [text], tip, src} | null
-//   actCoachQ(id)        show that answer on Coach (ui.coachQ)
+//   actCoachQ(id)        show that answer on Peak (ui.coachQ)
 import { state, ui, L, touch, nums, slept, hm, days, key, addDays, fromKey, clock, toMin, HABITS } from './core.js'
 import { runKey, MEAL_STEPS } from './run.js'
 import { dayPlan } from './char.js'
@@ -51,6 +51,20 @@ export function questionOf(text) {
   if (/\b(eat|dinner|meal|food tonight|cook)\b/.test(t)) return 'eat'
   if (/\b(week|how am i doing|how is it going|progress)\b/.test(t)) return 'week'
   return null
+}
+
+// things Peak pulls up rather than answers in words: your path to the goal, your day, your protocols
+const CARDS = [
+  ['path', /where (should|do) i start|my path|show (me )?(my )?(path|map)|what (moves|matters) most|what should i (do|focus on)/],
+  ['day', /\bmy day\b|today'?s plan|\bschedule\b|what'?s next|what('s| is) on today/],
+  ['protocols', /\bprotocols?\b|habits? i'?m (building|running)/],
+]
+/** A typed request for one of the cards Peak pulls up: 'path' | 'day' | 'protocols' | null. */
+export const cardOf = text => { const t = String(text || '').toLowerCase().replace(/’/g, "'"); const hit = CARDS.find(([, re]) => re.test(t)); return hit ? hit[0] : null }
+/** Pull up a card (or put it away with null), with what was asked. */
+export function actPeakCard(id, q = '') {
+  ui.peakCard = CARDS.some(([c]) => c === id) ? {id, q: String(q).slice(0, 120)} : null
+  touch()
 }
 
 export function actCoachQ(id) {

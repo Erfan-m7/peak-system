@@ -1,5 +1,5 @@
 // The Forecast, under Coach: where the plan takes the person in 12 weeks. What-if questions are
-// asked on Coach (views/Coach.jsx), which shows them with this page's Answer. Here: the answer in one
+// asked on Peak (views/Home.jsx, components/peak/Converse.jsx), which shows them with this page's Answer. Here: the answer in one
 // sentence with the share of the plan kept that it assumes (tap another share and every number
 // moves), the outcomes with how far each moves, the weight path, the weeks with what shows up in
 // each, what to watch, then "Try a change" (a change to the plan itself, simulated beside the
@@ -24,7 +24,7 @@ import { go, ROUTES } from '../lib/nav.js'
 import '../styles/simulate.css'
 import '../styles/forecast.css'
 
-// The answer to a what-if, on Coach: what was asked about first ("+16 hours of study and reading
+// The answer to a what-if, on Peak: what was asked about first ("+16 hours of study and reading
 // by March 5"), how it builds week by week when it accumulates, anything else that moves, and
 // what the plan's limits refuse. Rows that do not move are left out.
 export function Answer({ a }) {
