@@ -335,7 +335,7 @@ export function playbookModel({now = new Date()} = {}) {
   }
   return {
     live, perWeek: n,
-    pace: `${NUM_WORD[n] || n} new ${n === 1 ? 'thing' : 'things'} a week${live ? ', from your plan’s pace' : ''}. Starting everything at once rarely holds, so the list is staggered: ${word} now, ${word} next week, the rest later.`,
+    pace: `${NUM_WORD[n] || n} new ${n === 1 ? 'thing' : 'things'} a week: ${word} now, ${word} next week, the rest later.`,
     slotsNote,
     // fold: the page shows the section closed, behind its count, so Now and Next stay in view
     sections: [

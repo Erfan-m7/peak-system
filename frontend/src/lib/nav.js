@@ -6,36 +6,45 @@ let _nav = () => {}
 export const setNav = fn => { _nav = fn }
 export const nav = to => _nav(to)
 
-// View id → route: the one table of paths. Three tabs: Today, Mentor (plan, week, profile) and
-// System (overview, gym, areas, playbook, simulate, him, know). Any id not listed here is an area id
-// (`/area/<id>`); use areaPath(id) for a link to one.
+// View id → route: the one table of paths. Three tabs: Home (the day by the clock, your three,
+// and the life domains, each opening its page; the whole day, all domains and the Gym live under
+// it), Coach (ask anything, what-ifs included; the changes waiting for you; the plan, the
+// forecast and what they are built from beneath it) and Progress (this week and overall). Any id
+// not listed here is an area id (`/area/<id>`); use areaPath(id) for a link to one.
 export const ROUTES = {
-  today: '/today',
-  mentor: '/mentor', profile: '/mentor/profile', week: '/mentor/week',
-  system: '/system', you: '/system',
-  gym: '/system/gym', workout: '/system/gym/workout',
-  areas: '/system/areas', playbook: '/system/playbook', simulate: '/system/simulate', character: '/system/character',
-  protocol: '/system/know', know: '/system/know/claims', verdicts: '/system/know/claims',
+  // Home: the domains, the day, and what each domain holds
+  home: '/home', today: '/today', areas: '/domains', life: '/life', protocols: '/protocols',
+  gym: '/gym', workout: '/gym/workout',
+  // Coach: ask, decide, and the plan beneath it
+  mentor: '/coach', profile: '/coach/answers', playbook: '/coach/ideas', character: '/coach/identity',
+  protocol: '/coach/evidence', know: '/coach/evidence/claims', verdicts: '/coach/evidence/claims',
+  plan: '/coach/plan', simulate: '/coach/forecast',
+  // Progress: how it is going, this week and overall
+  week: '/progress', system: '/progress/overall', you: '/progress/overall',
   settings: '/settings',
 }
 
 /** The route of a life area's page. */
 export const areaPath = id => '/area/' + encodeURIComponent(id)
 
-// Paths from before the three tabs. The shell redirects each one (old links, the installed app's
-// start URL, bookmarks) to where the page lives now.
+// Paths from before: the shell redirects each one (old links, the installed app's start URL,
+// bookmarks) to where the page lives now.
 export const REDIRECTS = {
-  '/week': ROUTES.week,
-  '/gym': ROUTES.gym,
-  '/gym/workout': ROUTES.workout,
-  '/know': ROUTES.protocol,
-  '/know/claims': ROUTES.verdicts,
+  '/week': ROUTES.week, '/know': ROUTES.protocol, '/know/claims': ROUTES.verdicts,
+  '/mentor': ROUTES.mentor, '/mentor/profile': ROUTES.profile, '/mentor/week': ROUTES.week,
+  '/system': ROUTES.mentor, '/system/progress': ROUTES.system, '/system/simulate': ROUTES.simulate,
+  '/system/gym': ROUTES.gym, '/system/gym/workout': ROUTES.workout, '/system/areas': ROUTES.areas,
+  '/system/playbook': ROUTES.playbook, '/system/character': ROUTES.character,
+  '/system/know': ROUTES.protocol, '/system/know/claims': ROUTES.verdicts,
+  '/plan': ROUTES.mentor, '/plan/profile': ROUTES.profile, '/plan/gym': ROUTES.gym, '/plan/gym/workout': ROUTES.workout,
+  '/plan/areas': ROUTES.areas, '/plan/playbook': ROUTES.playbook, '/plan/identity': ROUTES.character,
+  '/plan/evidence': ROUTES.protocol, '/habit': '/protocols', '/plan/evidence/claims': ROUTES.verdicts, '/forecast': ROUTES.simulate,
 }
 
 // Route → the view id the engine reads from ui.route. The guided workout counts as the gym and
-// the Mentor's profile page as the mentor.
+// the profile page as the mentor.
 const ROUTE_ID = {
-  [ROUTES.today]: 'today',
+  [ROUTES.home]: 'home', [ROUTES.today]: 'today', [ROUTES.plan]: 'plan', [ROUTES.life]: 'life', [ROUTES.protocols]: 'protocols',
   [ROUTES.mentor]: 'mentor', [ROUTES.profile]: 'mentor', [ROUTES.week]: 'week',
   [ROUTES.system]: 'system', [ROUTES.gym]: 'gym', [ROUTES.workout]: 'gym',
   [ROUTES.areas]: 'areas', [ROUTES.playbook]: 'playbook', [ROUTES.simulate]: 'simulate', [ROUTES.character]: 'character',
@@ -43,7 +52,7 @@ const ROUTE_ID = {
   [ROUTES.settings]: 'settings',
 }
 
-const clean = pathname => String(pathname || '').replace(/\/+$/, '') || ROUTES.today
+const clean = pathname => String(pathname || '').replace(/\/+$/, '') || ROUTES.home
 
 /** Pathname → the legacy view id the engine reads from `ui.route` (an area id for `/area/:id`).
     A path from before the three tabs gives the id of the page it redirects to. */
@@ -52,18 +61,18 @@ export function routeId(pathname) {
   if (Object.hasOwn(REDIRECTS, p)) p = REDIRECTS[p]
   if (Object.hasOwn(ROUTE_ID, p)) return ROUTE_ID[p]
   const m = /^\/area\/([^/]+)$/.exec(p)
-  return m ? decodeURIComponent(m[1]) : 'today'
+  return m ? decodeURIComponent(m[1]) : 'home'
 }
 
-/** Which tab a path belongs to: 'today' | 'mentor' | 'system', or null (Settings, unknown paths).
-    Area pages, the gym and Know sit under System; the Week page under Mentor. */
+/** Which tab a path belongs to: 'home' | 'mentor' (Coach) | 'progress', or null (Settings,
+    unknown paths). The day, the domains, their pages and the Gym belong to Home. */
 export function tabOf(pathname) {
   let p = clean(pathname)
   if (Object.hasOwn(REDIRECTS, p)) p = REDIRECTS[p]
   const under = base => p === base || p.startsWith(base + '/')
-  if (p === ROUTES.today) return 'today'
+  if (under(ROUTES.home) || under(ROUTES.today) || under(ROUTES.areas) || under(ROUTES.life) || under(ROUTES.protocols) || under(ROUTES.gym) || p.startsWith('/area/')) return 'home'
   if (under(ROUTES.mentor)) return 'mentor'
-  if (under(ROUTES.system) || p.startsWith('/area/')) return 'system'
+  if (under(ROUTES.week)) return 'progress'
   return null
 }
 

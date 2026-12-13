@@ -1,6 +1,6 @@
 import Header from '../components/Header.jsx'
+import { ROUTES } from '../lib/nav.js'
 import { Button, TextArea } from '../components/ui.jsx'
-import SysNav from '../components/peak/system/SysNav.jsx'
 import KnowNav from '../components/peak/agents/KnowNav.jsx'
 import Busy from '../components/peak/agents/Busy.jsx'
 import ClaimResult, { VerdictPill } from '../components/peak/agents/ClaimResult.jsx'
@@ -24,8 +24,7 @@ export default function Claims() {
 
   return (
     <>
-      <Header title="Claims" subtitle="Heard something? Check it against the research and your data." />
-      <SysNav cur="verdicts" />
+      <Header title="Claims" subtitle="Heard something? Check it against the research and your data." back={ROUTES.protocol} backLabel="Evidence" />
       <KnowNav cur="verdicts" />
       <div className="cols ag-know">
         <div>

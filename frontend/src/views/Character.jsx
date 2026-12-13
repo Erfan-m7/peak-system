@@ -2,11 +2,11 @@
 // and week, and the two lists he lives by. Everything shown comes from vCharModel().
 import { useState } from 'react'
 import Header from '../components/Header.jsx'
+import { ROUTES } from '../lib/nav.js'
 import Icon from '../components/Icon.jsx'
 import { Button, TextArea, Section, Row, SelectRow } from '../components/ui.jsx'
 import { Ring, Dots14 } from '../components/peak/Vis.jsx'
 import { useArrive } from '../components/peak/Shared.jsx'
-import SysNav from '../components/peak/system/SysNav.jsx'
 import { Sec } from '../components/peak/system/Parts.jsx'
 import { usePeak } from '../peak/core.js'
 import { vCharModel, actCedit, actWho, actCdel, actCadd, actClist, actTday, actCday } from '../peak/char.js'
@@ -79,7 +79,7 @@ function Day({ m }) {
     </Row>
   )
   return (
-    <Sec title="His day">
+    <Sec title="Your day">
       <ol className="sect-b sy-tl">
         {m.day.map(x => (
           <li key={x.id} className={x.next ? 'now' : x.past ? 'past' : ''}>
@@ -115,7 +115,7 @@ function Day({ m }) {
 
 function Week({ week }) {
   return (
-    <Sec title="His week">
+    <Sec title="Your week">
       <div className="card sy-wk">
         {week.map(d => (
           <div key={d.d} className={'sy-wd' + (d.train ? ' on' : '')}>
@@ -229,8 +229,7 @@ export default function Character() {
   useArrive()
   const m = vCharModel()
   return <>
-    <Header title="Him" />
-    <SysNav cur="character" />
+    <Header title="Who you are becoming" back={ROUTES.mentor} backLabel="Coach" />
 
     <div className="cols sy-cols">
       <div>

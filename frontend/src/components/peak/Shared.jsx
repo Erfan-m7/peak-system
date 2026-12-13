@@ -58,8 +58,7 @@ export function useArrive() {
     const el = document.getElementById(held.to)
     if (!el) return
     held = null
-    const d = el.closest('details')
-    if (d) d.open = true
+    for (let d = el.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true
     el.scrollIntoView({block: 'center'})
     const target = el.matches('input,select,button') ? el : el.querySelector('input,select,button') || el
     target.focus({preventScroll: true})

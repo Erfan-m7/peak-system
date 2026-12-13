@@ -356,7 +356,7 @@ describe('stepRowModel', () => {
   it('describes a timeline row', () => {
     const x = dayRun(nums(), K).items[0]
     expect(stepRowModel(x, K)).toEqual({
-      id: 'wake', k: K, st: '', time: '7:00 am', label: 'Wake up', adj: false, rule: 'Same wake time every day',
+      id: 'wake', k: K, st: '', time: '7:00 am', label: 'Wake up', cat: 'Sleep', adj: false, fit: '', rule: 'Same wake time every day',
       pressed: false, aria: 'Wake up: Mark done', tick: { act: 'tick', id: 'wake', k: K }, liftFix: false
     })
   })
@@ -377,7 +377,7 @@ describe('curStepModel', () => {
 
   it('opens the next step with a countdown', () => {
     expect(cur()).toEqual({
-      kind: 'step', mode: 'next', id: 'lunch', k: K, area: 'fuel', aria: 'Next: Lunch, then a walk',
+      kind: 'step', mode: 'next', id: 'lunch', k: K, area: 'fuel', cat: 'Food', fit: '', aria: 'Next: Lunch, then a walk',
       eyebrow: 'Next · in 30 min', title: 'Lunch, then a walk', do: 'About 28 g of protein, then walk 10 minutes.', adj: '',
       drinkChain: false, rule: null, targets: false, feel: null,
       done: { label: 'Done', act: { act: 'tick', id: 'lunch', k: K, how: 'd' } },
@@ -390,14 +390,14 @@ describe('curStepModel', () => {
     start(14, 0)
     expect(cur()).toMatchObject({
       mode: 'now', id: 'caf', eyebrow: 'Now · 2:00 pm', aria: 'Now: Last caffeine',
-      rule: { label: 'He won’t', text: 'caffeine after 2:00 pm', kept: 'kept 10 of 13 days' }
+      rule: { label: 'You won’t', text: 'caffeine after 2:00 pm', kept: 'kept 10 of 13 days' }
     })
   })
 
   it('asks how he feels in the morning until energy is logged', () => {
     start(7, 5)
     const m = cur()
-    expect(m).toMatchObject({ id: 'out', eyebrow: 'Next · in 5 min', rule: { label: 'His rule', text: 'Daylight every day', kept: '' } })
+    expect(m).toMatchObject({ id: 'out', eyebrow: 'Next · in 5 min', rule: { label: 'Your rule', text: 'Daylight every day', kept: '' } })
     expect(m.feel).toEqual([[1, 'Drained'], [2, 'Low'], [3, 'OK'], [4, 'Good'], [5, 'Sharp']])
     setL(K, 'energy', 4)
     expect(cur().feel).toBeNull()
@@ -438,9 +438,11 @@ describe('vRunModel', () => {
     expect(m.k).toBe(K)
     expect(m.head).toEqual({
       title: nice(K, { weekday: 'long', day: 'numeric', month: 'long' }),
-      weekNo: 4, trainDay: true, dayKind: 'Training day', mode: null, due: '3 still due', done: 0, total: 11,
-      ring: { p: 0, c: 's' }, aria: '0 of 11 steps done'
+      weekNo: 4, trainDay: true, dayKind: 'Training day', mode: null, due: '3 still due', done: 0, total: 3,
+      ring: { p: 0, c: 's' }, aria: '0 of your 3 for today done'
     })
+    // the ring counts the day's three
+    expect(m.three).toHaveLength(3)
     expect(m.modeWhy).toBe('')
     expect(m.alert).toBeNull()
     expect(m.evening).toBe(false)
@@ -501,7 +503,7 @@ describe('vRunModel', () => {
     for (const x of dayPlan(nums(), K).items) doStep(K, x.id, 'd')
     setL(K, 'mood', 4)
     m = vRunModel(nums(), K)
-    expect(m.head).toMatchObject({ due: 'on track', done: 11, total: 11, ring: { p: 1, c: 'p' } })
+    expect(m.head).toMatchObject({ due: 'on track', done: 3, total: 3, ring: { p: 1, c: 'p' } })
     expect(m.close.moodTap).toBeNull()
     expect(m.timeline.cur.kind).toBe('done')
     expect(m.timeline.before.label).toBe('Earlier · 8 of 8 done')

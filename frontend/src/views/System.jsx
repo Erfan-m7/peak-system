@@ -6,18 +6,17 @@ import { Link } from 'react-router-dom'
 import Header from '../components/Header.jsx'
 import Icon from '../components/Icon.jsx'
 import { Button, TextField } from '../components/ui.jsx'
-import Rich from '../components/peak/Rich.jsx'
 import Setup from '../components/peak/Setup.jsx'
 import { Facts } from '../components/peak/Vis.jsx'
 import { GoalBar, useArrive } from '../components/peak/Shared.jsx'
-import { LinkMap, LinkRows } from '../components/peak/Links.jsx'
-import SysNav from '../components/peak/system/SysNav.jsx'
+import { LinkRows } from '../components/peak/Links.jsx'
 import Arrange from '../components/peak/mentor/Arrange.jsx'
 import { Sec, DayBars, Radar, ScoreLine } from '../components/peak/system/Parts.jsx'
 import { usePeak, hm } from '../peak/core.js'
 import { vSystemModel, actSeasonEdit, actSeasonCancel, actSeason } from '../peak/system.js'
 import { systemModules, halves } from '../peak/engine/layout.js'
 import { ROUTES, areaPath } from '../lib/nav.js'
+import ProgressNav from '../components/peak/ProgressNav.jsx'
 import '../styles/system.css'
 
 // score colour (sg good, sf fair, sl low) and experiment status → the shared status letters
@@ -49,8 +48,8 @@ function SeasonCard({ season }) {
     actSeason({ name: f.get('name'), p0: f.get('p0'), p1: f.get('p1'), p2: f.get('p2') })
   }
   return (
-    <section className="card sy-season" aria-label="Current season">
-      <span className="pk-tiny">Current season</span>
+    <section className="card sy-season" aria-label="This quarter">
+      <span className="pk-tiny">This quarter</span>
       {season.editing ? (
         <form className="sy-form" onSubmit={submit}>
           <TextField id="sn" name="name" maxLength={40} defaultValue={season.form.name} aria-label="Season name" autoFocus />
@@ -168,14 +167,6 @@ export default function System() {
   const SECTIONS = {
     score: () => <ScoreCard score={m.score} />,
     season: () => <SeasonCard season={m.season} />,
-    map: () => (
-      <Sec title="Human system" note="Last 7 days" className="sy-m-map">
-        <div className={'card sy-map' + (m.map.model ? '' : ' empty')}>
-          {m.map.model && <LinkMap L0={m.L0} model={m.map.model} />}
-          <Rich as="p" className="pk-tiny sy-cap" html={m.map.cap} />
-        </div>
-      </Sec>
-    ),
     domains: () => (
       <section className="sect sy-sec sy-m-domains" aria-label="Scores by area">
         <div className="sy-doms">{m.domains.map(d => <Domain key={d.id} d={d} />)}</div>
@@ -242,8 +233,8 @@ export default function System() {
   const [left, right] = halves(systemModules())
 
   return <>
-    <Header title="System" subtitle="Your last 7 days" />
-    <SysNav cur="system" />
+    <Header title="Progress" />
+    <ProgressNav cur="system" />
 
     <div className="cols sy-cols">
       <div>{left.map(section)}</div>

@@ -17,14 +17,15 @@
 // draft that draft() builds (areas/direction.js goalsFrom).
 //
 // Imports the engine; the engine never imports this file. No DOM.
-import { clock, nice } from '../util.js'
+import { clock, nice, key } from '../util.js'
 import {
   normProfile, profileMissing, profileDefaults, PROFILE_REQUIRED, PROFILE_BOUNDS, isTime,
   SEXES, OBJECTIVES, IDENTITIES, WORK_KINDS, DIETS, CHRONOTYPES, PACES, TRAIN_TIMES, READ_TIMES, EQUIP_OPTS, LEVEL_OPTS, AVOID_OPTS,
   policyDefaults, POLICY_BOUNDS,
 } from '../engine/person.js'
 import { PLAN_BOUNDS } from '../engine/bounds.js'
-import { person, config, draftOf, engineStatus, setPerson, draft, draftFromApp, edit, replan } from '../engine/commands.js'
+import { person, config, draftOf, engineStatus, setPerson, draft, draftFromApp, edit, replan, goLive } from '../engine/commands.js'
+import { actSetup } from '../char.js'
 import { rehearse } from '../engine/tune.js'
 import { AREAS, known } from '../engine/areas/index.js'
 import { knowsRows } from '../engine/areas/page.js'
@@ -131,6 +132,22 @@ function fieldRow(id, p, missing) {
   return row
 }
 
+// A row's answer in a few words, for the line under a folded part of the profile; '' when
+// unanswered or when the answer is free text.
+function answerTxt(row) {
+  const v = row.value
+  if (v === null || v === '' || (Array.isArray(v) && !v.length)) return ''
+  const t = id => { const o = (row.options || []).find(x => x.id === id); return o ? o.t : String(id) }
+  if (row.kind === 'text') return ''
+  if (row.kind === 'number') { const n = String(Math.round(v * 10) / 10); return row.unit ? `${n} ${row.unit}` : n }
+  if (row.kind === 'time') return isTime(v) ? at12(v) : ''
+  if (row.kind === 'at') return row.custom ? row.customTxt : t(v)
+  if (Array.isArray(v)) return v.length > 3 ? `${v.slice(0, 3).map(t).join(', ')} +${v.length - 3}` : v.map(t).join(', ')
+  return t(v)
+}
+const SUMMARY_MAX = 4
+const summaryOf = rows => rows.map(answerTxt).filter(Boolean).slice(0, SUMMARY_MAX).join(' · ')
+
 /* ---------- the mission and the goals ---------- */
 
 const liveNow = () => (engineStatus() === 'live' ? config() : null)
@@ -161,7 +178,7 @@ function goalsOf(p, cfg) {
     rows, max: n, maxLen: DB.goal, where: live ? 'plan' : 'answers',
     stretchHint: STRETCH_HINT,
     note: live ? 'These are the goals of your running plan. A change here is recorded in your history; re-planning never touches them.'
-      : 'A date is optional. Rehearsal judges whether the week fits, never the size of a goal.',
+      : 'A date is optional. The forecast judges whether the week fits, never the size of a goal.',
   }
 }
 
@@ -187,7 +204,7 @@ function areaCards(p) {
 /** Everything the intake page shows.
     → {status, live, known: answers were saved before,
        seed: {show, line} | null             "Start from what the app already knows"
-       sections: [{id, t, sub, rows: [row]}]  the single-answer fields
+       sections: [{id, t, sub, summary, rows: [row]}]  the single-answer fields; summary: the answers in a line
          row = {id, t, kind, value, required, optional, missing, hint?, note?, options?, min?, max?, step?, unit?, whole?, maxLen?, long?, custom?, customTxt?}
        mission: {text, set, maxLen, where: 'answers' | 'plan', hint, note},
        want: {objectives: {picked: [ids, ranked], max, options: [{id, t, sub, rank: 1.. | 0}], missing},
@@ -200,12 +217,15 @@ export function intakeModel() {
   const who = person(), p = normProfile(who || profileDefaults()), miss = profileMissing(p), cfg = liveNow(), status = engineStatus()
   const live = !!cfg, d = draftOf()
   const missing = PROFILE_REQUIRED.filter(r => miss.includes(r.id))
-  const sections = INTAKE_SECTIONS.map(s => ({id: s.id, t: s.t, sub: s.sub, rows: INTAKE_FIELD_IDS.filter(id => FIELDS[id].sec === s.id).map(id => fieldRow(id, p, miss))}))
+  const sections = INTAKE_SECTIONS.map(s => {
+    const rows = INTAKE_FIELD_IDS.filter(id => FIELDS[id].sec === s.id).map(id => fieldRow(id, p, miss))
+    return {id: s.id, t: s.t, sub: s.sub, summary: summaryOf(rows), rows}
+  })
   const footer = live
     ? {kind: 'replan', label: 'Re-plan', can: !missing.length, line: 'Changed an answer? Re-plan files what differs as proposals. Nothing moves until you accept.'}
     : {
       kind: 'build', label: d ? 'Build it again' : 'Build my plan', can: !missing.length,
-      line: missing.length ? `Still needed: ${missing.map(m => m.t.toLowerCase()).join(', ')}.` : d && !d.stale ? 'A plan is built and waiting in the Rehearsal.' : 'Ready. The plan is rehearsed first; nothing changes until you start it.',
+      line: missing.length ? `Still needed: ${missing.map(m => m.t.toLowerCase()).join(', ')}.` : d && !d.stale ? 'A plan is built and waiting on the Forecast tab.' : 'Ready. The plan is forecast first; nothing changes until you start it.',
     }
   return {
     status, live, known: !!who,
@@ -374,7 +394,7 @@ function answersFor(rows) {
 
 /* ---------- the footer ---------- */
 
-/** Build my plan: a draft from the answers, rehearsed. The view then opens the Rehearsal page,
+/** Build my plan: a draft from the answers, rehearsed. The view then opens the Forecast tab,
     where Start is. → {ok: true, readiness, canStart} | {error, missing?: [{id, t}]} */
 export function actBuild(opts) {
   const d = draft(opts)
@@ -412,4 +432,51 @@ export function actSeed(opts) {
 export function paceNote() {
   const p = normProfile(person() || profileDefaults()), pol = policyDefaults(p.pace)
   return `On ${(PACES.find(x => x.id === p.pace) || PACES[1]).t.toLowerCase()}: ${pol.newPerWeek === 1 ? 'one new habit' : pol.newPerWeek + ' new habits'} a week to start.`
+}
+
+/* ---------- the 60-second start ---------- */
+
+// the areas of the day each goal works on first (the app's own eight; the engine adds the rest)
+const GOAL_AREAS = {lean: ['fuel', 'train'], muscle: ['train', 'fuel'], strength: ['train'], fitness: ['train'], mind: ['focus'], sleep: ['sleep'], mood: ['mood'], social: ['people'], career: ['focus']}
+// the life areas each goal switches on once the plan runs
+const GOAL_LIFE = {career: ['career', 'direction'], mind: ['learning'], social: ['people']}
+export const QUICK_BOUNDS = {goals: 3}
+
+/** A few answers, a running plan: what matters most (up to three goals, ranked), the shape of the
+    day (work hours, wake time), how they live now (person.life, optional: the life graph's habits)
+    and the body numbers the food and training plans need. Everything
+    else takes the planner's defaults and can be changed later on Profile. The plan is built,
+    forecast and started in one go; one the forecast blocks is left previewing on the Forecast tab.
+    → {ok: true, live: boolean} | {error, missing?} */
+export function actQuickStart({goals = [], work = {}, wake = '', life = {}, body = {}} = {}) {
+  const ids = OBJECTIVES.map(o => o.id)
+  const objectives = [...new Set((Array.isArray(goals) ? goals : []).filter(g => ids.includes(g)))].slice(0, QUICK_BOUNDS.goals)
+  if (!objectives.length) return {error: 'Pick what matters most to you first.'}
+  const kind = ['fixed', 'flexible', 'none'].includes(work.kind) ? work.kind : 'fixed'
+  const patch = {
+    body: {age: +body.age, sex: body.sex, cm: +body.cm, kg: +body.kg},
+    objectives,
+    training: {daysPerWeek: objectives.some(o => ['lean', 'muscle', 'strength', 'fitness'].includes(o)) ? 3 : 2},
+    work: Object.assign({kind}, kind === 'fixed' && isTime(work.start) && isTime(work.end) ? {start: work.start, end: work.end, days: [1, 2, 3, 4, 5]} : {}),
+  }
+  if (isTime(wake)) patch.sleep = {wake}
+  if (life && typeof life === 'object' && Object.keys(life).length) { patch.life = life; patch.lifeLog = [{d: key(new Date()), life}] }
+  const r = setPerson(patch)
+  if (r.error) return r
+  if (r.missing && r.missing.length) {
+    const T = {'body.age': 'age', 'body.sex': 'sex', 'body.cm': 'height', 'body.kg': 'weight'}
+    return {error: `Still needed: ${r.missing.map(m => T[m] || m).join(', ')}.`, missing: r.missing}
+  }
+  // the app's own setup, so Today, the check-ins and the areas of the day follow
+  const picks = [...new Set(objectives.flatMap(o => GOAL_AREAS[o] || []))].slice(0, 3)
+  const bedAt = isTime(wake) ? clock(wake, -8 * 60).hhmm : undefined
+  actSetup({picks: picks.length ? picks : ['sleep'], kg: patch.body.kg, cm: patch.body.cm, wake: isTime(wake) ? wake : undefined, bed: bedAt})
+  const d = draft()
+  if (d && d.error) return d
+  const h = rehearse()
+  if (h && h.error) return h
+  const g = goLive()
+  if (g && g.error) return {ok: true, live: false}
+  for (const o of objectives) for (const a of GOAL_LIFE[o] || []) edit(`areas.${a}.on`, true)
+  return {ok: true, live: true}
 }

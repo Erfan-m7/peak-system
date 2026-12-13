@@ -15,6 +15,8 @@
 // The tool loop runs here: the server only relays, so tools read local state and their results
 // go back to Claude as the next request.
 
+import { DEMO } from './demo.js'
+
 const CONFIG_URL = '/api/config'
 const LIMITS_URL = '/api/ai/limits'
 const MESSAGES_URL = '/api/ai/messages'
@@ -57,6 +59,7 @@ const answers = new Map()
 
 /** Resolves to the AI object, or null when AI cannot be used. The answer is cached until resetAI(). */
 export function getAI() {
+  if (DEMO) return Promise.resolve(null)
   if (!pending) {
     const mine = pending = load().catch(() => {
       // A network failure says nothing about whether AI is on, so the next call asks again.

@@ -390,7 +390,7 @@ export function review({now = new Date()} = {}) {
   const believed = JSON.parse(JSON.stringify(modelNow()))
   learn({now})
   const cfg = liveConfig()
-  if (!cfg) return {ok: false, text: 'No plan is running yet. Start one from the Mentor first.', drift: null, learned: calibrationModel({now}).lines, trade: tradeReview({now}), filed: [], proposals: [], more: 0}
+  if (!cfg) return {ok: false, text: 'No plan is running yet. Start one from the Plan tab first.', drift: null, learned: calibrationModel({now}).lines, trade: tradeReview({now}), filed: [], proposals: [], more: 0}
   const drift = driftOf({now, model: believed})
   const sim = simulate(cfg, livePerson(), modelNow(), Object.assign({weeks: SIM_RULES.weeks}, observed({now})))
   const trade = tradeReview({now}), rules = weeklyRules({now})
@@ -406,7 +406,7 @@ export function review({now = new Date()} = {}) {
   }
   noteRun('review', {weeks: sim.weeks, readiness: sim.readiness, flags: sim.flags.length})
   const off = drift.rows.filter(r => r.off)
-  const notes = [off.length ? `Last week ran off the rehearsal on ${off.map(r => r.t.toLowerCase()).join(', ')}.` : 'Last week ran close to what was rehearsed.']
+  const notes = [off.length ? `Last week ran off the forecast on ${off.map(r => r.t.toLowerCase()).join(', ')}.` : 'Last week ran close to the forecast.']
   notes.push(filed.length ? `${filed.length === 1 ? 'One change' : filed.length + ' changes'} proposed from your own logs. Nothing changes until you accept it.` : 'Nothing to change this week.')
   if (fresh.length > proposals.length) notes.push('There is more to look at next week; three at a time is enough.')
   if (trade.text) notes.push(trade.text)
@@ -427,7 +427,7 @@ export function reviewModel({now = new Date()} = {}) {
   const run = (Array.isArray(state.engine.runs) ? state.engine.runs : []).filter(r => r.kind === 'review').pop()
   return {
     live: true, drift: seen.drift.rows,
-    summary: off.length ? `Off the rehearsal on ${off.map(r => r.t.toLowerCase()).join(', ')}` : 'Close to what was rehearsed',
+    summary: off.length ? `Off the forecast on ${off.map(r => r.t.toLowerCase()).join(', ')}` : 'Close to the forecast',
     learned, trade: {state: seen.trade.state, text: seen.trade.text, signals: seen.trade.signals},
     proposals: changesModel().open.filter(c => c.source === 'review'),
     last: run ? {at: run.at, readiness: run.readiness} : null,

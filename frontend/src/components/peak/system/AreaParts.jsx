@@ -26,7 +26,7 @@ export function AreaSwitch({ m }) {
       <div className="ar-swrow">
         <span className="ar-swicon"><Icon name={m.id} /></span>
         <div className="ar-swtxt">
-          <b>{!m.built ? 'Not built yet' : m.on ? 'The engine is working on this' : 'Off'}</b>
+          <b>{!m.built ? 'Not built yet' : m.on ? 'In your plan' : 'Off'}</b>
           <span className="small muted">
             {m.switch.why || (m.on ? 'Its steps are on Today and its questions are in your check-in.' : 'Off, its time still counts in your week. It is just not coached.')}
           </span>
@@ -108,9 +108,28 @@ export function PickSheet({ title, options, value, save, close }) {
 
 const sheet = render => useUI.getState().openSheet(render)
 
-// One editable value as a list row: a switch for yes / no, a picker for a choice, a sheet for the rest.
+// a value that cannot be changed here: what it is and why, on a tap
+function InfoSheet({ title, sub, value, close }) {
+  return (
+    <div className="ar-sheet">
+      <h3>{title}</h3>
+      {value && <p className="mn-infov">{value}</p>}
+      <p className="small muted ar-hint">{sub}</p>
+      <div className="ar-sheetf"><Button type="button" onClick={close}>Close</Button></div>
+    </div>
+  )
+}
+
+// One editable value as a list row: a switch for yes / no, a picker for a choice, a sheet for the
+// rest. The row is the name and the value; what the value means is in the sheet a tap opens (a
+// switch, which has no sheet, keeps it in its row).
 export function ValueRow({ title, sub, r, save, clearable }) {
-  if (!r.can) return <Row title={title} subtitle={sub} value={r.wide ? null : r.valueTxt} />
+  const hint = [sub, r.hint].filter(Boolean).join(' ')
+  if (!r.can) {
+    if (!sub) return <Row title={title} value={r.wide ? null : r.valueTxt} />
+    const info = () => sheet(close => <InfoSheet title={title} sub={sub} value={r.valueTxt} close={close} />)
+    return <Row title={title} value={r.wide ? null : r.valueTxt} accessory="chevron" onClick={info} />
+  }
   if (r.kind === 'bool') {
     return (
       <Row title={title} subtitle={sub}>
@@ -122,13 +141,13 @@ export function ValueRow({ title, sub, r, save, clearable }) {
     return <SelectRow title={title} value={r.value} options={(r.options || []).map(o => ({ value: o.id, label: o.t, subtitle: o.sub }))} onChange={v => save(v)} />
   }
   if (r.kind === 'days') {
-    const open = () => sheet(close => <DaysSheet title={title} hint={r.hint} value={r.value} save={save} close={close} />)
-    return <Row title={title} subtitle={sub} value={r.wide ? null : r.valueTxt} accessory="chevron" onClick={open} />
+    const open = () => sheet(close => <DaysSheet title={title} hint={hint} value={r.value} save={save} close={close} />)
+    return <Row title={title} value={r.wide ? null : r.valueTxt} accessory="chevron" onClick={open} />
   }
   const open = () => sheet(close => (r.kind === 'list' && r.options
     ? <PickSheet title={title} options={r.options} value={r.value} save={save} close={close} />
-    : <EditSheet title={title} hint={r.hint} kind={r.kind} value={r.value} unit={r.unit} maxLen={r.maxLen} clearable={clearable} save={save} close={close} />))
-  return <Row title={title} subtitle={sub} value={r.wide ? null : r.valueTxt} accessory="chevron" onClick={open} />
+    : <EditSheet title={title} hint={hint} kind={r.kind} value={r.value} unit={r.unit} maxLen={r.maxLen} clearable={clearable} save={save} close={close} />))
+  return <Row title={title} value={r.wide ? null : r.valueTxt} accessory="chevron" onClick={open} />
 }
 
 /* ---------- the sections ---------- */
@@ -183,7 +202,7 @@ function Phone({ m }) {
 function Knows({ m }) {
   if (!m.knows.rows.length) return null
   return (
-    <Sec title="What the engine knows">
+    <Sec title="What the plan knows about you">
       <div className="sect-b">
         {m.knows.rows.map(r => (
           <ValueRow key={r.id} title={r.t} sub={r.wide ? r.valueTxt : r.hint} r={r} clearable={!m.core && r.answered}
@@ -221,7 +240,7 @@ function Decided({ m }) {
   const d = m.decided
   if (!m.built) return null
   return (
-    <Sec title="What has been decided" note={d.which === 'draft' ? 'Rehearsing' : null}>
+    <Sec title="What has been decided" note={d.which === 'draft' ? 'Previewing' : null}>
       {d.rows.length > 0 && (
         <div className="sect-b">
           {d.rows.map(r => (r.link ? (
@@ -286,7 +305,7 @@ function Time({ m }) {
           {t.rows.map(r => <Row key={r.id + r.at + r.minutes} title={r.t} subtitle={`${r.daysTxt}, ${r.atTxt}`} value={r.minTxt} />)}
         </div>
       ) : (
-        <p className="pk-note">It claims no hours of its own in the week{t.which === 'draft' ? ' being rehearsed' : ''}.</p>
+        <p className="pk-note">It claims no hours of its own in the week{t.which === 'draft' ? ' being previewed' : ''}.</p>
       )}
       {t.shortTxt && <p className="sect-f">{t.shortTxt}</p>}
     </Sec>
@@ -302,15 +321,19 @@ function Sim({ m }) {
         {s.outcomes.map((o, i) => <Row key={'o' + i} title={o.label} subtitle={o.sub || null} value={o.txt} />)}
         {s.flags.map((f, i) => <Row key={'f' + i} title={f.text} subtitle={f.levelT} className={'ar-flag ' + f.level} />)}
       </div>
-      <p className="sect-f">{s.note} <Link to={ROUTES.simulate}>Open the rehearsal</Link></p>
+      <p className="sect-f">{s.note} <Link to={ROUTES.simulate}>Open the forecast</Link></p>
     </Sec>
   )
 }
 
-/** One play as a card: what it is, what it costs, when it pays, how long it lasts, how firm the
-    evidence is, why it is ranked where it is, and its Start button. `showArea` adds the area link. */
+const lower = t => t ? t.charAt(0).toLowerCase() + t.slice(1) : ''
+
+/** One play as a card: its name, one line on what it costs, when it pays and how firm the evidence
+    is, and its Start button. The study behind it, how long it lasts and why it is ranked where it
+    is are under "Why this". `showArea` adds the area link. */
 export function PlayCard({ c, showArea, tag }) {
   const a = c.action
+  const line = [c.cost.minutesTxt, `pays off ${lower(c.first.txt)}`, `evidence: ${lower(c.evidence.t)}`].join(' · ')
   return (
     <article className="card ar-play" id={'play-' + c.id}>
       <header className="ar-ph">
@@ -319,23 +342,27 @@ export function PlayCard({ c, showArea, tag }) {
         {c.multiplier && <span className="tag acc nocap">Raises the rest</span>}
       </header>
       <h3 className="ar-pt">{c.t}</h3>
-      <p className="ar-pb">{c.benefit}</p>
-      <dl className="ar-facts">
-        <div><dt>Cost</dt><dd>{c.cost.minutesTxt}<small>{c.cost.moneyTxt} · {c.cost.effortTxt}</small></dd></div>
-        <div><dt>First benefit</dt><dd>{c.first.txt}</dd></div>
-        <div><dt>Lasts</dt><dd>{c.lasts.txt}</dd></div>
-        <div><dt>Evidence</dt><dd><span className={'pk-ts ' + c.evidence.c}>{c.evidence.t}</span></dd></div>
-      </dl>
-      <p className="pk-tiny ar-why">{c.why}</p>
-      {c.wait && <p className="small ar-wait"><b>The cost of waiting.</b> {c.wait}</p>}
-      {(a.kind !== 'none' || a.note) && (
+      <p className="small muted ar-pline">{line}</p>
+      <details className="ar-pmore">
+        <summary>Why this</summary>
+        <p className="ar-pb">{c.benefit}</p>
+        <dl className="ar-facts">
+          <div><dt>Cost</dt><dd>{c.cost.minutesTxt}<small>{c.cost.moneyTxt} · {c.cost.effortTxt}</small></dd></div>
+          <div><dt>First benefit</dt><dd>{c.first.txt}</dd></div>
+          <div><dt>Lasts</dt><dd>{c.lasts.txt}</dd></div>
+          <div><dt>Evidence</dt><dd><span className={'pk-ts ' + c.evidence.c}>{c.evidence.t}</span></dd></div>
+        </dl>
+        <p className="pk-tiny ar-why">{c.why}</p>
+        {c.wait && <p className="small ar-wait"><b>The cost of waiting.</b> {c.wait}</p>}
+        {a.note && <p className="pk-tiny">{a.note}</p>}
+      </details>
+      {a.kind !== 'none' || c.canStop ? (
         <footer className="ar-pf">
           {(a.kind === 'start' || a.kind === 'propose') && <Button variant="primary" size="sm" type="button" onClick={() => actStartPlay(c.id)}>{a.label}</Button>}
           {a.kind === 'pending' && <Link className="btn tinted sm" to={ROUTES.mentor}><span>{a.label}</span></Link>}
           {c.canStop && <Button variant="plain" size="sm" type="button" onClick={() => stopPlay(c.id)}>Stop tracking</Button>}
-          {a.note && <span className="pk-tiny">{a.note}</span>}
         </footer>
-      )}
+      ) : null}
     </article>
   )
 }
@@ -343,7 +370,7 @@ export function PlayCard({ c, showArea, tag }) {
 function Plays({ m }) {
   if (!m.plays.length) return null
   return (
-    <Sec title="Plays" note={<Link className="sy-link" to={ROUTES.playbook}>The playbook</Link>}>
+    <Sec title="Plays" note={<Link className="sy-link" to={ROUTES.playbook}>Ideas to try</Link>}>
       <div className="ar-plays">
         {m.plays.map(c => <PlayCard key={c.id} c={c} tag={c.bucketT} />)}
       </div>
@@ -356,7 +383,7 @@ function Kpis({ m }) {
   const k = m.kpis
   if (!k || !k.rows.length) return null
   return (
-    <Sec title={k.all ? 'KPI tracker' : 'Lead measures'} id="kpis" note={k.off ? null : `${k.count} of ${k.max} tracked`}>
+    <Sec title={k.all ? 'Your daily numbers' : 'Daily numbers'} id="kpis" note={k.off ? null : `${k.count} of ${k.max} tracked`}>
       <ul className="sect-b ar-ward ar-kpick">
         {k.rows.map(r => (
           <li className="lrow" key={r.id}>
@@ -398,7 +425,7 @@ export function Mission({ m }) {
 function Limits({ m }) {
   if (!m.limits) return null
   return (
-    <Sec title="Where the engine stops">
+    <Sec title="Where the plan stops">
       <p className="pk-note ar-limits">{m.limits}</p>
     </Sec>
   )

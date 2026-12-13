@@ -124,14 +124,14 @@ export function normChar(c) {
 
 /* ---------- state ---------- */
 const EXP_IDS = ['cafnoon', 'phoneout', 'earlybed', 'morninglight', 'weekdaydry', 'inperson']
-const PREFS = {theme: 'dark', accent: 'lime', body: 'male'}
+const PREFS = {theme: 'light', accent: 'sky', body: 'male'}
 
 export function fresh() {
   return {
     v: 3, updated: 0, setup: false, started: key(new Date()),
     profile: {kg: 70, cm: 180, bed: '23:00', wake: '07:00'}, char: charDefaults(),
     areas: ['sleep'], goals: {}, plans: {}, log: {}, once: [], w: {}, waist: {}, sleep: {}, lifts: {}, ex: {},
-    done: {}, moved: {}, dismiss: {}, week: {}, goal: '', reviewed: '',
+    done: {}, moved: {}, dismiss: {}, week: {}, rough: {}, goal: '', reviewed: '',
     prefs: {...PREFS}, gym: {},
     // the engine (docs/ENGINE_PLAN.md section 5): the person, the definition and its history; the
     // Mentor's conversation; and the targets and layout engine/project.js writes from the definition.
@@ -172,7 +172,7 @@ export function normalize(s) {
   if (!s || typeof s !== 'object') return b
   const o = Object.assign(b, s), obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {}
   o.profile = Object.assign(fresh().profile, obj(s.profile))
-  for (const k of ['goals', 'plans', 'log', 'w', 'waist', 'sleep', 'lifts', 'ex', 'done', 'moved', 'dismiss', 'week']) o[k] = obj(s[k])
+  for (const k of ['goals', 'plans', 'log', 'w', 'waist', 'sleep', 'lifts', 'ex', 'done', 'moved', 'dismiss', 'week', 'rough']) o[k] = obj(s[k])
   o.prefs = Object.assign({...PREFS}, obj(s.prefs))
   o.gym = obj(s.gym)
   if (o.gym.program !== undefined && !programOk(o.gym.program)) {
@@ -284,6 +284,8 @@ let toastFn = null
 export function setToast(fn) { toastFn = fn }
 // opts.undo: () => void adds an Undo action
 export function toast(msg, opts) { if (toastFn) toastFn(msg, opts) }
+/** Run fn with toasts held back (seeding, imports). */
+export function quiet(fn) { const f = toastFn; toastFn = null; try { return fn() } finally { toastFn = f } }
 
 /* ---------- data helpers ---------- */
 export function L(k) { return state.log[k] || {} }

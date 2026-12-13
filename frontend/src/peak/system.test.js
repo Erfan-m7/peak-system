@@ -108,14 +108,14 @@ describe('system models', () => {
   it('looks back from the first two weeks to the last two', () => {
     expect(sinceCardModel(runKey())).toEqual({
       rows: [
-        { t: 'Sleep', a: '7 h 51', b: '7 h 51', d: '+0 min', up: true, down: false },
-        { t: 'Energy', a: '3.4', b: '3.4', d: '−0.0', up: false, down: true },
-        { t: 'Mood', a: '3.1', b: '3.2', d: '+0.0', up: true, down: false },
+        { t: 'Sleep', a: '7 h 51', b: '7 h 51', d: 'Same', up: false, down: false },
+        { t: 'Energy', a: '3.4', b: '3.4', d: 'Same', up: false, down: false },
+        { t: 'Mood', a: '3.1', b: '3.2', d: 'Same', up: false, down: false },
         { t: 'Drinks a week', a: '9', b: '10', d: '+1', up: false, down: true }
       ],
       lifts: [
         { t: 'Back squat', a: '70 kg', b: '82 kg', d: '+18%', up: true, down: false },
-        { t: 'Bench press', a: '57 kg', b: '57 kg', d: '+0%', up: false, down: false }
+        { t: 'Bench press', a: '57 kg', b: '57 kg', d: 'Same', up: false, down: false }
       ],
       kept: []
     })
@@ -144,10 +144,7 @@ describe('system models', () => {
       ['food', 'fuel', 'Good', 'sg', 'Protein hit 2 of 6 days'], ['focus', 'focus', '', '', 'No data this week'],
       ['people', 'people', '', '', 'No data this week'], ['limits', 'limits', 'Fair', 'sf', '9 drinks this week']
     ])
-    expect(m.exps).toEqual({ summary: 'None yet. Start one on Week.', running: false, rows: [] })
-    expect(m.map.capKind).toBe('early')
-    expect(m.map.cap).toBe('Early signs only. Lines firm up as you run more days.')
-    expect(m.map.model.edges).toHaveLength(1)
+    expect(m.exps).toEqual({ summary: 'None yet. Start one under This week.', running: false, rows: [] })
     expect(m.links).toEqual([{
       lv: 'dry', oc: 'energy', lbl: 'No drinks the night before', outcome: 'energy', txt: 'energy 3.6 vs 3.0 of 5',
       nA: 14, nB: 6, days: '14+6 days', strength: 'early sign, may overlap with weekends'
@@ -163,8 +160,8 @@ describe('system models', () => {
 
   it('marks the current section in the switcher', () => {
     expect(sysNav('simulate')).toEqual([
-      { v: 'system', t: 'Overview', on: false }, { v: 'simulate', t: 'Simulate', on: true },
-      { v: 'character', t: 'Him', on: false }, { v: 'areas', t: 'Areas', on: false }
+      { v: 'system', t: 'Progress', on: false }, { v: 'simulate', t: 'Forecast', on: true },
+      { v: 'character', t: 'Identity', on: false }, { v: 'areas', t: 'Areas', on: false }
     ])
   })
 })

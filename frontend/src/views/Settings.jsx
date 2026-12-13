@@ -1,8 +1,10 @@
-import { lazy, Suspense, useCallback, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { usePeak, save, exportState, replaceState, resetState } from '../peak/store.js'
 import { actProfile } from '../peak/char.js'
-import { engineHomeModel, stop } from '../peak/engine/commands.js'
+import { engineHomeModel, stop, person, setLife } from '../peak/engine/commands.js'
+import LifeQs from '../components/peak/LifeQs.jsx'
+import '../styles/mentor.css'
 import { useStore } from '../store/useStore.js'
 import { useUI, confirmSheet } from '../store/useUI.js'
 import { ACCENTS, todayISO } from '../lib/format.js'
@@ -47,6 +49,14 @@ function ProfileNumber({ label, unit, value, min, max, decimal, onCommit }) {
 export default function Settings() {
   const state = usePeak()
   const navigate = useNavigate()
+  const loc = useLocation()
+  // Home's life graph links here to the habit answers
+  useEffect(() => {
+    if (loc.hash !== '#habits') return
+    // after the route's own scroll to the top
+    const t = setTimeout(() => document.getElementById('habits')?.scrollIntoView({block: 'start'}), 60)
+    return () => clearTimeout(t)
+  }, [loc.hash])
   const { user, config, signOut, signOutAll } = useStore()
   const fileRef = useRef(null)
   const loading = useRef(false)
@@ -60,7 +70,7 @@ export default function Settings() {
   const setPref = (k, v) => { state.prefs = { ...state.prefs, [k]: v }; save() }
   const setTime = k => e => { if (TIME.test(e.target.value)) setProfile(k, e.target.value) }
 
-  const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate(ROUTES.today))
+  const back = () => (window.history.state?.idx > 0 ? navigate(-1) : navigate(ROUTES.home))
 
   const doExport = () => downloadText(`peak-system-backup-${todayISO()}.json`, JSON.stringify(exportState(), null, 2))
 
@@ -100,13 +110,13 @@ export default function Settings() {
     message: 'Deletes your setup, logs, lifts and plans on this device' + (user ? ' and in your profile' : '') + '. This cannot be undone.',
     confirmText: 'Reset everything',
     danger: true,
-    onConfirm: () => { resetState(); save(); toast('Everything was reset'); navigate(ROUTES.today) },
+    onConfirm: () => { resetState(); save(); toast('Everything was reset'); navigate(ROUTES.home) },
   })
 
   // the engine: its state in one line, and the way to stop following a plan
   const eng = engineHomeModel()
   const doStop = () => confirmSheet({
-    title: eng.status === 'live' ? 'Stop the engine?' : 'Drop the plan being rehearsed?',
+    title: eng.status === 'live' ? 'Stop the engine?' : 'Drop the plan being previewed?',
     message: eng.status === 'live'
       ? 'Today goes back to its fixed day and the plan’s calorie, protein and step targets are dropped. Your bedtime, training days, rules, areas and program stay as the plan last set them, and you edit them directly again. Nothing you logged is lost; your answers and the history of changes stay, and you can build a plan again from the Mentor.'
       : 'The plan that was built is dropped. Nothing in the app was following it yet, nothing you logged is lost, and your answers stay.',
@@ -157,6 +167,12 @@ export default function Settings() {
       </Row>
     </Section>
 
+    <div id="habits">
+      <Section title="How you live" footer="Your life graph on Home links each of these to what research says it does. Tap an answer again to clear it.">
+        <div className="lq-pad"><LifeQs value={(person() || {}).life || {}} onChange={setLife} /></div>
+      </Section>
+    </div>
+
     <Section title="Appearance" footer={user ? 'Synced with your profile.' : undefined}>
       <Row icon="moon" iconTint="var(--indigo)" title="Theme">
         <Segmented className="seg-inline"
@@ -172,7 +188,7 @@ export default function Settings() {
         <span className="lrow-t" id="accent-l">Accent colour</span>
         <div className="swatches" role="group" aria-labelledby="accent-l">
           {Object.entries(ACCENTS).map(([k, c]) => (
-            <button key={k} className={'swatch' + ((ACCENTS[prefs.accent] ? prefs.accent : 'lime') === k ? ' on' : '')}
+            <button key={k} className={'swatch' + ((ACCENTS[prefs.accent] ? prefs.accent : 'sky') === k ? ' on' : '')}
               style={{ background: c }} aria-label={k} aria-pressed={prefs.accent === k} onClick={() => setPref('accent', k)} />
           ))}
         </div>
@@ -197,11 +213,11 @@ export default function Settings() {
 
     <Section title="Engine" footer={eng.status === 'live' ? 'While a plan runs, changes to the profile above are recorded in your Mentor’s history.' : 'With no plan running the app behaves as it always has.'}>
       <Row icon="chartLine" iconTint={eng.status === 'live' ? 'var(--acc)' : 'var(--grey)'} title="Status"
-        subtitle={eng.status === 'live' ? `Following your plan for ${eng.live.days} ${eng.live.days === 1 ? 'day' : 'days'}` : eng.status === 'rehearsal' ? 'A plan is being rehearsed. Nothing follows it yet' : 'No plan. The app runs on its defaults'}
+        subtitle={eng.status === 'live' ? `Following your plan for ${eng.live.days} ${eng.live.days === 1 ? 'day' : 'days'}` : eng.status === 'rehearsal' ? 'A plan is being previewed. Nothing follows it yet' : 'No plan. The app runs on its defaults'}
         value={eng.statusTxt} />
       <Row icon="sparkles" iconTint="var(--purple)" title="Open your Mentor" subtitle="Your answers, your plan and every change to it" accessory="chevron" onClick={() => navigate(ROUTES.mentor)} />
       {eng.status !== 'default' && (
-        <Row icon="xmark" iconTint="var(--red)" title="Stop the engine" subtitle={eng.status === 'live' ? 'Back to the defaults. Nothing logged is lost' : 'Drop the plan being rehearsed'} danger onClick={doStop} />
+        <Row icon="xmark" iconTint="var(--red)" title="Stop the engine" subtitle={eng.status === 'live' ? 'Back to the defaults. Nothing logged is lost' : 'Drop the plan being previewed'} danger onClick={doStop} />
       )}
     </Section>
 

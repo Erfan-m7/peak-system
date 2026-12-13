@@ -18,27 +18,31 @@ if (out) mkdirSync(out, { recursive: true })
 const AREAS = ['sleep', 'train', 'fuel', 'focus', 'mood', 'people', 'limits', 'looks',
   'health', 'learning', 'comms', 'ai', 'career', 'money', 'home', 'community', 'direction', 'leisure']
 const ROUTES = [
-  '/today',
-  '/mentor', '/mentor/profile', '/mentor/week',
-  '/system', '/system/gym', '/system/gym/workout',
-  '/system/simulate', '/system/character', '/system/areas', '/system/playbook',
-  ...AREAS.map(id => '/area/' + id),
-  '/system/know', '/system/know/claims', '/settings',
+  '/home', '/today', '/domains', '/life', '/protocols', '/gym', '/gym/workout',
+  '/coach', '/coach/answers', '/coach/ideas', '/coach/identity', '/coach/evidence', '/coach/evidence/claims',
+  '/coach/plan', '/coach/forecast',
+  '/progress', '/progress/overall',
+  ...AREAS.map(id => '/area/' + id), '/area/energy',
+  '/settings',
 ]
-// Where the pages lived before the three tabs: each old path has to land on the new one.
+// Where pages lived before: each old path has to land on the new one.
 const MOVED = {
-  '/week': '/mentor/week', '/gym': '/system/gym', '/gym/workout': '/system/gym/workout',
-  '/know': '/system/know', '/know/claims': '/system/know/claims', '/nowhere': '/today',
+  '/week': '/progress', '/know': '/coach/evidence', '/know/claims': '/coach/evidence/claims',
+  '/mentor': '/coach', '/mentor/week': '/progress', '/mentor/profile': '/coach/answers',
+  '/system': '/coach', '/system/progress': '/progress/overall', '/system/simulate': '/coach/forecast', '/system/gym': '/gym',
+  '/system/areas': '/domains', '/system/character': '/coach/identity', '/system/know/claims': '/coach/evidence/claims',
+  '/plan': '/coach', '/plan/gym': '/gym', '/plan/areas': '/domains', '/plan/profile': '/coach/answers', '/forecast': '/coach/forecast',
+  '/nowhere': '/home',
 }
 // Each route in the common case, then the variations on a few routes that differ most.
 const CASES = [
   ...ROUTES.map(route => ({ route, seed: '3weeks' })),
   ...ROUTES.map(route => ({ route, seed: '3weeks', scheme: 'light', width: 1280, height: 900 })),
-  ...['/today', '/mentor', '/mentor/week', '/system/gym', '/system', '/system/simulate', '/area/looks', '/area/people', '/system/know/claims', '/settings']
+  ...['/home', '/today', '/coach', '/progress', '/gym', '/progress/overall', '/coach/forecast', '/area/looks', '/area/people', '/area/fuel', '/coach/evidence/claims', '/settings']
     .map(route => ({ route, seed: 'fresh' })),
-  ...['/today', '/mentor', '/system/simulate', '/area/looks', '/area/people', '/system/know/claims', '/settings']
+  ...['/home', '/coach', '/coach/forecast', '/area/looks', '/area/people', '/coach/evidence/claims', '/settings']
     .map(route => ({ route, seed: '3weeks', signedIn: true })),
-  ...Object.entries(MOVED).map(([route, lands]) => ({ route, lands, seed: '3weeks' })),
+  ...Object.entries(MOVED).filter(([from, to]) => from !== to).map(([route, lands]) => ({ route, lands, seed: '3weeks' })),
 ]
 
 let server, port = +val('port', 0)

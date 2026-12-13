@@ -9,7 +9,7 @@ export default function KnowNav({ cur }) {
   const items = knowNav(cur)
   const on = items.find(x => x.on)
   return (
-    <nav className="ag-nav" aria-label="Know">
+    <nav className="ag-nav" aria-label="Evidence">
       <Segmented
         options={items.map(x => ({ value: x.v, label: x.t }))}
         value={on ? on.v : cur}

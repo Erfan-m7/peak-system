@@ -32,7 +32,7 @@ export default function KpiWeek() {
             </li>
           ))}
         </ul>
-        <p className="pk-tiny mn-kwl">{m.line} Lead measures: what you did, not what came of it.</p>
+        <p className="pk-tiny mn-kwl">{m.line} These count what you did, not what came of it.</p>
       </div>
     </section>
   )

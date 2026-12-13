@@ -19,10 +19,10 @@ afterEach(() => { vi.useRealTimers() })
 describe('replan', () => {
   it('needs a running plan', () => {
     seed(threeWeeks())
-    expect(replan()).toEqual({error: 'No plan is running yet. Start one from the Mentor first.'})
+    expect(replan()).toEqual({error: 'No plan is running yet. Start one from the Plan tab first.'})
     startEngine()
     stop()
-    expect(replan()).toEqual({error: 'No plan is running yet. Start one from the Mentor first.'})
+    expect(replan()).toEqual({error: 'No plan is running yet. Start one from the Plan tab first.'})
   })
   it('files nothing while the plan already matches the answers', () => {
     startEngine()

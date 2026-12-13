@@ -12,18 +12,23 @@ import { twinInit } from './peak/twin.js'
 import { initLlm, initVoice } from './peak/log.js'
 import Icon from './components/Icon.jsx'
 import TabBar from './components/TabBar.jsx'
+import DemoBar from './components/DemoBar.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import Modals from './components/Modals.jsx'
 import Toast from './components/Toast.jsx'
 import RestTimer from './components/RestTimer.jsx'
 import Login from './views/Login.jsx'
+import Home from './views/Home.jsx'
 import Today from './views/Today.jsx'
+import Coach from './views/Coach.jsx'
 import Mentor from './views/Mentor.jsx'
 import Week from './views/Week.jsx'
 import System from './views/System.jsx'
-import Simulate from './views/Simulate.jsx'
+import Forecast from './views/Forecast.jsx'
 import Character from './views/Character.jsx'
 import Areas from './views/Areas.jsx'
+import Life from './views/Life.jsx'
+import Protocols from './views/Protocols.jsx'
 import Area from './views/Area.jsx'
 import Playbook from './views/Playbook.jsx'
 import Protocol from './views/Protocol.jsx'
@@ -45,9 +50,9 @@ bindUI(useUI)   // lets the shared controls open sheets without importing the st
 function applyPrefs(theme, accent) {
   const de = document.documentElement
   de.dataset.theme = theme === 'light' ? 'light' : 'dark'
-  de.dataset.accent = ACCENTS[accent] ? accent : 'lime'
+  de.dataset.accent = ACCENTS[accent] ? accent : 'sky'
   const meta = document.querySelector('meta[name="theme-color"]')
-  if (meta) meta.content = de.dataset.theme === 'light' ? '#f2f2f7' : '#000000'
+  if (meta) meta.content = de.dataset.theme === 'light' ? '#f5f5f7' : '#000000'
 }
 
 const Splash = () => (
@@ -92,23 +97,28 @@ function Shell() {
     <>
       {/* keyed on the route: a view that throws is contained, and switching tabs
           re-mounts the boundary, so the tab bar is always a way out */}
+      <DemoBar />
       <main id="app" className="vfade" key={loc.pathname}>
         <ErrorBoundary>
           {!authed ? <Login /> : (
             <Suspense fallback={<Splash />}>
               <Routes>
-                {/* three tabs: Today, Mentor (plan, profile, week) and System (overview, gym, areas,
-                    simulate, him, know); the paths are in lib/nav.js */}
+                {/* three tabs: Home (the domains, the day, the gym), Coach (ask, decide, the plan
+                    and forecast beneath it) and Progress; the paths are in lib/nav.js */}
+                <Route path={ROUTES.home} element={<Home />} />
                 <Route path={ROUTES.today} element={<Today />} />
-                <Route path={ROUTES.mentor} element={<Mentor />} />
+                <Route path={ROUTES.mentor} element={<Coach />} />
+                <Route path={ROUTES.plan} element={<Mentor />} />
                 <Route path={ROUTES.profile} element={<MentorProfile />} />
                 <Route path={ROUTES.week} element={<Week />} />
                 <Route path={ROUTES.system} element={<System />} />
                 <Route path={ROUTES.gym} element={<Gym />} />
                 <Route path={ROUTES.workout} element={<Workout />} />
                 <Route path={ROUTES.areas} element={<Areas />} />
+                <Route path={ROUTES.life} element={<Life />} />
+                <Route path={ROUTES.protocols} element={<Protocols />} />
                 <Route path={ROUTES.playbook} element={<Playbook />} />
-                <Route path={ROUTES.simulate} element={<Simulate />} />
+                <Route path={ROUTES.simulate} element={<Forecast />} />
                 <Route path={ROUTES.character} element={<Character />} />
                 <Route path="/area/:id" element={<Area />} />
                 <Route path={ROUTES.protocol} element={<Protocol />} />
@@ -118,7 +128,7 @@ function Shell() {
                 {Object.entries(REDIRECTS).map(([from, to]) => (
                   <Route key={from} path={from} element={<Navigate to={to} replace />} />
                 ))}
-                <Route path="*" element={<Navigate to={ROUTES.today} replace />} />
+                <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
               </Routes>
             </Suspense>
           )}

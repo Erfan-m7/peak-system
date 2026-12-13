@@ -17,7 +17,7 @@ import { state, toast } from '../store.js'
 import { key, nice, hm, addDays, fromKey } from '../util.js'
 import { nums } from '../core.js'
 import { cfill } from '../char.js'
-import { POLICY_BOUNDS, profileMissing, PROFILE_REQUIRED } from '../engine/person.js'
+import { POLICY_BOUNDS, profileMissing, PROFILE_REQUIRED, OBJECTIVES } from '../engine/person.js'
 import { getPath, checkChanges } from '../engine/config.js'
 import {
   engineHomeModel, changesModel, definitionModel, config, person, engineStatus,
@@ -32,6 +32,7 @@ import { area, known } from '../engine/areas/index.js'
 import { editKind, actDecide, formRow } from '../engine/areas/page.js'
 import { worthIt, COURSE_STATUS, COURSE_CONFIRM } from '../engine/areas/courses.js'
 import { formActions } from '../engine/forms.js'
+import { playbookModel } from '../engine/playbook.js'
 
 const obj = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {})
 const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x)
@@ -236,9 +237,9 @@ export const POLICY_T = {
 // A value whose path declares a form (engine/forms.js) is edited right here with it.
 const OWNER = {
   'train.program': {v: 'gym', to: 'program', t: 'Gym'},
-  'identity.rules': {v: 'character', to: 'c-rule', t: 'Him'},
-  'identity.wont': {v: 'character', to: 'c-wont', t: 'Him'},
-  'identity.season': {v: 'system', t: 'Overview'},
+  'identity.rules': {v: 'character', to: 'c-rule', t: 'Identity'},
+  'identity.wont': {v: 'character', to: 'c-wont', t: 'Identity'},
+  'identity.season': {v: 'system', t: 'Progress'},
   'areas.direction.kpis': {v: 'direction', to: 'kpis', t: 'Direction'},
 }
 const ARRANGE = {'layout.today': ['today'], 'layout.system': ['system', 'nav'], 'layout.nav': ['system', 'nav'], 'layout.hidden': ['today', 'system', 'nav']}
@@ -287,7 +288,8 @@ function planModel(live) {
   const m = definitionModel(live ? 'live' : 'draft')
   if (!m) return null
   const sections = m.sections.map(s => {
-    const rows = s.rows.map(r => planRow(r, live))
+    // the System page order went with the System tab: nothing shows it now
+    const rows = s.rows.filter(r => r.path !== 'layout.nav').map(r => planRow(r, live))
     if (s.id !== 'areas') return {id: s.id, t: s.t, rows, groups: null, note: SECTION_NOTE[s.id] || ''}
     // the areas' own values, one group per area: the ones that are on first
     const ids = [...new Set(s.rows.map(r => r.area))]
@@ -301,7 +303,7 @@ function planModel(live) {
   })
   return {
     which: m.which, live, built: m.built, sections,
-    note: live ? 'Tap a value to change it. Each change is checked first and kept in your history, where it can be reverted.' : 'This is the plan being rehearsed. It can be changed once it is running; until then, change your answers and build it again.',
+    note: live ? 'Tap a value to see why it is set that way, or to change it.' : 'The plan being previewed. To change it, change your answers and build it again.',
   }
 }
 const SECTION_NOTE = {
@@ -337,6 +339,78 @@ export const hasHistory = () => !!state.setup || Object.keys(obj(state.log)).len
             confirm: {need, label, why} | null, acceptLabel, declineLabel, limits}
     plan row = {path, label, value, valueTxt, wide, why, hint, explain, kind, can, options?, link?, arrange?, …}
                kind 'form' (and 'trade') also carry areas/page.js formRow(): {propose, set, action, count, max} */
+// The values a tile shows first, where an area has better ones than its first two; and which
+// tiles each objective brings to the front.
+const TILE_KEYS = {
+  'area-career': ['areas.career.shots', 'areas.career.goalHours'],
+  'area-learning': ['areas.learning.topic'],
+  'area-direction': ['areas.direction.goals', 'areas.direction.kpis'],
+  'area-ai': ['areas.ai.daily', 'areas.ai.buildDay'],
+  'area-money': ['areas.money.save', 'areas.money.cap'],
+}
+const TILE_FOR = {
+  lean: ['food', 'train'], muscle: ['train', 'food'], strength: ['train', 'food'], fitness: ['train', 'food'],
+  mind: ['day', 'area-learning'], sleep: ['sleep'], mood: ['sleep', 'day'], social: ['area-people', 'area-community'],
+  career: ['area-career', 'area-learning', 'area-direction'],
+}
+// a tile's two lines: its key values, else the first that read well in a line (no long text);
+// switches that are on read as one line
+// the person's ranked goals as one line, for the head of the Plan page before a mission is written
+function goalLine(who) {
+  const ts = (who && Array.isArray(who.objectives) ? who.objectives : []).map(id => OBJECTIVES.find(o => o.id === id)).filter(Boolean).map(o => o.t)
+  if (!ts.length) return ''
+  const low = ts.map((t, i) => (i ? t.charAt(0).toLowerCase() + t.slice(1) : t))
+  return (low.length > 1 ? low.slice(0, -1).join(', ') + ' and ' + low[low.length - 1] : low[0]) + '.'
+}
+
+// a value that says nothing is set is left out; a tile with none left says so
+const EMPTY = /^(|none|none chosen|not set|off)$/i
+function tileLines(id, rows) {
+  const keys = TILE_KEYS[id] || []
+  const keyed = keys.map(p => rows.find(r => r.path === p)).filter(Boolean)
+  const short = rows.filter(r => !keyed.includes(r) && !['long', 'text', 'list'].includes(r.kind) && r.kind !== 'bool' && String(r.valueTxt || '').length <= 28)
+  const on = rows.filter(r => r.kind === 'bool' && r.value === true).map(r => r.label)
+  const set = r => !EMPTY.test(String(r.valueTxt || '').trim())
+  const lines = keyed.concat(short).filter(set).slice(0, 2).map(r => ({label: r.label, value: r.valueTxt}))
+  if (lines.length < 2 && on.length) lines.push({label: 'On', value: on.slice(0, 2).join(', ')})
+  if (!lines.length) lines.push({label: '', value: 'Nothing set yet', empty: true})
+  return lines.slice(0, 2)
+}
+
+/** The Plan page's tiles: the parts of the plan a person reads, and each life area they are
+    working on, the person's goals first (a career goal brings Career, Learning and Direction to
+    the front; a body goal, Food and Training). Each tile is {id, kind: 'section' | 'area', t,
+    icon, rows: [row], lines: [{label, value}], to: {area} | {v}}; a tap opens that part of the
+    plan: its area's page, or the Gym for training. */
+export function planTiles(plan, objectives = []) {
+  if (!plan) return []
+  const sec = id => plan.sections.find(x => x.id === id)
+  const tile = (id, t, icon, rows, to) => (rows && rows.length ? {id, kind: 'section', t, icon, rows, lines: tileLines(id, rows), to} : null)
+  const all = [
+    tile('day', 'Your day', 'sun', (sec('day') || {}).rows, {area: 'focus'}),
+    tile('sleep', 'Sleep', 'moon', (sec('sleep') || {}).rows, {area: 'sleep'}),
+    tile('food', 'Food', 'fuel', (sec('food') || {}).rows, {area: 'fuel'}),
+    tile('train', 'Training', 'dumbbell', (sec('train') || {}).rows, {v: 'gym'}),
+  ].filter(Boolean)
+  const areasSec = sec('areas')
+  const areas = (areasSec && areasSec.groups ? areasSec.groups : []).filter(g => g.on && g.rows.length)
+    .map(g => ({id: 'area-' + g.id, area: g.id, kind: 'area', t: g.t, icon: g.id, rows: g.rows, lines: tileLines('area-' + g.id, g.rows), to: {area: g.id}}))
+  // the default order, then each objective's tiles brought forward, the first objective first
+  const base = [all[0], ...areas, ...all.slice(1)].filter(Boolean)
+  const first = []
+  for (const o of objectives) for (const id of TILE_FOR[o] || []) { const t = base.find(x => x.id === id); if (t && !first.includes(t)) first.push(t) }
+  return first.concat(base.filter(t => !first.includes(t)))
+}
+
+// the first plays the playbook would start, for the Plan page (the playbook has the rest)
+function nextPlays() {
+  try {
+    const m = playbookModel()
+    const now = m && m.sections ? m.sections.find(x => x.id === 'now') : null
+    return now ? now.cards.slice(0, 3).map(c => ({id: c.id, t: c.t, area: c.area, areaT: c.areaT, line: [c.cost.minutesTxt, `pays off ${c.first.txt.charAt(0).toLowerCase() + c.first.txt.slice(1)}`].join(' · '), can: c.action.kind === 'start' || c.action.kind === 'propose', label: c.action.label})) : []
+  } catch { return [] }
+}
+
 export function mentorHomeModel({now = new Date()} = {}) {
   const E = engineHomeModel({now}), status = E.status, live = status === 'live', cfg = config()
   const who = person(), ch = changesModel()
@@ -347,38 +421,44 @@ export function mentorHomeModel({now = new Date()} = {}) {
   let line = 'Not started. The app runs on its defaults.', sub = ''
   if (live) {
     line = `Running since ${day(E.live.built)}${E.live.days ? ` (${plural(E.live.days, 'day')})` : ''}.`
-    sub = d ? (d.stale ? 'A new plan is drafted beside it, from older answers.' : 'A new plan is drafted beside it. See the Rehearsal.') : ''
+    sub = d ? (d.stale ? 'A new plan is drafted beside it, from older answers.' : 'A new plan is drafted beside it. See the Forecast.') : ''
   } else if (status === 'rehearsal' && d) {
-    line = d.stale ? 'Rehearsing. Your answers changed since this plan was built.' : d.simulated ? `Rehearsing. Readiness ${d.readiness} of 100.` : 'A plan is built and not rehearsed yet.'
-    sub = d.stale ? 'Build it again from your profile.' : E.blocked || 'Read the rehearsal, then start it there.'
+    line = d.stale ? 'Previewing. Your answers changed since this plan was built.' : d.simulated ? `Previewing. Readiness ${d.readiness} of 100.` : 'A plan is built and not forecast yet.'
+    sub = d.stale ? 'Build it again from your profile.' : E.blocked || 'Read the forecast, then start it there.'
   }
   const cal = calibrationModel({now})
   const rows = ch.history.map(c => historyRow(c, now))
   const miss = profileMissing(who)
+  const plan0 = status === 'default' ? null : planModel(live)
   return {
     status, statusTxt: E.statusTxt, live,
     mission: {
       text: mission, set: !!mission, where: live ? 'plan' : 'answers',
       prompt: 'No mission yet. Say what you want, in one sentence of your own. The engine holds it and ranks by it; it does not supply one.',
+      // with no mission yet, the goals the person ranked stand in for it: "Sharper mind and better sleep."
+      goals: goalLine(who),
     },
     state: {line, sub, readiness: d && d.simulated ? d.readiness : null, rehearsal: status !== 'default', blocked: E.blocked, stale: !!(d && d.stale)},
     learned: status === 'default' ? null : {known: cal.known, lines: cal.lines.slice(0, 5)},
     first: status === 'default' ? {
       lead: [
         'The Mentor is where you tell the engine who you are and what you want, see what it has decided and why, and change it.',
-        'It builds a plan from your answers and rehearses it for twelve weeks before anything in the app changes.',
+        'It builds a plan from your answers and forecasts it twelve weeks ahead before anything in the app changes.',
       ],
       seed: hasHistory(),
       known: !!who, missing: PROFILE_REQUIRED.filter(r => miss.includes(r.id)),
     } : null,
     open: ch.open.map(c => card(c, cfg, now)),
     openNote: live ? 'Nothing is waiting. Proposals from the weekly review, your mentor, the playbook and a re-plan land here.' : '',
-    plan: status === 'default' ? null : planModel(live),
+    plan: plan0,
+    tiles: planTiles(plan0, (person() || {}).objectives || []),
+    next: live ? nextPlays() : [],
+    who: cfg && cfg.identity && typeof cfg.identity.who === 'string' ? cfg.identity.who : '',
     forms: formActions(),
     history: {rows, first: rows.slice(0, 5), rest: rows.slice(5)},
     links: [
       {v: 'playbook', t: 'Playbook', sub: 'What to do first across every area, and why'},
-      {v: 'simulate', t: 'Rehearsal', sub: live ? 'Your running plan, simulated from today' : 'The plan run forward before it starts'},
+      {v: 'simulate', t: 'Forecast', sub: live ? 'Where your plan lands in 12 weeks' : 'Where the new plan lands, before it starts'},
       {v: 'profile', t: 'Profile', sub: 'Who you are and what you want'},
       {v: 'week', t: 'Week', sub: 'The scorecard, the review and next week'},
     ],

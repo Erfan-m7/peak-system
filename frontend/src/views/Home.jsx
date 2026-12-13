@@ -1,0 +1,103 @@
+// Home: one thing at a time, with the water tracker under the greeting. People open the app for a few seconds, so the page answers one
+// question first, "what now?", with a single button, then what carries the day (your three),
+// then your protocols (peak/habit.js: up to three, each with today's step, one tap and days toward
+// automatic; and the next one your life map ranks first), then your Peak System cut down to your
+// goal (GoalMap: what moves it most, in order), and below that, your
+// life map (peak/lifemodel.js): what you do, how you are and your life, from research, with you
+// over it. The step on now says which parts of life it feeds. In the evening the first card is a
+// two-tap check-in instead. No grades: a week of dots says more than "Fair".
+// Models: run.js vRunModel (the day), peak/domains.js (the focus and the rows).
+import { Link } from 'react-router-dom'
+import Icon from '../components/Icon.jsx'
+import Setup from '../components/peak/Setup.jsx'
+import { useArrive } from '../components/peak/Shared.jsx'
+import { Three } from './Today.jsx'
+import WaterStrip from '../components/peak/WaterStrip.jsx'
+import { usePeak, state, L, setL, save, nums, key, nice } from '../peak/core.js'
+import { vRunModel, actTick } from '../peak/run.js'
+import { lifeGraph, phaseOf, greeting, lastNight } from '../peak/domains.js'
+import ProtocolsCard from '../components/peak/ProtocolsCard.jsx'
+import { stepFeeds } from '../peak/lifemodel.js'
+import GoalMap from '../components/peak/GoalMap.jsx'
+import { FIELDS } from '../peak/store.js'
+import { ROUTES, go } from '../lib/nav.js'
+import '../styles/today.css'
+import '../styles/home.css'
+
+const list3 = a => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}` : a[0] || '')
+
+// one answer a tap, as equal segments on one row
+function Scale({ f, k, label }) {
+  const v = L(k)[f], F = FIELDS[f]
+  return (
+    <div className="hm-scale" role="group" aria-label={label || F.t}>
+      <span className="hm-scalet">{label || F.t}</span>
+      <div className="hm-scaleo" style={{gridTemplateColumns: `repeat(${F.o.length}, 1fr)`}}>
+        {F.o.map(([val, l]) => (
+          <button key={val} type="button" className={'chip nocap' + (v === val ? ' on' : '')} aria-pressed={v === val}
+            onClick={() => { setL(k, f, val); save() }}>{l}</button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+// the one thing to do now; in the evening, the check-in until it is done
+function Now({ m, phase, g }) {
+  const k = m.k, cur = m.timeline.cur
+  const checked = L(k).energy !== undefined && L(k).mood !== undefined
+  if (phase === 'evening' && !checked) return (
+    <section className="hm-now" aria-label="Check in">
+      <span className="hm-eyebrow">How was today?</span>
+      <Scale f="energy" k={k} />
+      <Scale f="mood" k={k} />
+    </section>
+  )
+  if (!cur || cur.kind === 'done') return (
+    <section className="hm-now" aria-label="Today">
+      <span className="hm-eyebrow">{cur ? cur.eyebrow : 'Today'}</span>
+      <h2 className="hm-nowt">That’s the day.</h2>
+      <p className="hm-nowd">{cur ? cur.do : ''}</p>
+      <div className="hm-nowa"><button type="button" className="btn primary" onClick={() => go('today', 'close')}>Close the day</button></div>
+    </section>
+  )
+  const sl = phase === 'morning' ? lastNight(k) : null
+  return (
+    <section className="hm-now" aria-label={cur.aria}>
+      <span className="hm-eyebrow">{cur.cat ? `${cur.cat} · ` : ''}{cur.eyebrow}{sl ? ` · ${sl} of sleep last night` : ''}{cur.fit ? <span className="hm-fit">{cur.fit}</span> : null}</span>
+      <h2 className="hm-nowt">{cur.title}</h2>
+      {cur.do && <p className="hm-nowd">{cur.do}</p>}
+      {(() => { const f = stepFeeds(g, cur); return f.length ? <p className="hm-feeds">Feeds your <b>{list3(f.map(x => x.toLowerCase()))}</b></p> : null })()}
+      <div className="hm-nowa">
+        {cur.kind === 'missed'
+          ? <button type="button" className="btn primary" onClick={() => actTick(k, 'train', 'd', true)}>{cur.done.label}</button>
+          : <button type="button" className="btn primary" onClick={() => actTick(k, cur.id, 'd', true)}>Done</button>}
+        {cur.kind !== 'missed' && <button type="button" className="hm-later" onClick={() => actTick(k, cur.id, 's', true)}>Not today</button>}
+        <Link className="hm-later" to={ROUTES.today}>Whole day</Link>
+      </div>
+    </section>
+  )
+}
+
+export default function Home() {
+  usePeak()
+  useArrive()
+  if (!state.setup) return <Setup />
+  const now = new Date(), phase = phaseOf(now)
+  const m = vRunModel(nums(), key(now))
+  const g = lifeGraph(m.k, {items: m.R.items, links: m.R.p.links})
+  return (
+    <>
+      <header className="hm-head">
+        <span className="hm-date">{nice(m.k, {weekday: 'long', day: 'numeric', month: 'long'})}</span>
+        <h1>{greeting(phase)}</h1>
+        <Link className="iconbtn hm-gear" to={ROUTES.settings} aria-label="Settings"><Icon name="gear" /></Link>
+      </header>
+      {m.water && <div className="hm-water"><WaterStrip k={m.k} /></div>}
+      <Now m={m} phase={phase} g={g} />
+      <Three m={m} />
+      <ProtocolsCard k={m.k} />
+      <GoalMap g={g} compact />
+    </>
+  )
+}

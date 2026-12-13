@@ -227,7 +227,7 @@ describe('nextItem', () => {
 describe('listViewModel', () => {
   it('hides default lines whose area is off and shows three up front', () => {
     const m = listViewModel('rules', nums(), K)
-    expect(m).toMatchObject({ kind: 'rules', title: 'His rules', no: false, edit: false, empty: false })
+    expect(m).toMatchObject({ kind: 'rules', title: 'Your rules', no: false, edit: false, empty: false })
     // line 4, "Plans with people every week", belongs to the people area
     expect(m.lines.map(l => l.i)).toEqual([0, 1, 2, 3, 5, 6, 7])
     expect(m.shown.map(l => l.i)).toEqual([0, 1, 2])
@@ -238,9 +238,9 @@ describe('listViewModel', () => {
     expect(m.options).toHaveLength(19)
   })
 
-  it('fills the templates in "What he won’t do"', () => {
+  it('fills the templates in "What you won’t do"', () => {
     const m = listViewModel('wont', nums(), K)
-    expect(m).toMatchObject({ kind: 'wont', title: 'What he won’t do', no: true })
+    expect(m).toMatchObject({ kind: 'wont', title: 'What you won’t do', no: true })
     expect(m.lines.map(l => l.i)).toEqual([0, 1, 5, 6, 7])
     expect(m.shown.map(l => l.i)).toEqual([0, 1, 5])
     expect(m.more.map(l => l.i)).toEqual([6, 7])
@@ -309,7 +309,7 @@ describe('vCharModel', () => {
   it('warns about a sleep window that is too short or too long', () => {
     state.profile.wake = '05:00'
     state.profile.bed = '23:30'
-    expect(vCharModel().windowWarn).toBe('Only 5 h 30 between bed and wake. He needs 7 to 9.')
+    expect(vCharModel().windowWarn).toBe('Only 5 h 30 between bed and wake. Most people need 7 to 9.')
     state.profile.wake = '10:00'
     expect(vCharModel().windowWarn).toBe('Over 9 hours between bed and wake.')
   })

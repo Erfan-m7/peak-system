@@ -38,7 +38,7 @@ describe('fresh', () => {
       v: 3, updated: 0, setup: false, started: TODAY, profile: {kg: 70, cm: 180, bed: '23:00', wake: '07:00'},
       areas: ['sleep'], goals: {}, plans: {}, log: {}, once: [], w: {}, waist: {}, sleep: {}, lifts: {}, ex: {},
       done: {}, moved: {}, dismiss: {}, week: {}, goal: '', reviewed: '',
-      prefs: {theme: 'dark', accent: 'lime', body: 'male'}, gym: {}
+      prefs: {theme: 'light', accent: 'sky', body: 'male'}, gym: {}
     })
     expect(s.char).toEqual(charDefaults())
     expect(s.char.rules).toHaveLength(8)
@@ -46,9 +46,9 @@ describe('fresh', () => {
   })
   it('returns a new object every time', () => {
     const a = fresh(), b = fresh()
-    a.prefs.theme = 'light'
+    a.prefs.theme = 'dark'
     a.char.rules.pop()
-    expect(b.prefs.theme).toBe('dark')
+    expect(b.prefs.theme).toBe('light')
     expect(b.char.rules).toHaveLength(8)
   })
 })
@@ -64,7 +64,7 @@ describe('normalize', () => {
     for (const k of Object.keys(raw)) expect(n[k]).toEqual(raw[k])
     expect(n).toMatchObject({waist: {}, done: {}, moved: {}, dismiss: {}, week: {}, xf: [], exps: [], gym: {}})
     expect(n.char).toEqual(charDefaults())
-    expect(n.prefs).toEqual({theme: 'dark', accent: 'lime', body: 'male'})
+    expect(n.prefs).toEqual({theme: 'light', accent: 'sky', body: 'male'})
     expect(Object.keys(n.log)).toHaveLength(21)
     expect(Object.keys(n.lifts)).toHaveLength(9)
   })
@@ -94,7 +94,7 @@ describe('normalize', () => {
       expect(CMKEYS_()).toContain(r.m)
       expect([0, 1]).toContain(r.own)
     }
-    expect(n.prefs).toEqual({theme: 'dark', accent: 'lime', body: 'male'})
+    expect(n.prefs).toEqual({theme: 'light', accent: 'sky', body: 'male'})
     expect(n.gym).toEqual({})
   })
 
@@ -102,7 +102,7 @@ describe('normalize', () => {
     const n = normalize({...threeWeeks(), prefs: {theme: 'light', accent: 'sky'}, gym: {goal: 'strength', saved: ['0001']}})
     expect(n.prefs).toEqual({theme: 'light', accent: 'sky', body: 'male'})
     expect(n.gym).toEqual({goal: 'strength', saved: ['0001']})
-    expect(normalize({...threeWeeks(), prefs: 'x', gym: [1]})).toMatchObject({prefs: {theme: 'dark', accent: 'lime', body: 'male'}, gym: {}})
+    expect(normalize({...threeWeeks(), prefs: 'x', gym: [1]})).toMatchObject({prefs: {theme: 'light', accent: 'sky', body: 'male'}, gym: {}})
   })
 
   it('repairs broken containers and values', () => {
@@ -286,7 +286,7 @@ describe('first load', () => {
     const m = await import('./store.js')
     expect(m.state.setup).toBe(true)
     expect(m.state.areas).toEqual(['sleep', 'train', 'looks'])
-    expect(m.state.prefs).toEqual({theme: 'dark', accent: 'lime', body: 'male'})
+    expect(m.state.prefs).toEqual({theme: 'light', accent: 'sky', body: 'male'})
     expect(m.ui.day).toBe(TODAY)
   })
 

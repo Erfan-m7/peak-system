@@ -150,7 +150,18 @@ export function dayPlan(n, k) {
   if (sched) {
     for (const b of blocks('focus')) at(toMin(b.at), b.id, b.id === 'focus' ? 'Focus block' : 'Second focus block', 'focus', `${b.minutes} minutes on one task. Notifications off.`, 'Fewer interruptions means more deep work. Keep breaks under 10 minutes.')
     // the reading block itself; anything else an area lays out as reading time (Learning's weekly review) is that area's own step
-    for (const b of blocks('read').filter(x => x.id === 'read').slice(0, 1)) at(toMin(b.at), 'read', 'Read', b.area, `${b.minutes} minutes of reading.`, (cfg.why && cfg.why['day.read']) || 'A little every day adds up to a book or two a month.')
+    // with Learning on, the block is study: that weekday's session from the plan (else its topic),
+    // with the recall and the hard problem it opens with folded in rather than steps of their own
+    const LN = cfg.areas && cfg.areas.learning && cfg.areas.learning.on ? cfg.areas.learning : null
+    for (const b of blocks('read').filter(x => x.id === 'read').slice(0, 1)) {
+      if (!LN) { at(toMin(b.at), 'read', 'Read', b.area, `${b.minutes} minutes of reading.`, (cfg.why && cfg.why['day.read']) || 'A little every day adds up to a book or two a month.'); continue }
+      const own = Array.isArray(LN.sessions) && typeof LN.sessions[dow] === 'string' && LN.sessions[dow]
+      const ses = own || LN.topic || 'your study'
+      // the method, where the plan has not said what the day's session is
+      const how = own ? '' : [LN.recall !== false ? 'start with a few minutes of recall from memory' : '', LN.problem ? 'then one problem you cannot do yet' : ''].filter(Boolean).join(', ')
+      at(toMin(b.at), 'read', 'Study', b.area, `${b.minutes} minutes: ${ses.replace(/[.\s]+$/, '')}.${how ? ' ' + how.charAt(0).toUpperCase() + how.slice(1) + '.' : ''}`,
+        'Recall before rereading, and practice with feedback, are the study methods with the best evidence.')
+    }
     if (fed) for (const id of Object.keys(MEAL_STEP)) if (meal[id] !== undefined) at(meal[id], id, MEAL_STEP[id][0], 'fuel', `About ${n.meal} g of protein. ${MEAL_STEP[id][1]}`, MEAL_WHY)
   } else if (on('focus') || weekPri) at(morningTrain ? tm + 120 : wm + 120, 'focus', 'Focus block', 'focus', '90 minutes on one task. Notifications off.', 'Fewer interruptions means more deep work. Keep breaks under 10 minutes.')
   at(meal && meal.lunch !== undefined ? meal.lunch : wm + 330, 'lunch', fed ? 'Lunch, then a walk' : 'Walk after lunch', 'fuel', fed ? `About ${n.meal} g of protein, then walk 10 minutes.` : '10 minutes outside after you eat.', 'A walk after eating lowers the blood-sugar rise.')
@@ -189,6 +200,10 @@ export function dayPlan(n, k) {
     for (const x of it) if (stepArea(x.id, x.area) !== x.area) x.show = stepArea(x.id, x.area)
   }
 
+  // the coach lines the day up once a plan is running; without one the day is as it always was
+  const links = !cfg ? [] : lineUp(it, {trainDay, fed, tm, wm, bedM, n, len: cfg && cfg.train && Number.isFinite(cfg.train.minutes) ? cfg.train.minutes : 60})
+
+
   for (const a of AD.add) {
     const i = it.findIndex(x => x.id === a.id)
     if (i >= 0) it.splice(i, 1)
@@ -207,10 +222,82 @@ export function dayPlan(n, k) {
       x.note = x.do + ' ' + x.why
     }
   }
+  // With a plan running the day shown holds blocks, not rules: the caffeine cut-off, daylight, the
+  // afternoon dip, winding down, the phone and the drink limit are rules (Who you are becoming),
+  // and the study block's recall, hard problem and weekly review are part of the block. A busy
+  // day is not a productive one.
+  // They stay in the plan (the engine reads them) and are marked quiet; the day shown leaves them out (run.js dayRun).
+  if (cfg) for (const x of it) if (QUIET.has(x.id)) x.quiet = true
   return {
     items: it.sort((a, b) => ((a.m - wm + 1440) % 1440) - ((b.m - wm + 1440) % 1440)),
-    win, trainDay, wm, bedM, adapt: AD,
+    win, trainDay, wm, bedM, adapt: AD, links,
   }
+}
+
+/* The coach lines the day up where parts of it depend on each other: food around training (fuel
+   1.5 to 3 hours before, a recovery meal with carbs and a little more protein within 2 hours
+   after) and the study block kept clear of the session. Rules such as the caffeine cut-off are
+   not part of the day (Who you are becoming holds them). A step it moves or changes gets `fit` (a short tag for the timeline); each link it
+   makes is returned as {from, to, t} for "How it fits together". */
+const FOOD = ['breakfast', 'snack2', 'lunch', 'snack', 'dinner']
+// rules and fragments that stay off a planned day (see dayPlan)
+const QUIET = new Set(['out', 'caf', 'dip', 'wind', 'phone', 'drinks', 'ai-task', 'focus2', 'learning-recall', 'learning-problem', 'learning-review', 'career-stop'])
+function lineUp(it, {trainDay, fed, tm, wm, bedM, n, len}) {
+  const links = []
+  const tr = it.find(x => x.id === 'train')
+  if (!trainDay || !tr) return links
+  const rel = m => (((m - wm) % 1440) + 1440) % 1440, end = tm + len
+  const set = (x, m) => { x.m = ((m % 1440) + 1440) % 1440 }
+  const tclk = m => clock(pad(Math.floor((((m % 1440) + 1440) % 1440) / 60)) + ':' + pad((((m % 1440) + 1440) % 1440) % 60), 0).txt
+  if (fed && rel(tm) >= 150) {
+    // before: the last meal ahead of the session
+    const meals = it.filter(x => FOOD.includes(x.id))
+    const before = meals.filter(x => rel(x.m) < rel(tm)).sort((a, b) => rel(b.m) - rel(a.m))[0]
+    const gap = before ? rel(tm) - rel(before.m) : Infinity
+    if (before && gap < 45) {
+      set(before, tm - 90)
+      before.fit = 'before training'
+      links.push({from: before.id, to: 'train', t: `${before.label} moved to ${tclk(tm - 90)}: eating right before training sits badly, 90 minutes gives it time.`})
+    } else if (before && gap <= 180) {
+      before.fit = 'before training'
+      links.push({from: before.id, to: 'train', t: `${before.label} at ${tclk(before.m)} is your fuel for training: ${gap >= 60 ? `${Math.round(gap / 6) / 10} hours` : `${gap} minutes`} before the session.`})
+    } else if (gap > 180) {
+      it.push({m: ((tm - 90) % 1440 + 1440) % 1440, id: 'pre', label: 'Fuel before training', area: 'fuel', fit: 'before training',
+        do: 'Something with carbs and a little protein: a banana and yoghurt, or toast with eggs.', why: 'Your last meal is over 3 hours before the session. A snack 60 to 90 minutes before means you train with energy.',
+        note: ''})
+      links.push({from: 'pre', to: 'train', t: `Fuel at ${tclk(tm - 90)}: your last meal is ${Math.round(gap / 60)} hours before training, so there is a snack 90 minutes before it.`})
+    }
+  }
+  if (fed) {
+    // after: the first meal once the session ends, within 2 hours
+    const meals = it.filter(x => FOOD.includes(x.id))
+    let after = meals.filter(x => rel(x.m) >= rel(end)).sort((a, b) => rel(a.m) - rel(b.m))[0]
+    const latest = rel(bedM) - 150
+    let moved = false
+    if (after && rel(after.m) - rel(end) < 30 && rel(end + 30) <= latest) { set(after, end + 30); moved = true }
+    if (!after || rel(after.m) - rel(end) > 120) {
+      const dinner = it.find(x => x.id === 'dinner')
+      if (dinner && rel(end + 45) <= latest) { const was = dinner.m; set(dinner, end + 45); after = dinner; moved = was !== dinner.m }
+    }
+    if (after) {
+      const g = rel(after.m) - rel(end)
+      after.fit = 'after training'
+      after.do = `About ${n.meal + 10} g of protein, with rice, potatoes or pasta to refuel. Half the plate vegetables.`
+      after.why = 'A meal with protein and carbs within a couple of hours of training helps you recover, and the extra protein goes where it is used.'
+      links.push({from: 'train', to: after.id, t: `${after.label} ${moved ? 'moved to' : 'at'} ${tclk(after.m)}, ${g} minutes after training ends: your recovery meal, about ${n.meal + 10} g of protein with carbs.`})
+    }
+  }
+  // the study block kept clear of the session: not within 30 minutes of its end
+  const rd = it.find(x => x.id === 'read')
+  if (rd && rel(rd.m) >= rel(tm) && rel(rd.m) < rel(end) + 30) {
+    const to = end + 60
+    if (rel(to) + 60 <= rel(bedM) - 30) {
+      set(rd, to)
+      rd.fit = 'after training'
+      links.push({from: 'train', to: 'read', t: `Study moved to ${tclk(to)}: an hour after training, with dinner in between, so you are not studying straight off the bar.`})
+    }
+  }
+  return links
 }
 
 export function nextItem(n) {
@@ -225,7 +312,7 @@ export function nextItem(n) {
 // which area a measure belongs to: a default line is hidden while its area is off
 const M2A = {train3: 'train', steps: 'train', protein: 'fuel', crea: 'fuel', veg: 'fuel', sun: 'looks', skin: 'looks', drinks4: 'limits', dry: 'limits', vice: 'limits', social: 'people', blocks: 'focus'}
 
-/* The "His rules" / "What he won't do" list. `lines` keep their index in state.char[kind], which
+/* The "Your rules" / "What you won't do" list. `lines` keep their index in state.char[kind], which
    is what readList(), actCdel() and actClist() expect back. */
 export function listViewModel(kind, n, e) {
   const edit = ui.cedit === kind
@@ -241,7 +328,7 @@ export function listViewModel(kind, n, e) {
   const un = L2.filter(r => !tr.includes(r))
   return {
     kind,
-    title: kind === 'rules' ? 'His rules' : 'What he won’t do',
+    title: kind === 'rules' ? 'Your rules' : 'What you won’t do',
     no: kind === 'wont',
     edit,
     empty: !L2.length,
@@ -253,7 +340,7 @@ export function listViewModel(kind, n, e) {
 }
 
 const DN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-const WHO = {sleep: 'Sleeps on schedule.', train: 'Trains three times a week.', fuel: 'Eats to grow.', people: 'Shows up for his people.', limits: 'Drinks on his terms.', focus: 'Does deep work daily.', mood: 'Handles pressure well.', looks: 'Looks after his skin.'}
+const WHO = {sleep: 'Sleeps on schedule.', train: 'Trains three times a week.', fuel: 'Eats to grow.', people: 'Shows up for friends and family.', limits: 'Drinks by choice, not habit.', focus: 'Does deep work daily.', mood: 'Handles pressure well.', looks: 'Keeps a simple skin routine.'}
 
 /* Everything the Character page shows. */
 export function vCharModel() {
@@ -289,7 +376,7 @@ export function vCharModel() {
     })),
     times: {wake: state.profile.wake, bed: n.bed, train: C.trainAt},
     trainDays: [1, 2, 3, 4, 5, 6, 0].map(d => ({d, label: DN[d], on: C.trainDays.includes(d)})),
-    windowWarn: win < 7 ? `Only ${hm(win)} between bed and wake. He needs 7 to 9.` : win > 9.5 ? 'Over 9 hours between bed and wake.' : '',
+    windowWarn: win < 7 ? `Only ${hm(win)} between bed and wake. Most people need 7 to 9.` : win > 9.5 ? 'Over 9 hours between bed and wake.' : '',
     week: [1, 2, 3, 4, 5, 6, 0].map(d => ({
       d, label: DN[d], train: TD(d), review: !TD(d) && d === 0,
       text: TD(d) ? 'Train' : d === 0 ? 'Review' : '',

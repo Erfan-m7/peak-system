@@ -105,6 +105,100 @@ export const AVOID_OPTS = [
   {id: 'press', t: 'Press', sub: 'Overhead pressing'},
 ]
 
+// How you live now, asked at the start (Setup, step 3) and on Settings, in groups (`g`): food,
+// substances, moving, sleep and stress, people and meaning. Each answer shapes the life graph
+// (peak/lifemodel.js): which habits are drawn and how hard each pulls. One option id per question;
+// a question not answered is absent. Kept in the order asked.
+export const LIFE_QS = [
+  {id: 'food', g: 'Food', t: 'What you mostly eat', o: [['home', 'Cooked, whole foods'], ['mix', 'A mix'], ['ready', 'Takeaway, packaged']]},
+  {id: 'water', g: 'Food', t: 'Water a day', o: [['low', 'Under 1 L'], ['mid', '1–2 L'], ['high', '2 L+']]},
+  {id: 'smoke', g: 'Alcohol, smoking, caffeine', t: 'Smoke or vape', o: [['never', 'Never'], ['quit', 'Quit'], ['some', 'Sometimes'], ['daily', 'Daily']]},
+  {id: 'drink', g: 'Alcohol, smoking, caffeine', t: 'Alcohol in a week', o: [['none', 'None'], ['few', '1–7'], ['some', '8–14'], ['lots', '15+']]},
+  {id: 'caf', g: 'Alcohol, smoking, caffeine', t: 'Last coffee or energy drink', o: [['none', 'None'], ['am', 'Morning'], ['pm', 'Afternoon'], ['late', 'Evening']]},
+  {id: 'move', g: 'Moving', t: 'A normal day', o: [['sit', 'Mostly sitting'], ['some', 'Some walking'], ['feet', 'On my feet']]},
+  {id: 'cardio', g: 'Moving', t: 'Cardio: run, cycle, swim, sport', o: [['none', 'None'], ['some', '1–2 a week'], ['often', '3+ a week']]},
+  {id: 'strength', g: 'Moving', t: 'Strength training', o: [['none', 'None'], ['some', 'Once a week'], ['often', '2+ a week']]},
+  {id: 'sleep', g: 'Sleep and stress', t: 'Sleep on a work night', o: [['u6', 'Under 6 h'], ['6', '6–7 h'], ['7', '7–8 h'], ['8', '8 h+']]},
+  {id: 'bedtime', g: 'Sleep and stress', t: 'Bedtime from night to night', o: [['same', 'Within 30 min'], ['some', 'Within an hour'], ['varies', 'Varies a lot']]},
+  {id: 'stress', g: 'Sleep and stress', t: 'Stress on most days', o: [['low', 'Low'], ['some', 'Some'], ['high', 'High']]},
+  {id: 'unwind', g: 'Sleep and stress', t: 'Time to switch off: a walk, meditation, a hobby', o: [['rare', 'Rarely'], ['some', 'Sometimes'], ['most', 'Most days']]},
+  {id: 'phone', g: 'Sleep and stress', t: 'Phone in bed', o: [['rare', 'Rarely'], ['some', 'Some nights'], ['most', 'Most nights']]},
+  {id: 'light', g: 'People, outdoors, meaning', t: 'Time outdoors in daylight', o: [['low', 'Under 30 min'], ['mid', '30–60 min'], ['high', 'Over an hour']]},
+  {id: 'people', g: 'People, outdoors, meaning', t: 'Time with friends or family', o: [['rare', 'Rarely'], ['week', 'Once a week'], ['often', 'More often']]},
+  {id: 'learn', g: 'People, outdoors, meaning', t: 'Learning something new', o: [['rare', 'Rarely'], ['week', 'Weekly'], ['most', 'Most days']]},
+  {id: 'purpose', g: 'People, outdoors, meaning', t: 'Your days feel meaningful', o: [['rare', 'Rarely'], ['some', 'Sometimes'], ['most', 'Mostly']]},
+]
+
+// the habit being built: one at a time. kind 'wake' and 'bed' carry a target clock time and the
+// time it started from (the target is reached in steps); 'check' is done or not each day. days
+// holds each day's mark, 1 kept or 0 missed, the last BUILD_DAYS of them.
+export const BUILD_KINDS = ['wake', 'bed', 'check']
+export const BUILD_DAYS = 120
+/** Any value → the habit being built, or null. */
+export function normBuild(raw) {
+  try {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null
+    const t = cleanText(raw.t, 80)
+    const start = typeof raw.start === 'string' && /^\d{4}-\d\d-\d\d$/.test(raw.start) ? raw.start : ''
+    if (!t || !start) return null
+    const kind = BUILD_KINDS.includes(raw.kind) ? raw.kind : 'check'
+    const days = {}
+    if (raw.days && typeof raw.days === 'object' && !Array.isArray(raw.days)) {
+      for (const d of Object.keys(raw.days).filter(d => /^\d{4}-\d\d-\d\d$/.test(d)).sort().slice(-BUILD_DAYS)) {
+        if (raw.days[d] === 1 || raw.days[d] === 0) days[d] = raw.days[d]
+      }
+    }
+    const out = {id: /^[a-z][a-z0-9-]{0,23}$/.test(raw.id || '') ? raw.id : 'own', t, kind, start, cue: cleanText(raw.cue, 80), node: /^[a-z]{2,16}$/.test(raw.node || '') ? raw.node : '', days}
+    if (kind !== 'check') {
+      if (!isTime(raw.time)) return null
+      out.time = raw.time
+      out.from = isTime(raw.from) ? raw.from : raw.time
+    }
+    return out
+  } catch {
+    return null
+  }
+}
+
+export const PROTOCOLS_MAX = 3
+/** Any value → the protocols being run: real ones only, one of each id, PROTOCOLS_MAX at most. */
+export function normProtocols(raw) {
+  const out = [], ids = new Set()
+  for (const x of (Array.isArray(raw) ? raw : []).slice(0, 12)) {
+    const b = normBuild(x)
+    if (!b || ids.has(b.id + b.t)) continue
+    ids.add(b.id + b.t); out.push(b)
+    if (out.length >= PROTOCOLS_MAX) break
+  }
+  return out
+}
+
+export const LIFE_LOG_MAX = 24
+/** Any value → the history of the habit answers: [{d: 'YYYY-MM-DD', life}], one a day, oldest
+    first, the last LIFE_LOG_MAX kept. */
+export function normLifeLog(raw) {
+  if (!Array.isArray(raw)) return []
+  const by = {}
+  for (const x of raw.slice(-200)) {
+    try {
+      if (x && typeof x.d === 'string' && /^\d{4}-\d\d-\d\d$/.test(x.d)) by[x.d] = normLife(x.life)
+    } catch { /* skipped */ }
+  }
+  return Object.keys(by).sort().slice(-LIFE_LOG_MAX).map(d => ({d, life: by[d]}))
+}
+
+/** Any value → the habit answers that are real: {[questionId]: optionId}, unknown ones dropped. */
+export function normLife(raw) {
+  const out = {}
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out
+  for (const q of LIFE_QS) {
+    let v
+    try { v = raw[q.id] } catch { continue }
+    if (typeof v === 'string' && q.o.some(([id]) => id === v)) out[q.id] = v
+  }
+  return out
+}
+
 /* ---------- bounds ---------- */
 
 // kg and cm are the limits the setup and details forms already use (char.js: actSetup, actProfile)
@@ -259,6 +353,17 @@ export function normProfile(raw) {
     // what the areas know: answers only, so the key exists only once there is one
     const areas = normAreaAnswers(r.areas)
     if (Object.keys(areas).length) out.areas = areas
+    // how they live now: answers only, like areas
+    const life = normLife(r.life)
+    if (Object.keys(life).length) out.life = life
+    // the answers as they were, a dated entry for each day they changed, oldest first
+    const hist = normLifeLog(r.lifeLog)
+    if (hist.length) out.lifeLog = hist
+    // the protocols being run (peak/habit.js), three at most; an older single `build` is the first
+    // the goal the life map is set around (peak/lifemodel.js GOAL_IDS), when one was chosen
+    if (typeof r.mapGoal === 'string' && /^[a-z]{3,16}$/.test(r.mapGoal)) out.mapGoal = r.mapGoal
+    const runs = normProtocols(Array.isArray(r.protocols) ? r.protocols : r.build ? [r.build] : [])
+    if (runs.length) out.protocols = runs
     return out
   } catch {
     return d   // a hostile object (throwing getters and the like): a blank profile, not a crash

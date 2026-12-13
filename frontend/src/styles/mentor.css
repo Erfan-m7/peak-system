@@ -320,3 +320,86 @@ label.mn-ql{cursor:pointer}
 @media (max-width:359px){
   .mn-opts.rich{grid-template-columns:1fr}
 }
+.mn-part.fold{margin:0 0 10px}
+.fold[open]>.mn-partb,.fold[open]>.mn-areas{margin-top:8px}
+
+/* The floating Mentor: a round button above the tab bar, and its sheet */
+.mf{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(76px + var(--sab));z-index:55;
+  width:52px;height:52px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;
+  background:var(--acc);color:var(--on-acc);font-size:22px;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+.mf:active{transform:scale(.95)}
+.mf-badge{position:absolute;top:3px;right:3px;width:12px;height:12px;border-radius:50%;background:var(--orange);border:2px solid var(--acc)}
+.mf-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px}
+.mf-head h3{margin:0 0 2px}
+.mf-av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--acc);color:var(--on-acc);font-size:20px}
+.mf-wait{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;padding:12px 14px;margin-bottom:12px;
+  border:0;border-radius:var(--r-card);background:var(--acc-soft);color:var(--label);font:inherit;cursor:pointer;text-align:left}
+.mf-wait span{color:var(--acc-text);font-weight:600;font-size:14px;display:flex;align-items:center;gap:2px;white-space:nowrap}
+.mf-sheet .ak .sect-t{display:none}
+@media (min-width:900px){.mf{bottom:24px}}
+
+/* the plan at a glance: four tiles, two across */
+.mn-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.mn-tile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:14px;border:0;border-radius:var(--r-card);
+  background:var(--surface);color:var(--label);font:inherit;text-align:left;cursor:pointer;min-height:118px}
+.mn-tile:active{background:var(--surface-2)}
+.mn-tile b{font-size:17px;font-weight:600;margin:6px 0 2px}
+.mn-tilei{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--acc-soft);color:var(--acc-text);font-size:17px}
+.mn-tilel{font-size:14px;color:var(--label);font-weight:600;line-height:1.3}
+.mn-tilel.empty{color:var(--label-3,var(--label-2));font-weight:400}
+.mn-tilel span{color:var(--label-2);font-weight:400}
+@media (min-width:900px){.mn-tiles{grid-template-columns:repeat(4,1fr)}}
+.mn-secsheet .sect{margin:0}
+.mn-askhint{display:flex;gap:12px;align-items:center;width:100%;margin:18px 0 0;padding:14px 16px;border:0;border-radius:var(--r-card);
+  background:var(--acc-soft);color:var(--label);font:inherit;font-size:14px;line-height:1.4;text-align:left;cursor:pointer}
+.mn-askhint .icn{flex:none;font-size:20px;color:var(--acc-text)}
+
+/* the Plan page's top: the mission as a headline, the engine's state as one quiet line */
+.mn-top{margin:0 0 40px}
+.mn-eyebrow{display:block;font-size:14px;font-weight:600;color:var(--label-2);margin-bottom:6px}
+.mn-top .mn-mission{font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.025em;margin:0 0 12px}
+.mn-topline{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;font-size:15px;color:var(--label-2);margin:0}
+.mn-topline .sy-link{font-size:15px;padding:0}
+.mn-learnl{margin:8px 0 0;padding-left:18px;font-size:15px;line-height:1.5}
+.mn-propd{margin:6px 0 12px}
+.mn-propd>summary{cursor:pointer;font-size:14px;color:var(--label-2);list-style:none}
+.mn-propd>summary::-webkit-details-marker{display:none}
+.mn-propd>summary::after{content:' ›'}
+.mn-propd[open]>summary{margin-bottom:6px}
+.mn-tilel{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* the 60-second start */
+.qs{max-width:560px}
+.qs-step{font-size:14px;font-weight:600;color:var(--label-2);margin:-18px 0 22px}
+.qs-q{font-size:28px;line-height:1.15;font-weight:700;letter-spacing:-.025em;margin:0 0 8px}
+.qs-hint{font-size:15px;color:var(--label-2);margin:0 0 20px;line-height:1.45}
+.qs-goal .lrow-m{flex:1}
+.qs-n{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--label-3);display:grid;place-items:center;font-size:14px;font-weight:700}
+.qs-n.on{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.qs-seg{display:flex;gap:4px;background:var(--surface-3);border-radius:var(--r-pill);padding:4px;margin:0 0 14px}
+.qs-segb{flex:1;min-height:42px;border:0;border-radius:var(--r-pill);background:none;color:var(--label);font:inherit;font-size:15px;cursor:pointer}
+.qs-segb.on{background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.12);font-weight:600}
+.qs-row{justify-content:space-between}
+.qs-row .lrow-t{flex:1}
+.qs-num{width:96px;text-align:right}
+.qs-acts{display:flex;flex-direction:column;gap:8px;margin:28px 0 12px}
+.qs-alt{font-size:14px;color:var(--label-2);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mn-who{display:block;font-size:17px;line-height:1.4;color:var(--label);text-decoration:none;margin:0 0 12px}
+.mn-who span{display:block;font-size:14px;font-weight:600;color:var(--label-2);margin-bottom:2px}
+.mn-allareas{display:inline-block;margin:12px 2px 0;font-size:15px}
+.mn-nextr{gap:12px}
+.mn-nextr .btn{flex:none}
+/* the compact proposal on Coach: one line, the two buttons, the rest behind a tap */
+.mn-propc{gap:12px}
+.mn-propc h3{font-size:18px;margin:0}
+.mn-propmore{align-self:flex-start;font-size:15px}
+/* how you live now (LifeQs): a label over a row of answers per question */
+.lq{display:flex;flex-direction:column;gap:14px;margin:0 0 8px}
+.lq-q{display:flex;flex-direction:column;gap:6px}
+.lq-t{font-size:15px;font-weight:600}
+.lq-o{display:flex;flex-wrap:wrap;gap:6px}
+.lq-b{min-height:38px;padding:0 14px;border:1px solid var(--sep, rgba(0,0,0,.12));border-radius:var(--r-pill);background:var(--surface);color:var(--label);font:inherit;font-size:14px;cursor:pointer}
+.lq-b.on{background:var(--acc, #0a84ff);border-color:transparent;color:#fff;font-weight:600}
+.lq-pad{padding:14px 16px 6px}
+.lq-g{margin:10px 0 2px;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--label-2)}
+.lq-q:first-child .lq-g{margin-top:0}

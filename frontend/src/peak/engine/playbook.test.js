@@ -292,7 +292,7 @@ describe('playbookModel and areaPlaysModel', () => {
     state.log = {}
     const m = playbookModel()
     expect(m.sections.map(s => [s.id, s.t])).toEqual([['now', 'Now'], ['next', 'Next'], ['later', 'Later'], ['inPlace', 'In place']])
-    expect(m.pace).toBe('Two new things a week, from your plan’s pace. Starting everything at once rarely holds, so the list is staggered: two now, two next week, the rest later.')
+    expect(m.pace).toBe('Two new things a week: two now, two next week, the rest later.')
     expect(m.sections[0].cards).toHaveLength(2)
     const all = m.sections.flatMap(s => s.cards).concat(m.switchOn)
     for (const c of all) {

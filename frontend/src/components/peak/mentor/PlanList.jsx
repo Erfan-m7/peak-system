@@ -12,7 +12,7 @@ import { openForm, DaysSheet } from '../FormEditor.jsx'
 import { openArrange } from './Arrange.jsx'
 import { useUI, confirmSheet } from '../../../store/useUI.js'
 import { actPlanEdit, actEndTrade, actFloor } from '../../../peak/mentor/home.js'
-import { go } from '../../../lib/nav.js'
+import { go, nav, areaPath } from '../../../lib/nav.js'
 import '../../../styles/areas.css'
 import '../../../styles/mentor.css'
 
@@ -23,7 +23,7 @@ function ChoiceSheet({ r, close }) {
   return (
     <div className="ar-sheet">
       <h3>{r.label}</h3>
-      {r.why && <p className="small muted ar-hint">{r.why}</p>}
+      {(r.explain || r.why) && <p className="small muted ar-hint">{r.explain || r.why}</p>}
       <div className="sect-b">
         {r.options.map(o => (
           <button key={String(o.id)} type="button" className="lrow tap" aria-pressed={o.id === r.value} onClick={() => { if (!actPlanEdit(r.path, o.id).error) close() }}>
@@ -69,11 +69,28 @@ function FloorSheet({ r, close }) {
   )
 }
 
+// a value that cannot be changed here: why it is set that way, and where it can be changed
+function InfoSheet({ r, close }) {
+  const why = r.explain || r.why
+  const goTo = r.link ? () => { close(); go(r.link.v, r.link.to) } : null
+  return (
+    <div className="ar-sheet">
+      <h3>{r.label}</h3>
+      <p className="mn-infov">{r.valueTxt}</p>
+      {why && <p className="small muted ar-hint">{why}</p>}
+      <div className="ar-sheetf">
+        <Button type="button" onClick={close}>Close</Button>
+        {goTo && <Button variant="primary" type="button" onClick={goTo}>Open {r.link.t}</Button>}
+      </div>
+    </div>
+  )
+}
+
 // what tapping a row does, or null when there is nothing to do
 function opener(r) {
-  if (r.kind === 'link' && r.link) return () => go(r.link.v, r.link.to)
+  if (r.kind === 'link' && r.link) return (r.explain || r.why) ? () => sheet(close => <InfoSheet r={r} close={close} />) : () => go(r.link.v, r.link.to)
   if (r.kind === 'arrange' && r.arrange) return () => openArrange(r.arrange)
-  if (!r.can) return null
+  if (!r.can) return (r.explain || r.why) ? () => sheet(close => <InfoSheet r={r} close={close} />) : null
   if (r.kind === 'choice') return () => sheet(close => <ChoiceSheet r={r} close={close} />)
   if (r.kind === 'days') return () => sheet(close => <DaysSheet title={r.label} hint={r.hint} value={r.value} save={v => actPlanEdit(r.path, v)} close={close} />)
   if (r.kind === 'form') return () => openForm(r.path)
@@ -84,20 +101,19 @@ function opener(r) {
     return () => confirmSheet({ title: 'End the sleep trade?', message: r.tradeNote, confirmText: r.action.label, onConfirm: () => { actEndTrade() } })
   }
   if (['number', 'time', 'text', 'long', 'list'].includes(r.kind)) {
-    return () => sheet(close => <EditSheet title={r.label} hint={[r.why, r.hint && `Allowed: ${r.hint}.`].filter(Boolean).join(' ')} kind={r.kind} value={r.value} maxLen={r.maxLen} save={v => actPlanEdit(r.path, v)} close={close} />)
+    return () => sheet(close => <EditSheet title={r.label} hint={[r.explain || r.why, r.hint && `Allowed: ${r.hint}.`].filter(Boolean).join(' ')} kind={r.kind} value={r.value} maxLen={r.maxLen} save={v => actPlanEdit(r.path, v)} close={close} />)
   }
   return null
 }
 
+// One line per value: its name and what it is now. Why it is set that way, and the change itself,
+// are in the sheet a tap opens; a switch says why in its row, since it has no sheet.
 function PlanRow({ r }) {
-  const sub = r.explain || r.why
-  const note = r.kind === 'trade' ? (r.can ? `${r.action.label}. ${r.tradeNote}` : r.tradeNote) : r.link && r.link.label ? r.link.label : r.kind === 'arrange' && r.arrange ? 'Arrange the cards' : ''
   const main = (
     <span className="lrow-m">
       <span className="lrow-t">{r.label}</span>
       {r.wide && <span className="mn-wide">{r.valueTxt}</span>}
-      {sub && <span className="lrow-s">{sub}</span>}
-      {note && <span className="lrow-s mn-rownote">{note}</span>}
+      {r.kind === 'bool' && (r.explain || r.why) && <span className="lrow-s">{r.explain || r.why}</span>}
     </span>
   )
   if (r.kind === 'bool' && r.can) {
@@ -144,16 +160,38 @@ function Section({ s }) {
   )
 }
 
-const LEFT = ['food', 'sleep', 'train', 'day', 'identity']
+/** The plan at a glance: one tile per part of it, life areas included, in the order of the
+    person's goals (mentor/home.js planTiles); a tap opens that part: its area's page, or the Gym. */
+export function PlanTiles({ tiles }) {
+  return (
+    <div className="mn-tiles">
+      {tiles.map(t => (
+        <button key={t.id} type="button" className="mn-tile" onClick={() => (t.to.v ? go(t.to.v) : nav(areaPath(t.to.area)))}>
+          <span className="mn-tilei"><Icon name={t.icon} /></span>
+          <b>{t.t}</b>
+          {t.lines.map(l => (
+            <span key={l.label || l.value} className={'mn-tilel' + (l.empty ? ' empty' : '')}>{l.label && <><span>{l.label}</span> </>}{l.value}</span>
+          ))}
+        </button>
+      ))}
+    </div>
+  )
+}
 
-/** plan = mentorHomeModel().plan */
-export default function PlanList({ plan }) {
+// The plan a person reads; the rest (identity, each area's values, the engine's own settings,
+// the layout) is folded under More on the Mentor page.
+export const CORE = ['food', 'sleep', 'train', 'day']
+const LEFT = ['food', 'sleep']
+
+/** plan = mentorHomeModel().plan; only = which section ids to show */
+export default function PlanList({ plan, only, note = true }) {
+  const list = plan.sections.filter(s => !only || only.includes(s.id))
   return (
     <>
-      <p className="pk-note">{plan.note}</p>
+      {note && <p className="pk-note">{plan.note}</p>}
       <div className="cols mn-cols">
-        <div>{plan.sections.filter(s => LEFT.includes(s.id)).map(s => <Section key={s.id} s={s} />)}</div>
-        <div>{plan.sections.filter(s => !LEFT.includes(s.id)).map(s => <Section key={s.id} s={s} />)}</div>
+        <div>{list.filter(s => LEFT.includes(s.id)).map(s => <Section key={s.id} s={s} />)}</div>
+        <div>{list.filter(s => !LEFT.includes(s.id)).map(s => <Section key={s.id} s={s} />)}</div>
       </div>
     </>
   )

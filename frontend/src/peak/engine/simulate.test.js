@@ -56,7 +56,7 @@ describe('simulate: the shape', () => {
   it('never throws: no definition is one blocking flag and a readiness of 0', () => {
     for (const bad of [null, undefined, {}, {sleep: {wake: 'x'}}, 7]) {
       const s = simulate(bad, OFFICE, null)
-      expect(s.flags).toEqual([{id: 'no-definition', level: 'block', path: '', text: 'There is no complete plan to rehearse yet.'}])
+      expect(s.flags).toEqual([{id: 'no-definition', level: 'block', path: '', text: 'There is no complete plan to forecast yet.'}])
       expect(s.readiness).toBe(0)
     }
     expect(() => simulate(cfg(OFFICE), null, 'x', {weeks: -3, from: 'soon', base: 4, loadOf: () => { throw new Error('x') }})).not.toThrow()

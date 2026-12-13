@@ -1,4 +1,4 @@
-// "Your plan" on Week: the prefilled rows, the one priority (edited in place), the one-tap confirm,
+// "Plan for the week" on Progress: the prefilled rows, the one priority (edited in place), the one-tap confirm,
 // and the proposals to move a training day. All of it is vWeekModel().plan and .props.
 import { useEffect, useRef } from 'react'
 import Icon from '../../Icon.jsx'
@@ -43,7 +43,7 @@ export function WeekPlan({ plan }) {
       className="wk-rows"
       title={(
         <span className="wk-h" ref={title} tabIndex={-1}>
-          Your plan{plan.ok && <span className="tag acc nocap">Set</span>}
+          Plan for the week{plan.ok && <span className="tag acc nocap">Set</span>}
         </span>
       )}
     >

@@ -414,7 +414,7 @@ function planRows(cur, next, nameOf) {
   const n = nums(), rows = []
   const row = (k, label, add, drop = 0) => { if (add.length || drop) rows.push({k, label, add, drop}) }
   const name = id => (nameOf && nameOf(id)) || nameOfEx(id) || `Exercise ${id}`
-  for (const [kind, label] of [['rules', 'His rules'], ['wont', 'What he won’t do']]) {
+  for (const [kind, label] of [['rules', 'Rules'], ['wont', 'What not to do']]) {
     row(kind, label,
       next[kind].filter(r => !linesIn(cur[kind], r.t)).map(r => cfill(r.t, n)),
       cur[kind].filter(r => !linesIn(next[kind], r.t)).length)
@@ -428,7 +428,7 @@ function planRows(cur, next, nameOf) {
   if (next.day.bed && next.day.bed !== cur.day.bed) d.push(`In bed ${clock(next.day.bed, 0).txt}`)
   if (next.day.trainAt && next.day.trainAt !== cur.day.trainAt) d.push(`Train at ${clock(next.day.trainAt, 0).txt}`)
   if (next.day.trainDays && String(next.day.trainDays) !== String(cur.day.trainDays)) d.push(`Training days: ${daysTxt(next.day.trainDays)}`)
-  row('day', 'His day', d)
+  row('day', 'The day', d)
   const goals = [], plans = []
   let gDrop = 0, pDrop = 0
   for (const a of LIFE) {

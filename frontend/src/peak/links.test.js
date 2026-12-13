@@ -3,7 +3,7 @@ import { state } from './core.js'
 import { runKey } from './run.js'
 import { threeWeeks, seed } from './testing/fixture.js'
 import {
-  LEVERS, OUTCOMES, PAIRS, LINK_CACHE, linkStats, linkTxt, linkStrength, linkRows, linkRowsModel, linkMapModel, drinkChainModel
+  LEVERS, OUTCOMES, PAIRS, LINK_CACHE, linkStats, linkTxt, linkStrength, linkRows, linkRowsModel, drinkChainModel
 } from './links.js'
 
 const key = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
@@ -191,19 +191,5 @@ describe('link models', () => {
       lv: 'sleep', oc: 'energy', lbl: '7+ hours of sleep', outcome: 'energy', txt: 'energy 4.0 vs 3.0 of 5',
       nA: 10, nB: 9, days: '10+9 days', strength: 'clear'
     }])
-  })
-
-  it('lays the map out on a ring with the keystone marked', () => {
-    const m = linkMapModel(stats(linkSeed('planted', 11)))
-    expect(m.viewBox).toBe('0 0 300 270')
-    expect(m.nodes).toHaveLength(12)
-    expect(m.nodes[0]).toEqual({ name: 'Sleep', x: 150, y: 37, r: 9, on: true, key: true, ty: 23 })
-    expect(m.nodes.filter(n => n.on).map(n => n.name)).toEqual(['Sleep', 'Energy', 'Mood', 'Daylight', 'Alcohol'])
-    expect(m.edges.map(e => [e.from, e.to, e.cls, e.width])).toEqual([
-      ['Sleep', 'Energy', 'clr', 4.5], ['Alcohol', 'Mood', 'erl', 2.7], ['Daylight', 'Mood', 'erl', 2.5]
-    ])
-    expect(m.edges[0].d).toBe('M150.0 37.0 Q202.1 36.5 207.5 50.4')
-    expect(m.label).toBe('Links found in your data: 7+ hours of sleep with energy; No drinks the night before with mood; Daylight with mood')
-    expect(linkMapModel(stats(linkSeed('noise', 2))).label).toBe('No links found yet')
   })
 })

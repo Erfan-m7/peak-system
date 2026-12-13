@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import Header from '../components/Header.jsx'
 import { Button, Section } from '../components/ui.jsx'
 import { InsRow } from '../components/peak/Shared.jsx'
-import SysNav from '../components/peak/system/SysNav.jsx'
 import KnowNav from '../components/peak/agents/KnowNav.jsx'
 import { Acc, Pts } from '../components/peak/agents/Acc.jsx'
 import { usePeak } from '../peak/store.js'
@@ -29,8 +28,7 @@ export default function Protocol() {
 
   return (
     <>
-      <Header title="The protocol" subtitle="Highest return first." />
-      <SysNav cur="protocol" />
+      <Header title="Why the plan looks this way" back={ROUTES.mentor} backLabel="Coach" />
       <KnowNav cur="protocol" />
       <p className="ag-fine">
         The guide’s habits, with their evidence. <Link to={ROUTES.playbook}>The playbook</Link> prices the same habits and

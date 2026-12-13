@@ -137,7 +137,7 @@ function simulate(def, ctx) {
   }
   // shots: the count, and nothing about how many land
   if (mine.shots > 0) {
-    outcomes.push({id: 'career.shots', label: 'Shots a week', value: mine.shots, unit: 'attempts'})
+    outcomes.push({id: 'career.shots', label: 'Outreach a week', value: mine.shots, unit: 'attempts'})
     outcomes.push({id: 'career.shotsYear', label: 'Attempts in a year at this rate', value: mine.shots * 52, unit: 'attempts',
       text: `${mine.shots} a week is ${mine.shots * 52} attempts in a year. Most will miss; nothing is assumed about how many land, and a no is counted like any other.`})
     if (weeks) series.shots = Array.from({length: weeks}, (_, i) => mine.shots * (i + 1))
@@ -253,14 +253,14 @@ function shotsRule(mine, logs, e) {
   if (last === 0 && before === 0 && n > 1) {
     const to = Math.max(1, Math.round(n / 2))
     return {
-      title: `${plural(to, 'shot')} a week, not ${n}`,
+      title: `Outreach ${to} a week, not ${n}`,
       why: `You logged no shots in the last 2 weeks against ${n} a week planned. One you send beats ${n} you plan. Only the count is looked at: a no would have counted.`,
       ops: [{path: 'areas.career.shots', to}],
     }
   }
   if (last >= n && before >= n && n < B.shots.hi) {
     return {
-      title: `${plural(n + 1, 'shot')} a week, not ${n}`,
+      title: `Outreach ${n + 1} a week, not ${n}`,
       why: `You logged ${last} and ${before} shots in the last two weeks against ${n} a week planned. One more a week keeps it a stretch. Only the count is looked at, never what came back.`,
       ops: [{path: 'areas.career.shots', to: n + 1}],
     }
@@ -308,6 +308,14 @@ const PLAYS = [
   },
 ]
 
+// what the goal step asks: the words after the goal's name where it has one ("The weekly note: write
+// up one thing" → "write up one thing"), else the goal as written
+function goalDo(goal) {
+  if (!goal) return 'time on your career goal'
+  const g = goal.slice(0, 120).replace(/[.\s]+$/, ''), i = g.search(/[:;]/)
+  return i > 0 && g.slice(i + 1).trim() ? g.slice(i + 1).trim() : g
+}
+
 registerArea({
   id: 'career',
   modelDefs: {
@@ -330,8 +338,8 @@ registerArea({
     goalDays: {label: 'Goal days', hint: 'days of the week, 0 = Sunday, at least one; the goal hours are split evenly over them', fmt: v => (Array.isArray(v) ? v.map(d => DAY_NAMES[d].slice(0, 3)).join(', ') : ''), check: v => dows(v, {min: 1})},
     reviewDay: {label: 'Weekly review day', hint: '0 (Sunday) to 6, or null for none', fmt: v => (v === null ? 'None' : DAY_NAMES[v]), check: v => dow(v, {none: true}), options: dayOptions({none: true})},
     shots: {
-      label: 'Shots a week', hint: '0 to 20 attempts a week (an application, a cold email, a pitch, asking); 0 plans none. Attempts are counted, never results',
-      fmt: v => (v ? `${plural(v, 'shot')} a week` : 'None'), check: v => num(v, B.shots, 'shots a week'),
+      label: 'Outreach', hint: '0 to 20 a week: a job application, a cold email, a pitch or a request to someone who can help each count as one; 0 plans none. Attempts are counted, never results',
+      fmt: v => (v ? `${v} a week` : 'None'), check: v => num(v, B.shots, 'shots a week'),
       why: 'A starting number for your pace. Most shots miss, which is why the count is what is tracked.',
     },
     courses: {
@@ -361,7 +369,7 @@ registerArea({
       if (m > 0) out.push({id: `course${i + 1}`, kind: 'read', t: c.name, at: null, minutes: m})
     })
     const shots = isOn(def, 'career') ? shotsOn(def, mine.shots, dowN) : 0
-    if (shots > 0) out.push({id: 'shot', kind: 'step', t: 'Take a shot', at: null, minutes: shots * B.shotMinutes})
+    if (shots > 0) out.push({id: 'shot', kind: 'step', t: 'Send an application', at: null, minutes: shots * B.shotMinutes})
     return out
   },
   steps(def, day, ctx) {
@@ -374,7 +382,7 @@ registerArea({
       out.push({id: 'career-stop', at: w.end, label: 'Stop work', do: 'Write tomorrow’s first task, close everything, and stop.', why: 'Hours that run over come out of the rest of the day. Tick it when you stop on time; your check-in keeps the count.'})
     }
     if (wd.length ? d === first : d === 1) {
-      out.push({id: 'career-week', at: w ? shift(w.start, 5) : shift(wake, 45), label: 'Set the week’s priority', do: 'On the Week page, name the one result that would make this week count. Your focus block then works on it.', why: 'One priority at a time. Added by the engine, not from your guide.'})
+      out.push({id: 'career-week', at: w ? shift(w.start, 5) : shift(wake, 45), label: 'Set the week’s priority', do: 'On Progress, This week, name the one result that would make this week count. Your focus block then works on it.', why: 'One priority at a time. Added by the engine, not from your guide.'})
     }
     if (mine.reviewDay === d) {
       const month = nthOf(day) === 1 ? ' First review of the month: also update your satisfaction, 1 to 5, on the Career page.' : ''
@@ -383,13 +391,15 @@ registerArea({
     const shots = shotsOn(def, mine.shots, d)
     if (shots > 0) {
       out.push({
-        id: 'career-shot', at: w ? shift(w.start, 150) : afterWake(def, day, ctx, 240), label: shots === 1 ? 'Take a shot' : `Take ${shots} shots`,
+        id: 'career-shot', at: w ? shift(w.start, 150) : afterWake(def, day, ctx, 240), label: shots === 1 ? 'Reach out to one person' : `Reach out to ${shots} people`,
         do: `${shots === 1 ? 'One' : shots} today: an application, a cold email, a pitch, or asking. Keep it short and send it. A no still counts.`,
         why: 'Attempts that cost little and occasionally pay a great deal. Most miss, which is why the count is tracked and never the result.',
       })
     }
     const g = shareOn(mine.goalHours * 60, mine.goalDays, d)
-    if (g > 0) out.push({id: 'career-goal', at: spare, label: 'Goal hours', do: `${mTxt(g)} on your goal${K.goal ? ': ' + K.goal.slice(0, 120).replace(/[.\s]+$/, '') : ''}.`, why: 'Planned hours on the goal you set. The engine counts them; it does not promise where they lead.'})
+    // named after the goal itself where the person gave one ("The weekly note"), not "your goal"
+    const gName = K.goal ? K.goal.split(/[:.;,(]/)[0].trim().slice(0, 40) : ''
+    if (g > 0) out.push({id: 'career-goal', at: spare, label: gName || 'Career goal', do: `${mTxt(g)}: ${goalDo(K.goal)}.`, why: 'Planned hours on the goal you set. The engine counts them; it does not promise where they lead.'})
     acceptedCourses(def).slice(0, 2).forEach((c, i) => {
       const m = courseMinutes(c, d)
       if (m > 0) out.push({id: `career-course${i + 1}`, at: spare, label: c.name.slice(0, 40), do: `${mTxt(m)} of coursework today.`, why: `${hTxt(c.hoursPerWeek)} a week for ${plural(c.weeks, 'week')}, as you planned it. The engine keeps the time; it promises nothing about the result.`})
@@ -398,7 +408,7 @@ registerArea({
   },
   fields: ['prio', 'workend', 'shots'],
   fieldDefs: {
-    shots: {t: 'Shots taken', step: 1, unit: 'shot'},
+    shots: {t: 'Outreach', step: 1, unit: 'outreach'},
     prio: {t: 'This week’s priority', o: [[0, 'Not touched'], [1, 'Moved'], [2, 'Done']]},
     workend: {t: 'Stopped work', o: [[3, 'On time'], [2, 'Under 1 h over'], [1, '1 to 2 h over'], [0, 'Over 2 h over']]},
   },
@@ -409,7 +419,7 @@ registerArea({
   // lead measures: what the person controls today. A day counts when a shot was taken (the week's
   // count against areas.career.shots is review's and simulate's); not offered when none are planned
   kpis: [
-    {id: 'career-shots', t: 'Shot taken', unit: 'shot', from: {field: 'shots'}, target: def => (read(def).shots > 0 ? 1 : null)},
+    {id: 'career-shots', t: 'Outreach done', unit: '', from: {field: 'shots'}, target: def => (read(def).shots > 0 ? 1 : null)},
     {id: 'career-stop', t: 'Stopped work on time', unit: '', from: {field: 'workend'}, target: def => (workDays(def).length ? 3 : null)},
   ],
   simulate,

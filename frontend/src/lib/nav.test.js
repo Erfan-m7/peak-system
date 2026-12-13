@@ -8,20 +8,22 @@ beforeEach(() => { navigate.mockClear(); setNav(navigate); takeArrive(); delete 
 describe('ROUTES', () => {
   it('puts every page under one of the three tabs', () => {
     expect(ROUTES).toEqual({
-      today: '/today',
-      mentor: '/mentor', profile: '/mentor/profile', week: '/mentor/week',
-      system: '/system', you: '/system',
-      gym: '/system/gym', workout: '/system/gym/workout',
-      areas: '/system/areas', playbook: '/system/playbook', simulate: '/system/simulate', character: '/system/character',
-      protocol: '/system/know', know: '/system/know/claims', verdicts: '/system/know/claims',
+      home: '/home', today: '/today', areas: '/domains', life: '/life', protocols: '/protocols',
+      gym: '/gym', workout: '/gym/workout',
+      mentor: '/coach', profile: '/coach/answers', playbook: '/coach/ideas', character: '/coach/identity',
+      protocol: '/coach/evidence', know: '/coach/evidence/claims', verdicts: '/coach/evidence/claims',
+      plan: '/coach/plan', simulate: '/coach/forecast',
+      week: '/progress', system: '/progress/overall', you: '/progress/overall',
       settings: '/settings',
     })
   })
-  it('redirects every path from before the three tabs', () => {
-    expect(REDIRECTS).toEqual({
-      '/week': '/mentor/week', '/gym': '/system/gym', '/gym/workout': '/system/gym/workout',
-      '/know': '/system/know', '/know/claims': '/system/know/claims',
-    })
+  it('redirects every path from before to a live page', () => {
+    expect(REDIRECTS['/system/gym']).toBe('/gym')
+    expect(REDIRECTS['/mentor/week']).toBe('/progress')
+    expect(REDIRECTS['/plan']).toBe('/coach')
+    expect(REDIRECTS['/plan/areas']).toBe('/domains')
+    expect(REDIRECTS['/forecast']).toBe('/coach/forecast')
+    expect(REDIRECTS['/system/progress']).toBe('/progress/overall')
     const live = Object.values(ROUTES)
     for (const [from, to] of Object.entries(REDIRECTS)) {
       expect(live).toContain(to)
@@ -36,39 +38,44 @@ describe('ROUTES', () => {
 
 describe('routeId', () => {
   it('maps every route to the view id the engine expects', () => {
+    expect(routeId('/home')).toBe('home')
     expect(routeId('/today')).toBe('today')
-    expect(routeId('/mentor')).toBe('mentor')
-    expect(routeId('/mentor/profile')).toBe('mentor')
-    expect(routeId('/mentor/week')).toBe('week')
-    expect(routeId('/system')).toBe('system')
-    expect(routeId('/system/gym')).toBe('gym')
-    expect(routeId('/system/gym/workout')).toBe('gym')
-    expect(routeId('/system/simulate')).toBe('simulate')
-    expect(routeId('/system/character')).toBe('character')
-    expect(routeId('/system/areas')).toBe('areas')
-    expect(routeId('/system/know')).toBe('protocol')
-    expect(routeId('/system/know/claims')).toBe('verdicts')
+    expect(routeId('/coach')).toBe('mentor')
+    expect(routeId('/coach/answers')).toBe('mentor')
+    expect(routeId('/coach/plan')).toBe('plan')
+    expect(routeId('/progress')).toBe('week')
+    expect(routeId('/progress/overall')).toBe('system')
+    expect(routeId('/gym')).toBe('gym')
+    expect(routeId('/gym/workout')).toBe('gym')
+    expect(routeId('/coach/forecast')).toBe('simulate')
+    expect(routeId('/coach/identity')).toBe('character')
+    expect(routeId('/domains')).toBe('areas')
+    expect(routeId('/coach/evidence')).toBe('protocol')
+    expect(routeId('/coach/evidence/claims')).toBe('verdicts')
     expect(routeId('/settings')).toBe('settings')
   })
   it('gives an old path the id of the page it redirects to', () => {
     expect(routeId('/week')).toBe('week')
-    expect(routeId('/gym')).toBe('gym')
-    expect(routeId('/gym/workout')).toBe('gym')
+    expect(routeId('/mentor/week')).toBe('week')
+    expect(routeId('/plan/gym')).toBe('gym')
+    expect(routeId('/system/gym/workout')).toBe('gym')
     expect(routeId('/know')).toBe('protocol')
-    expect(routeId('/know/claims')).toBe('verdicts')
+    expect(routeId('/system/know/claims')).toBe('verdicts')
+    expect(routeId('/system/progress')).toBe('system')
+    expect(routeId('/forecast')).toBe('simulate')
   })
   it('gives the area id for an area page', () => {
     expect(routeId('/area/sleep')).toBe('sleep')
     expect(routeId('/area/limits/')).toBe('limits')
   })
-  it('falls back to today', () => {
-    expect(routeId('/')).toBe('today')
-    expect(routeId('/nope')).toBe('today')
-    expect(routeId('/system/nope')).toBe('today')
-    expect(routeId(undefined)).toBe('today')
+  it('falls back to home', () => {
+    expect(routeId('/')).toBe('home')
+    expect(routeId('/nope')).toBe('home')
+    expect(routeId('/coach/nope')).toBe('home')
+    expect(routeId(undefined)).toBe('home')
   })
   it('round-trips every route the table knows', () => {
-    // the workout and the profile page share the id of the page above them
+    // the workout and the answers page share the id of the page above them
     const shared = [ROUTES.workout, ROUTES.profile]
     for (const path of Object.values(ROUTES)) {
       if (!shared.includes(path)) expect(ROUTES[routeId(path)]).toBe(path)
@@ -78,61 +85,58 @@ describe('routeId', () => {
 
 describe('tabOf', () => {
   it('knows the tab of every route', () => {
-    expect(tabOf('/today')).toBe('today')
-    for (const p of ['/mentor', '/mentor/profile', '/mentor/week', '/mentor/']) expect(tabOf(p)).toBe('mentor')
-    for (const p of ['/system', '/system/gym', '/system/gym/workout', '/system/areas', '/system/simulate', '/system/character', '/system/know', '/system/know/claims', '/area/sleep']) {
-      expect(tabOf(p)).toBe('system')
-    }
+    for (const p of ['/home', '/today', '/domains', '/gym', '/gym/workout', '/area/sleep', '/life', '/protocols']) expect(tabOf(p)).toBe('home')
+    for (const p of ['/coach', '/coach/answers', '/coach/ideas', '/coach/identity', '/coach/evidence', '/coach/evidence/claims', '/coach/plan', '/coach/forecast', '/coach/']) expect(tabOf(p)).toBe('mentor')
+    for (const p of ['/progress', '/progress/overall']) expect(tabOf(p)).toBe('progress')
   })
   it('gives Settings and unknown paths no tab', () => {
     expect(tabOf('/settings')).toBe(null)
-    expect(tabOf('/mentors')).toBe(null)
-    expect(tabOf('/systematic')).toBe(null)
+    expect(tabOf('/coaches')).toBe(null)
+    expect(tabOf('/progression')).toBe(null)
     expect(tabOf('/nope')).toBe(null)
   })
   it('puts an old path on the tab it redirects to', () => {
-    expect(tabOf('/week')).toBe('mentor')
-    expect(tabOf('/gym')).toBe('system')
-    expect(tabOf('/gym/workout')).toBe('system')
-    expect(tabOf('/know/claims')).toBe('system')
+    expect(tabOf('/week')).toBe('progress')
+    expect(tabOf('/mentor/week')).toBe('progress')
+    expect(tabOf('/plan/gym')).toBe('home')
+    expect(tabOf('/system/gym/workout')).toBe('home')
+    expect(tabOf('/know/claims')).toBe('mentor')
+    expect(tabOf('/forecast')).toBe('mentor')
+    expect(tabOf('/plan')).toBe('mentor')
   })
-  it('an empty path is Today', () => {
-    expect(tabOf('')).toBe('today')
-    expect(tabOf('/')).toBe('today')
+  it('an empty path is Home', () => {
+    expect(tabOf('')).toBe('home')
+    expect(tabOf('/')).toBe('home')
   })
 })
 
 describe('onWorkout', () => {
   it('is true on the guided workout only', () => {
-    expect(onWorkout('/system/gym/workout')).toBe(true)
-    expect(onWorkout('/system/gym/workout/')).toBe(true)
-    expect(onWorkout('/system/gym')).toBe(false)
+    expect(onWorkout('/gym/workout')).toBe(true)
+    expect(onWorkout('/gym/workout/')).toBe(true)
+    expect(onWorkout('/gym')).toBe(false)
     expect(onWorkout('/today')).toBe(false)
   })
 })
 
 describe('go', () => {
-  it('opens a legacy view by id', () => {
+  it('opens a view by id', () => {
     go('verdicts')
-    expect(navigate).toHaveBeenCalledWith('/system/know/claims')
+    expect(navigate).toHaveBeenCalledWith('/coach/evidence/claims')
     go('you')
-    expect(navigate).toHaveBeenLastCalledWith('/system')
+    expect(navigate).toHaveBeenLastCalledWith('/progress/overall')
     go('week')
-    expect(navigate).toHaveBeenLastCalledWith('/mentor/week')
+    expect(navigate).toHaveBeenLastCalledWith('/progress')
     go('gym')
-    expect(navigate).toHaveBeenLastCalledWith('/system/gym')
+    expect(navigate).toHaveBeenLastCalledWith('/gym')
     go('protocol')
-    expect(navigate).toHaveBeenLastCalledWith('/system/know')
-    go('know')
-    expect(navigate).toHaveBeenLastCalledWith('/system/know/claims')
-  })
-  it('opens the new pages by id', () => {
+    expect(navigate).toHaveBeenLastCalledWith('/coach/evidence')
     go('mentor')
-    expect(navigate).toHaveBeenLastCalledWith('/mentor')
+    expect(navigate).toHaveBeenLastCalledWith('/coach')
     go('profile')
-    expect(navigate).toHaveBeenLastCalledWith('/mentor/profile')
+    expect(navigate).toHaveBeenLastCalledWith('/coach/answers')
     go('workout')
-    expect(navigate).toHaveBeenLastCalledWith('/system/gym/workout')
+    expect(navigate).toHaveBeenLastCalledWith('/gym/workout')
   })
   it('treats any other id as an area', () => {
     go('sleep')
@@ -145,13 +149,13 @@ describe('go', () => {
   })
   it('sends lift, lift-log and program targets to the gym', () => {
     go('train', 'k-squat')
-    expect(navigate).toHaveBeenLastCalledWith('/system/gym')
+    expect(navigate).toHaveBeenLastCalledWith('/gym')
     expect(ui.liftEdit).toBe(true)
     expect(takeArrive()).toBe('k-squat')
     go('train', 'lifts')
-    expect(navigate).toHaveBeenLastCalledWith('/system/gym')
+    expect(navigate).toHaveBeenLastCalledWith('/gym')
     go('train', 'program')
-    expect(navigate).toHaveBeenLastCalledWith('/system/gym')
+    expect(navigate).toHaveBeenLastCalledWith('/gym')
     go('train', 'steps')
     expect(navigate).toHaveBeenLastCalledWith('/area/train')
   })

@@ -129,7 +129,7 @@ describe('tune: it stops', () => {
     for (const bad of [null, {}, {sleep: {}}]) {
       const t = tune(bad, OFFICE, null, OPTS)
       expect(t.rounds).toBe(0)
-      expect(t.blocked).toEqual([{id: 'no-definition', path: '', text: 'There is no complete plan to rehearse yet.'}])
+      expect(t.blocked).toEqual([{id: 'no-definition', path: '', text: 'There is no complete plan to forecast yet.'}])
     }
   })
   it('what it cannot fix keeps its block, and says which', () => {
@@ -145,7 +145,7 @@ describe('rehearse: the command', () => {
   const begin = (who = {}) => { seed(threeWeeks()); setPerson({...PERSON, ...who}); return draft() }
   it('with no draft, or a stale one, it says so and changes nothing', () => {
     seed(threeWeeks())
-    expect(rehearse()).toEqual({error: 'There is no plan to rehearse. Build one first.'})
+    expect(rehearse()).toEqual({error: 'There is no plan to forecast. Build one first.'})
     begin()
     setPerson({body: {kg: 71}})
     expect(rehearse()).toEqual({error: 'Your answers changed since this plan was built. Build it again first.'})
@@ -187,7 +187,7 @@ describe('rehearse: the command', () => {
     const r = rehearse({now: NOW})
     expect(r.canStart).toBe(false)
     expect(r.blocked.map(b => b.id)).toContain('night-cut')
-    expect(r.why).toMatch(/^Rehearsal found something that has to be fixed first: /)
+    expect(r.why).toMatch(/^The forecast found something that has to be fixed first: /)
     expect(goLiveBlock()).toBe(r.why)
     expect(goLive()).toEqual({error: r.why})
     expect(engineStatus()).toBe('rehearsal')
@@ -336,7 +336,7 @@ describe('rehearsalModel', () => {
     rehearse({now: NOW})
     const m = rehearsalModel('draft')
     expect(m.canStart).toBe(false)
-    expect(m.blocked).toMatch(/^Rehearsal found something that has to be fixed first: /)
+    expect(m.blocked).toMatch(/^The forecast found something that has to be fixed first: /)
     expect(m.flags.block.find(f => f.id === 'night-cut')).toMatchObject({area: 'sleep', areaT: 'Sleep', path: 'sleep.bed', label: 'Bed'})
     expect(m.readiness).toMatchObject({c: 'a', txt: 'Not ready'})
     expect(m.readiness.score).toBeLessThanOrEqual(40)
@@ -353,7 +353,7 @@ describe('rehearsalModel', () => {
 describe('simulateChange', () => {
   it('needs a live definition and a change', () => {
     seed(threeWeeks())
-    expect(simulateChange({ops: [{path: 'food.kcal', to: 2100}]})).toEqual({error: 'No plan is running yet. Start one from the Mentor first.'})
+    expect(simulateChange({ops: [{path: 'food.kcal', to: 2100}]})).toEqual({error: 'No plan is running yet. Start one from the Plan tab first.'})
     startEngine()
     expect(simulateChange('nope')).toEqual({error: 'That change is not in the history.'})
     expect(simulateChange({ops: []})).toEqual({error: 'A change needs at least one value to set.'})

@@ -52,17 +52,17 @@ describe('the Mentor’s home, by status', () => {
     seed(threeWeeks())
     setPerson({body: {age: 22, sex: 'm', cm: 180, kg: 70}, objectives: ['lean'], training: {daysPerWeek: 3}, areas: {direction: {mission: 'Build tools people rely on'}}})
     draft()
-    expect(mentorHomeModel().state).toMatchObject({line: 'A plan is built and not rehearsed yet.', rehearsal: true, readiness: null})
+    expect(mentorHomeModel().state).toMatchObject({line: 'A plan is built and not forecast yet.', rehearsal: true, readiness: null})
     rehearse()
     const m = mentorHomeModel()
-    expect(m.state).toMatchObject({line: 'Rehearsing. Readiness 97 of 100.', sub: 'Read the rehearsal, then start it there.', readiness: 97})
-    expect(m.mission).toEqual({text: 'Build tools people rely on', set: true, where: 'answers', prompt: expect.any(String)})
+    expect(m.state).toMatchObject({line: 'Previewing. Readiness 97 of 100.', sub: 'Read the forecast, then start it there.', readiness: 97})
+    expect(m.mission).toEqual({text: 'Build tools people rely on', set: true, where: 'answers', prompt: expect.any(String), goals: 'Get lean.'})
     expect(m.first).toBeNull()
     expect(m.learned.lines[0]).toBe('The engine knows you from 21 days.')
     expect(m.plan).toMatchObject({which: 'draft', live: false})
     expect(m.plan.sections.flatMap(s => s.rows.concat((s.groups || []).flatMap(g => g.rows))).some(r => r.can)).toBe(false)
     setPerson({body: {kg: 71}})
-    expect(mentorHomeModel().state).toMatchObject({line: 'Rehearsing. Your answers changed since this plan was built.', sub: 'Build it again from your profile.', stale: true})
+    expect(mentorHomeModel().state).toMatchObject({line: 'Previewing. Your answers changed since this plan was built.', sub: 'Build it again from your profile.', stale: true})
   })
   it('running: since when, what it has learned, the plan by section with how each value is edited', () => {
     startEngine({areas: {direction: {mission: 'M'}}})
@@ -73,8 +73,8 @@ describe('the Mentor’s home, by status', () => {
     const p = mentorHomeModel().plan
     expect(p.sections.map(s => s.id)).toEqual(['food', 'sleep', 'train', 'day', 'identity', 'areas', 'policy', 'layout'])
     const rows = Object.fromEntries(p.sections.flatMap(s => s.rows.concat((s.groups || []).flatMap(g => g.rows.concat(g.onRow)))).map(r => [r.path, r]))
-    // every value of the schema is there, once
-    expect(Object.keys(rows).sort()).toEqual(Object.keys(PATHS).filter(path => !/^areas\.(sleep|train|fuel|focus|mood|people|limits)\.on$/.test(path)).sort())
+    // every value of the schema is there, once (but the page order of the old System tab)
+    expect(Object.keys(rows).sort()).toEqual(Object.keys(PATHS).filter(path => !/^areas\.(sleep|train|fuel|focus|mood|people|limits)\.on$/.test(path) && path !== 'layout.nav').sort())
     const kinds = path => [rows[path].kind, rows[path].can]
     expect(kinds('food.kcal')).toEqual(['number', true])
     expect(kinds('sleep.bed')).toEqual(['time', true])
@@ -94,7 +94,7 @@ describe('the Mentor’s home, by status', () => {
     // objects and lists with an editor on another page link to it
     expect(rows['train.program']).toMatchObject({kind: 'link', can: false, link: {v: 'gym', t: 'Gym', label: 'Change it on Gym'}})
     expect(rows['identity.rules'].link).toMatchObject({v: 'character', to: 'c-rule'})
-    expect(rows['identity.season'].link).toMatchObject({v: 'system', t: 'Overview'})
+    expect(rows['identity.season'].link).toMatchObject({v: 'system', t: 'Progress'})
     // and the ones whose path declares a form are edited here, with it
     for (const path of ['train.cardio', 'day.focus', 'day.read', 'areas.direction.goals', 'areas.direction.paths', 'areas.career.courses', 'areas.ai.tasks', 'areas.health.routines', 'areas.home.tasks', 'areas.home.admin', 'areas.comms.rehearse']) {
       expect(rows[path], path).toMatchObject({kind: 'form', can: true, link: null})
@@ -233,5 +233,26 @@ describe('editing the plan from the page', () => {
     const m = mentorHomeModel().history
     expect(m.first).toHaveLength(5)                                             // the rest is folded
     expect(m.rest.length).toBe(m.rows.length - 5)
+  })
+})
+
+describe('planTiles: the whole plan, the person’s goals first', () => {
+  it('a career goal puts Career, Learning and Direction first, with their key values', async () => {
+    const { startEngine } = await import('../testing/fixture.js')
+    const { edit } = await import('../engine/commands.js')
+    const { mentorHomeModel } = await import('./home.js')
+    startEngine({trainingDays: 3, objectives: ['career', 'mind', 'lean']})
+    for (const a of ['career', 'learning', 'direction']) edit(`areas.${a}.on`, true)
+    edit('areas.career.shots', 2)
+    const t = mentorHomeModel().tiles
+    expect(t.slice(0, 3).map(x => x.id)).toEqual(['area-career', 'area-learning', 'area-direction'])
+    expect(t.find(x => x.id === 'area-career').lines[0]).toMatchObject({label: expect.stringMatching(/outreach/i)})
+    expect(t.map(x => x.id)).toEqual(expect.arrayContaining(['day', 'sleep', 'food', 'train']))
+  })
+  it('a lean goal puts Food and Training first', async () => {
+    const { startEngine } = await import('../testing/fixture.js')
+    const { mentorHomeModel } = await import('./home.js')
+    startEngine({trainingDays: 3, objectives: ['lean']})
+    expect(mentorHomeModel().tiles.slice(0, 2).map(x => x.id)).toEqual(['food', 'train'])
   })
 })

@@ -80,7 +80,7 @@ describe('vWeekModel', () => {
     const m = vWeekModel()
     expect(m).toMatchObject({ setup: true, k: K, mk: K, ks: WEEK })
     expect(m.head).toEqual({
-      title: 'This week', sub: 'Week 4 · last 7 days', c: 22, t: 75,
+      title: 'Progress', sub: 'Week 4 · last 7 days', c: 22, t: 75,
       ring: { p: 22 / 75, c: 'p' }, aria: '22 of 75 steps done in the last 7 days'
     })
     expect(m.grid.days.map(d => d.today)).toEqual([false, false, false, false, false, false, true])

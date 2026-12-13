@@ -261,11 +261,11 @@ describe('mergePlan', () => {
     expect(pv.replace).toBe(false)
     expect(pv.nothing).toBe(false)
     expect(pv.rows).toEqual([
-      { k: 'rules', label: 'His rules', add: ['Read 20 pages a day.'], drop: 0 },
-      { k: 'wont', label: 'What he won’t do', add: ['No caffeine after noon.'], drop: 0 },
+      { k: 'rules', label: 'Rules', add: ['Read 20 pages a day.'], drop: 0 },
+      { k: 'wont', label: 'What not to do', add: ['No caffeine after noon.'], drop: 0 },
       { k: 'areas', label: 'Areas', add: ['Training', 'Food', 'People'], drop: 0 },
       { k: 'who', label: 'Who you’re becoming', add: ['Sleeps on schedule. Trains like it matters.'], drop: 0 },
-      { k: 'day', label: 'His day', add: ['Wake up 6:30 am', 'In bed 10:45 pm', 'Train at 6:00 pm', 'Training days: Tue, Thu, Sat'], drop: 0 },
+      { k: 'day', label: 'The day', add: ['Wake up 6:30 am', 'In bed 10:45 pm', 'Train at 6:00 pm', 'Training days: Tue, Thu, Sat'], drop: 0 },
       { k: 'goals', label: 'Goals', add: ['Sleep: Average 7.5 hours a night', 'Training: Lift 3 times a week'], drop: 0 },
       { k: 'plans', label: 'If-then plans', add: ['Sleep: If it is 22:30, then the phone goes in the hallway', 'Food: If I skip breakfast, then I have a shake at ten'], drop: 0 },
       { k: 'season', label: 'Season', add: ['Winter base · Squat 100 · Sleep by eleven'], drop: 0 },
@@ -383,7 +383,7 @@ describe('mergePlan', () => {
     const logs = JSON.stringify([state.log, state.w, state.sleep, state.lifts, state.profile.kg, state.profile.cm])
     const pv = previewPlanMerge(b, { replace: true })
     expect(pv.replace).toBe(true)
-    expect(pv.rows.find(r => r.k === 'rules')).toEqual({ k: 'rules', label: 'His rules', add: ['Same wake time every day.', 'Read 20 pages a day.'], drop: 1 })
+    expect(pv.rows.find(r => r.k === 'rules')).toEqual({ k: 'rules', label: 'Rules', add: ['Same wake time every day.', 'Read 20 pages a day.'], drop: 1 })
     expect(pv.rows.find(r => r.k === 'areas')).toMatchObject({ add: ['Training', 'Food', 'People'], drop: 1 })
     expect(pv.rows.find(r => r.k === 'goals')).toMatchObject({ add: ['Sleep: Average 7.5 hours a night', 'Training: Lift 3 times a week'], drop: 1 })
     expect(pv.rows.find(r => r.k === 'picksA')).toMatchObject({ drop: 1 })
@@ -422,7 +422,7 @@ describe('mergePlan', () => {
     expect(state.gym.workouts).toHaveLength(1)
     // a thin plan merged (not replaced) into a full one only adds its rule
     seed(full())
-    expect(mergePlan(thin).rows).toEqual([{ k: 'rules', label: 'His rules', add: ['One rule.'], drop: 0 }])
+    expect(mergePlan(thin).rows).toEqual([{ k: 'rules', label: 'Rules', add: ['One rule.'], drop: 0 }])
   })
 })
 

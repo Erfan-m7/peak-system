@@ -19,7 +19,7 @@
 // the caller decides what to show.
 import { state, save } from '../store.js'
 import { key } from '../util.js'
-import { normProfile, profileMissing, profileDefaults, profileFromState, PROFILE_REQUIRED, cleanText, ENGINE_BOUNDS } from './person.js'
+import { normProfile, profileMissing, profileDefaults, profileFromState, PROFILE_REQUIRED, cleanText, ENGINE_BOUNDS, normLife, normLifeLog } from './person.js'
 import { PATHS, CONFIG_GROUPS, getPath, checkChanges, diffPaths, restorePaths, buildConfig, normConfig } from './config.js'
 import { area } from './areas/index.js'
 import { project } from './project.js'
@@ -30,9 +30,9 @@ const isObj = x => !!x && typeof x === 'object' && !Array.isArray(x)
 const clone = v => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)))
 const SOURCES = ['planner', 'mentor', 'review', 'you']
 export const SOURCE_T = {planner: 'The planner', mentor: 'Your mentor', review: 'Weekly review', you: 'You'}
-export const STATUS_T = {default: 'Not started', rehearsal: 'Rehearsing', live: 'Running'}
+export const STATUS_T = {default: 'Not started', rehearsal: 'Previewing', live: 'Running'}
 
-const NOT_LIVE = 'No plan is running yet. Start one from the Mentor first.'
+const NOT_LIVE = 'No plan is running yet. Start one from the Plan tab first.'
 
 // state.engine, whatever state it is in (an older test or a hand-edited state may lack it)
 function eng() {
@@ -159,6 +159,40 @@ export function setPerson(patch) {
   return {ok: true, person: next, missing}
 }
 
+/** Replace how the person lives now (person.life: the habit answers the life graph reads). Only
+    the graph uses them, so a live plan is left as it is. → {ok: true, life} */
+export function setLife(life, {now = new Date()} = {}) {
+  const E = eng(), base = Object.assign({}, E.person || profileDefaults())
+  const before = JSON.stringify(normLife(base.life))
+  delete base.life
+  const next = normProfile(Object.assign(base, {life}))
+  // a dated entry for the day, so Progress can show how the way you live changed
+  if (JSON.stringify(next.life || {}) !== before) {
+    next.lifeLog = normLifeLog((next.lifeLog || []).concat({d: key(now), life: next.life || {}}))
+  }
+  E.person = next
+  save()
+  return {ok: true, life: E.person.life || {}}
+}
+
+/** Set the goal the life map is set around (a node id from GOAL_IDS), or clear it (''). */
+export function setMapGoal(id) {
+  const E = eng(), base = Object.assign({}, E.person || profileDefaults())
+  delete base.mapGoal
+  E.person = normProfile(id ? Object.assign(base, {mapGoal: id}) : base)
+  save()
+  return {ok: true}
+}
+
+/** Replace the protocols being run (person.protocols, peak/habit.js). → {ok, protocols} */
+export function setProtocols(list) {
+  const E = eng(), base = Object.assign({}, E.person || profileDefaults())
+  delete base.protocols; delete base.build
+  E.person = normProfile(Object.assign(base, {protocols: Array.isArray(list) ? list : []}))
+  save()
+  return {ok: true, protocols: E.person.protocols || []}
+}
+
 /* ---------- plan and rehearse ---------- */
 
 /** Build a definition from the person and hold it as the draft: {config, sim: null, tuning: [],
@@ -221,7 +255,7 @@ export function draftFromApp({now = new Date()} = {}) {
     definition replaces the draft's (it is checked like any other). → {ok} | {error} */
 export function setDraftSim(sim, tuning, readiness, {config: tuned} = {}) {
   const E = eng()
-  if (!isObj(E.draft)) return {error: 'There is no draft to rehearse.'}
+  if (!isObj(E.draft)) return {error: 'There is no draft to forecast.'}
   if (tuned !== undefined) {
     const cfg = normConfig(tuned, E.person)
     if (!cfg) return {error: 'That definition cannot be used for this person.'}
@@ -244,7 +278,7 @@ export function goLiveBlock() {
   if (!d) return 'A few answers are missing before this plan can start.'
   if (d.stale) return 'Your answers changed since this plan was built. Build it again first.'
   const blocks = blockFlags(d.sim)
-  if (blocks.length) return `Rehearsal found something that has to be fixed first: ${String(blocks[0].text || 'see the rehearsal').replace(/\.$/, '')}.`
+  if (blocks.length) return `The forecast found something that has to be fixed first: ${String(blocks[0].text || 'see the forecast').replace(/\.$/, '')}.`
   return ''
 }
 

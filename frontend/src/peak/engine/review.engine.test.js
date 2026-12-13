@@ -156,7 +156,7 @@ describe('review: the command', () => {
   it('with nothing live it learns and says so', () => {
     seed(threeWeeks())
     const r = review({now: NOW})
-    expect(r).toMatchObject({ok: false, text: 'No plan is running yet. Start one from the Mentor first.', filed: [], proposals: []})
+    expect(r).toMatchObject({ok: false, text: 'No plan is running yet. Start one from the Plan tab first.', filed: [], proposals: []})
     expect(state.engine.model.n).toBe(21)
   })
   it('learns, measures the drift, files what the rules found with its before and after, and records the run', () => {
@@ -176,7 +176,7 @@ describe('review: the command', () => {
       expect(Array.isArray(c.sim.after.moved)).toBe(true)
     }
     expect(state.engine.runs[state.engine.runs.length - 1]).toMatchObject({kind: 'review', weeks: 12, readiness: r.readiness})
-    expect(r.text).toMatch(/^Last week ran off the rehearsal on .*weight change.*\. (One change|\d changes) proposed from your own logs\. Nothing changes until you accept it\./)
+    expect(r.text).toMatch(/^Last week ran off the forecast on .*weight change.*\. (One change|\d changes) proposed from your own logs\. Nothing changes until you accept it\./)
     // nothing was applied
     expect(config().food.kcal).toBe(buildConfig(prof(), {now: BUILT}).food.kcal)
   })
@@ -233,7 +233,7 @@ describe('reviewModel', () => {
     const m = reviewModel({now: NOW})
     expect(m.live).toBe(true)
     expect(m.drift.map(r => r.id)).toEqual(['kept', 'weight', 'sleep', 'sessions'])
-    expect(m.summary).toMatch(/^Off the rehearsal on .*weight change/)
+    expect(m.summary).toMatch(/^Off the forecast on .*weight change/)
     expect(m.trade).toEqual({state: 'none', text: '', signals: []})
     expect([m.proposals, m.last]).toEqual([[], null])
     expect(state.engine.changes.length).toBe(before)

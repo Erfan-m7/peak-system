@@ -1,14 +1,14 @@
 /* System overview: the whole picture from his own last 7 days.
    Scores are simple, stated rules (shown under "How scores work"), never wearable estimates. */
 import {
-  state, ui, save, touch, toast, L, TIME, SLOTS, FIELDS, AREA, key, addDays, fromKey, monday, nice, sum, avg, plural, esc,
+  state, ui, save, touch, toast, L, TIME, SLOTS, FIELDS, AREA, key, addDays, fromKey, monday, nice, sum, avg, plural,
   days, slept, hm, nums, fill, fmtTime, liftHist, score, engineLive
 } from './core.js'
 import { dMin, toMin } from './char.js'
 import { runKey } from './run.js'
 import { edit } from './engine/commands.js'
 import { EXP, EXP_STATUS, expActive, expEnd, expResult, expDiffTxt } from './exp.js'
-import { LEVERS, OUTCOMES, linkStats, linkMapModel, linkRowsModel } from './links.js'
+import { linkStats, linkRowsModel } from './links.js'
 
 export const DOMAINS = [
   {
@@ -134,7 +134,7 @@ export const SCORE_CLS = s => s >= 65 ? 'sg' : s >= 50 ? 'sf' : 'sl'
 
 // the System section switcher as data: [{v: view id for go(), t: label, on: is the current one}]
 export function sysNav(cur) {
-  return [['system', 'Overview'], ['simulate', 'Simulate'], ['character', 'Him'], ['areas', 'Areas']].map(([v, t]) => ({ v, t, on: cur === v }))
+  return [['system', 'Progress'], ['simulate', 'Forecast'], ['character', 'Identity'], ['areas', 'Areas']].map(([v, t]) => ({ v, t, on: cur === v }))
 }
 
 const dd = k => nice(k, { weekday: 'short' }).slice(0, 2)
@@ -223,9 +223,10 @@ export function sinceCardModel(e) {
     ['Drinks a week', d => L(d).drinks, v => (v * 7).toFixed(0), v => sign(v) + Math.abs(v * 7).toFixed(0), -1]
   ].map(([t, f, fmt, dfmt, good]) => {
     const a = m(first, f), b = m(last, f)
-    return a === null || b === null
-      ? null
-      : { t, a: fmt(a), b: fmt(b), d: dfmt(b - a), up: (b - a) * good > 0.0001, down: (b - a) * good < -0.0001 }
+    if (a === null || b === null) return null
+    // a change that rounds to nothing reads as "Same", in neither colour
+    const d = dfmt(b - a), same = !/[1-9]/.test(d)
+    return { t, a: fmt(a), b: fmt(b), d: same ? 'Same' : d, up: !same && (b - a) * good > 0, down: !same && (b - a) * good < 0 }
   }).filter(Boolean)
   const lifts = SLOTS.map(([id]) => {
     const h = liftHist(id).filter(r => r.kg)
@@ -234,11 +235,11 @@ export function sinceCardModel(e) {
     for (const r of h) (by[r.ex] = by[r.ex] || []).push(r)
     const best = Object.values(by).sort((p, q) => q.length - p.length)[0]
     if (best.length < 2) return null
-    const a = score(best[0]), b = score(best[best.length - 1])
+    const a = score(best[0]), b = score(best[best.length - 1]), pct = Math.round((b / a - 1) * 100)
     return {
       t: best[0].ex, a: Math.round(a) + ' kg', b: Math.round(b) + ' kg',
-      d: (b >= a ? '+' : '−') + Math.abs(Math.round((b / a - 1) * 100)) + '%',
-      up: b > a, down: b < a
+      d: pct ? (pct > 0 ? '+' : '−') + Math.abs(pct) + '%' : 'Same',
+      up: pct > 0, down: pct < 0
     }
   }).filter(Boolean)
   const kept = (state.exps || []).filter(x => x.kept).map(x => EXP[x.id].t)
@@ -253,7 +254,6 @@ export function sinceCardModel(e) {
     balance: [{id, t, s}],                 s = null when the domain has no score
     exps: {summary, running, rows: [{id, t, hyp, metric, result, status, statusTxt}]},
     domains: [{id, t, area, s, word, cls, m, m2}],
-    map: {model, cap, capKind: 'keystone'|'early'|'none'},   model = null when no link shows; cap is inline markup
     rhythm, sleep, since, momentum: {weeks, label, spark, series: [{k, v}]}, radar, links: [linkRowsModel rows]}
    series rows carry the day (k) each total ends on, for charts that plot against time */
 export function vSystemModel() {
@@ -270,12 +270,6 @@ export function vSystemModel() {
   const prio = (season.prio || []).filter(Boolean)
   const exps = state.exps || []
 
-  const capKind = L0.keystone ? 'keystone' : L0.shown.length ? 'early' : 'none'
-  const cap = L0.keystone
-    ? `Keystone: <b>${esc(LEVERS[L0.keystone.lv].t)}</b>. It goes with better ${L0.keystone.links.map(x => OUTCOMES[x.oc].t).join(' and ')} in your days.`
-    : L0.shown.length
-      ? 'Early signs only. Lines firm up as you run more days.'
-      : `No links yet · ${L0.daysIn} days logged. Morning check-ins draw the map.`
 
   return {
     e, sc, prev, L0, daily, mom, delta,
@@ -302,7 +296,7 @@ export function vSystemModel() {
     exps: {
       summary: exps.length
         ? `${expActive() ? '1 running' : 'None running'} · ${exps.filter(x => x.closed || runKey() >= expEnd(x)).length} finished`
-        : 'None yet. Start one on Week.',
+        : 'None yet. Start one under This week.',
       running: !!expActive(),
       rows: exps.slice(-5).reverse().map(x => {
         const ex = EXP[x.id], r = expResult(x)
@@ -320,7 +314,6 @@ export function vSystemModel() {
         ? { id: D.id, t: D.t, area: D.area, s: x.s, word: SCORE_WORD(x.s), cls: SCORE_CLS(x.s), m: x.m[0], m2: x.m[1] }
         : { id: D.id, t: D.t, area: D.area, s: null, word: '', cls: '', m: 'No data this week', m2: '' }
     }),
-    map: { model: L0.shown.length ? linkMapModel(L0) : null, cap, capKind },
     rhythm: rhythmModel(e),
     sleep: sleepPanelModel(e),
     since: sinceCardModel(e),

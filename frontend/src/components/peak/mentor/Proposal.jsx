@@ -50,7 +50,7 @@ function Sim({ c }) {
   }
   return (
     <div className="mn-sim">
-      <span className="mn-cap">Simulated, before → after</span>
+      <span className="mn-cap">Over four weeks</span>
       {s.moved.length > 0 && (
         <ul className="mn-ops">
           {s.moved.map(m => (
@@ -64,7 +64,7 @@ function Sim({ c }) {
       {s.appear.map(t => <p key={'a' + t} className="mn-flag a"><b>It would raise:</b> {t}</p>)}
       {s.gone.map(t => <p key={'g' + t} className="mn-flag w"><b>It would clear:</b> {t}</p>)}
       {s.quiet && <p className="mn-quiet">{s.quiet}</p>}
-      {!s.quiet && <p className="pk-tiny">{s.note}</p>}
+
     </div>
   )
 }
@@ -105,7 +105,7 @@ function Trade({ t }) {
           </ul>
         </div>
       </div>
-      <p className="mn-limits"><b>Where the engine stops.</b> {t.floorTxt} {t.limits}</p>
+      <p className="mn-limits"><b>Where the plan stops.</b> {t.floorTxt} {t.limits}</p>
     </div>
   )
 }
@@ -145,28 +145,44 @@ function Course({ x }) {
         </div>
       ))}
       {x.removed.length > 0 && <p className="small">Takes off your list: {x.removed.join(', ')}.</p>}
-      <p className="mn-limits"><b>Where the engine stops.</b> {x.limits} {x.promise}</p>
+      <p className="mn-limits"><b>Where the plan stops.</b> {x.limits} {x.promise}</p>
     </div>
   )
 }
 
-export default function Proposal({ c }) {
+// compact: one line, Accept and Decline, and the rest behind Details (Coach). A proposal that
+// needs a box ticked first (a priced course) always shows in full.
+export default function Proposal({ c, compact = false }) {
   const hid = useId()
   const [ok, setOk] = useState(false)
+  const [open, setOpen] = useState(!compact)
   const need = !!(c.confirm && c.confirm.need)
+  if (!open && !need) return (
+    <article className={'card mn-prop mn-propc ' + c.kind} aria-labelledby={hid}>
+      <h3 id={hid}>{c.title}</h3>
+      <footer className="mn-propf">
+        <Button type="button" onClick={() => actDecline(c.id)}>{c.declineLabel}</Button>
+        <Button variant="primary" type="button" onClick={() => actAccept(c.id, { confirmed: false })}>{c.acceptLabel}</Button>
+      </footer>
+      <button type="button" className="sy-link mn-propmore" aria-expanded="false" onClick={() => setOpen(true)}>What it changes ›</button>
+    </article>
+  )
   return (
     <article className={'card mn-prop ' + c.kind} aria-labelledby={hid}>
-      <header className="mn-proph">
-        <span className="tag nocap">{c.sourceTxt}</span>
-        <span className="pk-tiny">{c.whenTxt}</span>
-      </header>
       <h3 id={hid}>{c.title}</h3>
       {c.why && <p className="mn-why">{c.why}</p>}
       {c.trade && <Trade t={c.trade} />}
       {c.course && <Course x={c.course} />}
       <Ops ops={c.ops} />
       <Sim c={c} />
-      {c.limits && <p className="mn-limits"><b>Where the engine stops.</b> {c.limits}</p>}
+      {(c.limits || (c.sim && c.sim.note) || c.sourceTxt) && (
+        <details className="mn-propd">
+          <summary>Details</summary>
+          <p className="pk-tiny">{[c.sourceTxt, c.whenTxt].filter(Boolean).join(' · ')}</p>
+          {c.sim && !c.sim.quiet && c.sim.note && <p className="pk-tiny">{c.sim.note}</p>}
+          {c.limits && <p className="mn-limits"><b>Where the plan stops.</b> {c.limits}</p>}
+        </details>
+      )}
       {need && (
         <div className="mn-confirm">
           <label>
