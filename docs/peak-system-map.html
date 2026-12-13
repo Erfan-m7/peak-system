@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Peak System map</title>
+<meta name="claude:search" content="An interactive map of the seven parts of a life (body, mind, people, purpose, mastery, environment and resources) and how each feeds the others. Tap a part to see what it gives and takes, with the research finding and source behind every link, or tap a loop to follow a spiral. A network diagram, like a systems map or causal loop diagram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101216);--ink:light-dark(#14161a,#eceef2);--mute:light-dark(#5a5f6a,#a3a8b3);--line:light-dark(#e5e6ea,#272b33);--soft:light-dark(#f4f5f7,#181b21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;font-weight:800;margin:0 0 12px;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;font-weight:800;margin:0 0 16px}
+h3{font-size:18px;line-height:1.25;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+.lead{font-size:18px;color:var(--mute)}
+.find{font-size:19px;font-weight:500}
+.find b{font-weight:800}
+.map{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.map{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}.panel{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto}}
+.loops{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+.loops span{color:var(--mute);font-size:15px;margin-right:4px}
+button.chip{font:inherit;font-size:15px;font-weight:500;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid #2c6bed;outline-offset:2px}
+svg#net{width:100%;display:block;color:var(--ink);touch-action:manipulation}
+svg#net .n{cursor:pointer}
+svg#net text{font-family:Figtree,system-ui,sans-serif}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:8px}
+.key i{display:inline-block;width:28px;border-top:3.5px solid currentColor;vertical-align:middle;margin-right:6px}
+.key .k2{border-top-width:2.5px}.key .k3{border-top:2px dashed}.key .k4{border-top:2px dotted}
+.panel{background:var(--soft);border-radius:20px;padding:22px}
+.panel h2{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.panel .sub{color:var(--mute);margin-bottom:16px}
+.panel h4{font-size:15px;margin:18px 0 8px;color:var(--mute);font-weight:700}
+.made{display:flex;flex-wrap:wrap;gap:6px}
+.made span{background:var(--bg);border-radius:14px;padding:4px 12px;font-size:15px}
+.links{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.links li{background:var(--bg);border-radius:14px;padding:12px 14px;border-left:4px solid var(--c)}
+.links b{display:block;font-size:16px}
+.links p{font-size:15px;margin:4px 0 6px}
+.src{font-size:13px;color:var(--mute)}
+.do{margin:0;padding-left:20px}
+.do li{margin-bottom:4px}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 14px;font-weight:700}
+.chain em{font-style:normal;color:var(--mute);font-weight:400}
+.start{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.start div{border-top:4px solid var(--c);padding-top:14px}
+.start p{color:var(--mute);margin:0}
+.app{background:var(--ink);color:var(--bg)}
+.app .steps{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:18px}
+.app .steps div{border:1.5px solid color-mix(in srgb,var(--bg) 25%,transparent);border-radius:16px;padding:16px}
+.app .steps b{display:block;font-size:17px;margin-bottom:4px}
+.app .steps span{opacity:.75;font-size:15px}
+.note{font-size:14px;color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){svg#net path,svg#net .n{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="in">
+    <h1>The Peak System</h1>
+    <p class="lead">Seven parts of a life, and how each one feeds the others. Tap any part to see what it gives and what it takes, with the research behind each link.</p>
+    <p class="find"><b>Your mind is the hub:</b> all six other parts feed into it, so most problems show up there first. <b>Body and environment are the levers:</b> they change the rest from the outside in.</p>
+  </div>
+</header>
+
+<main class="band" style="padding-top:0">
+  <div class="in map">
+    <div>
+      <div class="loops" id="loops" role="group" aria-label="Loops"><span>Follow a loop:</span></div>
+      <figure style="margin:0">
+        <svg id="net" role="img" aria-label="A network of seven parts of a life. Mind receives links from all six others; body and environment send more links than they receive."></svg>
+        <figcaption class="key" aria-hidden="true">
+          <span><i></i>Strong evidence</span><span><i class="k2"></i>Moderate</span><span><i class="k3"></i>Early</span><span><i class="k4"></i>Reasoned</span>
+        </figcaption>
+      </figure>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+</main>
+
+<section class="band" style="background:var(--soft)">
+  <div class="in">
+    <h2>Where to start</h2>
+    <div class="start">
+      <div style="--c:#e2453c"><h3>Start with the body</h3><p>It feeds your mind, your work and your relationships, and it's the easiest part to measure: sleep times, steps, protein, and a blood test once a year.</p></div>
+      <div style="--c:#2e9e62"><h3>Change your surroundings, not your willpower</h3><p>Your environment shapes your body, mind and people while asking almost nothing of you: phone out of the bedroom, fruit where you can see it, the gym on your way home.</p></div>
+      <div style="--c:#7a5af5"><h3>Then follow your goal</h3><p>Pick the part you want to move. The map shows which links reach it, and the one habit that moves those links most is where you begin.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band app">
+  <div class="in">
+    <h2>How the app uses the map</h2>
+    <p style="opacity:.8">The same map, with your answers and logs laid over it.</p>
+    <div class="steps">
+      <div><b>Set a goal</b><span>Health, focus, a leaner body, calmer mind, better relationships, more money.</span></div>
+      <div><b>See your path</b><span>Only the parts and links that reach your goal, strongest first.</span></div>
+      <div><b>Do one thing</b><span>Home shows the single habit that moves your path most, today.</span></div>
+      <div><b>Keep going</b><span>Each week your logs are checked against the links, and the next step is chosen.</span></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="in">
+    <p class="note">Each link comes from studies of groups of people: it says what tends to happen, not what will happen to you. Reasoned links follow from the links around them and were not measured on their own. The map explains; it doesn't diagnose.</p>
+  </div>
+</footer>
+
+<script>
+{
+const N = [
+  {id:'mind', t:'Mind', c:'#7a5af5', sub:'How you think, feel and handle what happens', made:['Mindset','Emotions','Stress','Self-control','Self-talk','Mood'], gives:'Wellbeing, resilience, and the drive to do everything else.', act:['10 minutes a day switched off: a walk without the phone, or meditation','Five minutes of slow breathing when stress spikes','Talk to someone, or a professional, when low mood lasts more than two weeks']},
+  {id:'people', t:'People', c:'#e8833a', sub:'The people you belong to', made:['Partner','Friends','Family','Belonging','Support'], gives:'Happiness and a longer life: the strongest single source of both in long studies.', act:['Reach out to one person a day','Time in person every week, not only messages','Put your phone away when you are with someone']},
+  {id:'purpose', t:'Purpose', c:'#d6407a', sub:'What you are aiming at and who you are becoming', made:['Values','Identity','Direction','Meaning','Goals'], gives:'Meaning, motivation, and a reason to look after the rest.', act:['Write down one goal for the next three months','Do one hour on what matters most before the day fills','Check each week whether your days point at it']},
+  {id:'mastery', t:'Mastery', c:'#2c6bed', sub:'Getting good at things that matter to you', made:['Career','Skills','Learning','Focus','Craft'], gives:'Achievement, income, and the confidence of being capable.', act:['One protected block of focused work a day','Test yourself instead of rereading','Ask for feedback on one piece of work a week']},
+  {id:'resources', t:'Resources', c:'#9a7414', sub:'The money and time you have to work with', made:['Income','Savings','Debt','Free time','Commute'], gives:'Options and security: room to make the other choices.', act:['Build a safety buffer, even a small one','A 10-minute money check each week','Protect your free time like an appointment']},
+  {id:'environment', t:'Environment', c:'#2e9e62', sub:'Everything around you that makes things easy or hard', made:['Home','Phone','Neighbourhood','Nature','Who is around you'], gives:'Makes good habits the easy default, and bad ones harder.', act:['Phone charges outside the bedroom','Keep healthy food in sight, the rest out of it','Two hours a week somewhere green']},
+  {id:'body', t:'Body', c:'#e2453c', sub:'The physical base everything runs on', made:['Sleep','Food','Movement','Strength','Blood markers','Energy'], gives:'Health, lifespan and daily energy.', act:['Wake up at the same time every day','Strength training two or three times a week','Protein at every meal','A blood test once a year as your baseline']},
+]
+const by = Object.fromEntries(N.map(n => [n.id, n]))
+const GW = {strong:'Strong evidence', moderate:'Moderate evidence', early:'Early evidence', reasoned:'Reasoned'}
+const E = [
+  ['body','mind','lifts mood','strong','Losing sleep lowered mood and raised anxiety across 154 experiments; exercise reduced depression in trials, walking, jogging, yoga and strength training most.','Palmer et al. 2024, Psychological Bulletin; Noetel et al. 2024, BMJ'],
+  ['body','mastery','powers focus','strong','Two weeks of 6-hour nights impaired attention as much as two nights with no sleep, and people barely noticed.','Van Dongen et al. 2003, Sleep'],
+  ['body','people','less conflict','early','After poor nights, couples fought more and read each other’s feelings less well.','Gordon & Chen 2014, Social Psychological and Personality Science'],
+  ['mind','body','stress costs sleep','moderate','A stressful job doubled the odds of sleep problems within a year; job strain raised the risk of heart disease by 23%.','Linton 2004, Br J Health Psychology; Kivimäki et al. 2012, Lancet'],
+  ['mind','people','draws people in','moderate','Happier people went on to have more friends and steadier relationships.','Lyubomirsky, King & Diener 2005, Psychological Bulletin'],
+  ['mind','mastery','drives success','moderate','A good mood tends to come before success at work, not only after it, across 225 studies.','Lyubomirsky, King & Diener 2005, Psychological Bulletin'],
+  ['mind','resources','builds wealth','moderate','Children with more self-control were wealthier and healthier at 32, whatever their IQ or family background (1,037 children followed from birth).','Moffitt et al. 2011, PNAS'],
+  ['people','body','adds years','moderate','Strong social ties went with 50% better odds of survival, on a par with not smoking.','Holt-Lunstad et al. 2010, PLoS Medicine'],
+  ['people','mind','keeps you happy','moderate','Over 85 years, close relationships kept people happier than money or fame.','Harvard Study of Adult Development (Waldinger)'],
+  ['people','purpose','gives meaning','moderate','Feeling that you belong made people rate their lives as more meaningful, in surveys and experiments.','Lambert et al. 2013, Personality and Social Psychology Bulletin'],
+  ['purpose','body','adds years','moderate','Over-50s with the least purpose in life died at 2.4 times the rate of those with the most.','Alimujiang et al. 2019, JAMA Network Open'],
+  ['purpose','mastery','sharpens effort','strong','Specific, hard goals led to better performance than “do your best”, across hundreds of studies.','Locke & Latham 2002, American Psychologist'],
+  ['purpose','mind','steadies you','reasoned','Knowing what you are working toward makes setbacks easier to carry.',''],
+  ['mastery','mind','builds confidence','moderate','Feeling capable is one of three basic psychological needs; where it is met, motivation and wellbeing are higher.','Ryan & Deci 2000, American Psychologist'],
+  ['mastery','resources','earns more','strong','Each extra year of schooling went with about 9% higher earnings, averaged across 139 economies.','Psacharopoulos & Patrinos 2018, Education Economics'],
+  ['mastery','purpose','deepens meaning','reasoned','Getting better at something you value is one of the steadiest sources of meaning.',''],
+  ['resources','mind','worry costs focus','moderate','Thinking through a large, unexpected bill lowered poorer people’s reasoning scores by about as much as losing a night’s sleep.','Mani et al. 2013, Science'],
+  ['resources','body','buys health','moderate','The richest 1% of American men lived 14.6 years longer than the poorest 1%.','Chetty et al. 2016, JAMA'],
+  ['resources','people','time makes friends','moderate','About 50 hours together make a casual friend, 90 a friend, and 200 or more a close friend.','Hall 2018, Journal of Social and Personal Relationships'],
+  ['resources','environment','picks your setting','reasoned','What you can afford decides where you live, how far you commute and what is around you.',''],
+  ['environment','body','sets your habits','moderate','About 43% of what people do each day is habit, done in the same place without much thought; people in the most walkable neighbourhoods moved 68–89 minutes a week more.','Wood, Quinn & Kashy 2002, J Pers Soc Psychology; Sallis et al. 2016, Lancet'],
+  ['environment','mind','lifts or drains','moderate','Two hours a week in nature went with better wellbeing; cutting social media to 30 minutes a day reduced loneliness and depression in three weeks.','White et al. 2019, Scientific Reports; Hunt et al. 2018, J Social and Clinical Psychology'],
+  ['environment','people','nearness makes friends','moderate','In student housing, people became friends mostly with those who lived closest to them.','Festinger, Schachter & Back 1950'],
+].map(([a,b,l,g,f,s]) => ({a,b,l,g,f,s}))
+const LOOPS = [
+  {t:'Stress spiral', p:['mind','body','mind'], d:'Stress costs sleep, and short sleep raises anxiety the next day.', fix:'Break it at the body: a fixed wake time and a caffeine cut-off are easier to keep than “stress less”.'},
+  {t:'Money trap', p:['resources','mind','mastery','resources'], d:'Money worry takes up attention, attention is what good work runs on, and work is where money comes from.', fix:'Break it with a small safety buffer and one protected focus block a day.'},
+  {t:'Lonely loop', p:['people','mind','people'], d:'Fewer people around lowers mood, and low mood makes people pull away.', fix:'Break it with one small contact a day, before you feel like it.'},
+  {t:'Upward spiral', p:['body','mind','people','purpose','body'], d:'Moving and sleeping well lift mood, a better mood draws people in, belonging makes life feel meaningful, and people with purpose live longer.', fix:'Any step starts it. The body is the easiest place to begin.'},
+]
+const SW = {strong:3.5, moderate:2.5, early:2, reasoned:1.5}
+const DASH = {early:'6 4', reasoned:'1.5 4'}
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const svg = document.getElementById('net'), panel = document.getElementById('panel'), loopsEl = document.getElementById('loops')
+let sel = {node:'mind'}
+
+const inLoop = (L, e) => L.p.some((id, i) => i < L.p.length - 1 && id === e.a && L.p[i + 1] === e.b)
+const active = e => sel.node ? (e.a === sel.node || e.b === sel.node) : inLoop(LOOPS[sel.loop], e)
+const nodeOn = id => sel.node ? (id === sel.node || E.some(e => active(e) && (e.a === id || e.b === id))) : LOOPS[sel.loop].p.includes(id)
+
+function draw() {
+  const W = svg.clientWidth || 360, H = Math.round(W * 0.94)
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`)
+  svg.style.height = H + 'px'
+  const ph = W < 480 ? 34 : 40, fs = W < 480 ? 14 : 16
+  const pw = n => n.t.length * fs * 0.6 + 26
+  // the widest pill sits at the far left: keep it inside the drawing
+  const half = Math.max(...N.map(pw)) / 2
+  const cx = W / 2, cy = H / 2, R = Math.min(W * 0.35, H * 0.39, (W / 2 - half - 6) / 0.975)
+  const P = {}
+  N.forEach((n, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / N.length; P[n.id] = {x: cx + R * Math.cos(a), y: cy + R * Math.sin(a)} })
+  // where the line from a node's centre toward q leaves its pill (treated as an ellipse)
+  const cut = (p, q, n) => { const dx = q.x - p.x, dy = q.y - p.y, rx = pw(n) / 2 + 2, ry = ph / 2 + 2; const t = 1 / Math.sqrt((dx * dx) / (rx * rx) + (dy * dy) / (ry * ry)); return {x: p.x + dx * t, y: p.y + dy * t} }
+  let defs = '<defs>' + N.concat([{id:'mute', c:'currentColor'}]).map(n => `<marker id="m-${n.id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="${n.c}"/></marker>`).join('') + '</defs>'
+  let out = defs
+  const labels = []
+  const ordered = E.slice().sort((x, y) => active(x) - active(y))
+  for (const e of ordered) {
+    const A = P[e.a], B = P[e.b], dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy)
+    const bend = d * 0.16, C = {x: (A.x + B.x) / 2 - dy / d * bend, y: (A.y + B.y) / 2 + dx / d * bend}
+    const s = cut(A, C, by[e.a]), t = cut(B, C, by[e.b])
+    const on = active(e)
+    out += `<path d="M${s.x.toFixed(1)},${s.y.toFixed(1)} Q${C.x.toFixed(1)},${C.y.toFixed(1)} ${t.x.toFixed(1)},${t.y.toFixed(1)}" fill="none" stroke="${on ? by[e.a].c : 'currentColor'}" stroke-width="${SW[e.g]}" ${DASH[e.g] ? `stroke-dasharray="${DASH[e.g]}"` : ''} opacity="${on ? 1 : 0.12}" marker-end="url(#m-${on ? e.a : 'mute'})"/>`
+    // a label sits away from the selected part, so the labels around it don't pile up
+    const u = sel.node ? (e.a === sel.node ? 0.62 : 0.38) : 0.5, q = (a, c, b) => (1 - u) ** 2 * a + 2 * (1 - u) * u * c + u * u * b
+    if (on && W >= 520) labels.push({x: q(s.x, C.x, t.x), y: q(s.y, C.y, t.y), l: e.l, c: by[e.a].c})
+  }
+  // nudge a label down until it clears the ones already placed
+  const placed = []
+  for (const L of labels) {
+    const w = L.l.length * 7 + 8, hit = () => placed.some(p => Math.abs(p.x - L.x) < (p.w + w) / 2 && Math.abs(p.y - L.y) < 17)
+    for (let i = 0; i < 6 && hit(); i++) L.y += 17
+    placed.push({x: L.x, y: L.y, w})
+  }
+  for (const L of labels) out += `<text x="${L.x.toFixed(1)}" y="${L.y.toFixed(1)}" text-anchor="middle" dy="0.35em" font-size="13" font-weight="700" fill="${L.c}" stroke="var(--bg)" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${esc(L.l)}</text>`
+  for (const n of N) {
+    const p = P[n.id], w = pw(n), isSel = sel.node === n.id, on = nodeOn(n.id)
+    out += `<g class="n" data-n="${n.id}" role="button" tabindex="0" aria-pressed="${isSel}" aria-label="${esc(n.t)}" opacity="${on ? 1 : 0.35}"><rect x="${(p.x - w / 2).toFixed(1)}" y="${(p.y - ph / 2).toFixed(1)}" width="${w.toFixed(1)}" height="${ph}" rx="${ph / 2}" fill="${isSel || (sel.loop !== undefined && on) ? n.c : 'var(--bg)'}" stroke="${n.c}" stroke-width="2.5"/><text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" dy="0.35em" text-anchor="middle" font-size="${fs}" font-weight="700" fill="${isSel || (sel.loop !== undefined && on) ? '#fff' : 'currentColor'}">${esc(n.t)}</text></g>`
+  }
+  svg.innerHTML = out
+}
+
+const linkLi = (e, dir) => {
+  const o = by[dir === 'out' ? e.b : e.a]
+  const head = dir === 'out' ? `→ ${o.t}: ${e.l}` : `${o.t} → ${e.l}`
+  return `<li style="--c:${by[e.a].c}"><b>${esc(head)}</b><p>${esc(e.f)}</p><span class="src">${GW[e.g]}${e.s ? ' · ' + esc(e.s) : ''}</span></li>`
+}
+
+function renderPanel() {
+  if (sel.node) {
+    const n = by[sel.node], outs = E.filter(e => e.a === n.id), ins = E.filter(e => e.b === n.id)
+    panel.innerHTML = `<h2><span class="dot" style="background:${n.c}"></span>${esc(n.t)}</h2>
+      <p class="sub">${esc(n.sub)}. Feeds ${outs.length} parts, fed by ${ins.length}.</p>
+      <div class="made">${n.made.map(m => `<span>${esc(m)}</span>`).join('')}</div>
+      <h4>What it gives your life</h4><p>${esc(n.gives)}</p>
+      <h4>It feeds</h4><ul class="links">${outs.map(e => linkLi(e, 'out')).join('')}</ul>
+      <h4>It is fed by</h4><ul class="links">${ins.map(e => linkLi(e, 'in')).join('')}</ul>
+      <h4>Move it with</h4><ul class="do">${n.act.map(a => `<li>${esc(a)}</li>`).join('')}</ul>`
+  } else {
+    const L = LOOPS[sel.loop], es = L.p.slice(0, -1).map((id, i) => E.find(e => e.a === id && e.b === L.p[i + 1]))
+    panel.innerHTML = `<h2>${esc(L.t)}</h2>
+      <div class="chain">${L.p.map(id => `<span style="color:${by[id].c}">${esc(by[id].t)}</span>`).join('<em>→</em>')}</div>
+      <p>${esc(L.d)}</p><p><b>${esc(L.fix)}</b></p>
+      <h4>The links in it</h4><ul class="links">${es.map(e => linkLi(e, 'out').replace('→ ', esc(by[e.a].t) + ' → ')).join('')}</ul>`
+  }
+}
+
+function update() {
+  draw(); renderPanel()
+  for (const b of loopsEl.querySelectorAll('button')) b.setAttribute('aria-pressed', String(sel.loop === +b.dataset.l))
+}
+
+loopsEl.insertAdjacentHTML('beforeend', LOOPS.map((L, i) => `<button type="button" class="chip" data-l="${i}" aria-pressed="false">${esc(L.t)}</button>`).join(''))
+loopsEl.addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; const i = +b.dataset.l; sel = sel.loop === i ? {node:'mind'} : {loop:i}; update() })
+const pick = ev => { const g = ev.target.closest('[data-n]'); if (!g) return; sel = {node: g.dataset.n}; update(); svg.querySelector(`[data-n="${g.dataset.n}"]`)?.focus({preventScroll:true}) }
+svg.addEventListener('click', pick)
+svg.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(ev) } })
+const ro = new ResizeObserver(() => draw())
+ro.observe(svg)
+update()
+}
+</script>
+</body>
+</html>
