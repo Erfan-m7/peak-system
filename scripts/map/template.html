@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Peak System map</title>
+<meta name="claude:search" content="A research map of personal performance: specific behaviours with their dose and timing on the left, the states they change in the middle, and four goals on the right (work, physical performance, learning, long-term health). Pick a goal to see what moves it most, or an element to see every behaviour in it; tap anything for effect sizes, limits and sources. Also lists popular myths and a baseline blood panel. A causal map, like a systems diagram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0e1316);--ink:light-dark(#14181b,#e8ecef);--mute:light-dark(#5b636b,#9aa5ad);--card:light-dark(#ffffff,#161d22);--line:light-dark(#e2e5e9,#263038);
+  --map:#1f2a30;--pill:#2b363d;--pillb:#3c4a52;--txt:#e9eef1;--sub:#93a3ab;--pos:#4fb8aa;--neg:#e07a5f;--gold:#f5c445}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,4vw,44px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:800;margin:0 0 10px;letter-spacing:-.02em}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.15;margin:0 0 12px;font-weight:800}
+p{margin:0 0 10px;max-width:72ch}
+.lead{color:var(--mute);font-size:17px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 28px;margin:14px 0 0}
+.stats div b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.stats div span{color:var(--mute);font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.row>span{color:var(--mute);font-size:14px;margin-right:2px;min-width:56px}
+.chip{font-size:15px;font-weight:500;min-height:44px;padding:0 15px;border-radius:22px;border:1.5px solid var(--line);background:var(--card)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:0}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.lead2{font-size:18px;margin:6px 0 14px}
+.lead2 b{font-weight:800}
+.mapc{background:var(--map);border-radius:22px;padding:16px 14px 12px;color:var(--txt);margin:0}
+.scroll{overflow-x:auto}
+svg#m{display:block;min-width:620px;width:100%}
+svg#m text{font-family:Figtree,system-ui,sans-serif}
+svg#m .n{cursor:pointer}
+.swipe{margin:6px 0 0;font-size:13px;color:var(--sub)}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--sub);margin-top:8px}
+.key i{display:inline-block;width:20px;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.grid{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);margin-top:22px}
+@media(min-width:960px){.grid{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
+.card{background:var(--card);border-radius:20px;padding:20px}
+.card h3{font-size:21px;margin:0 0 4px;display:flex;gap:10px;align-items:center}
+.sw{width:12px;height:12px;border-radius:50%;flex:none}
+.meta{color:var(--mute);font-size:15px;margin-bottom:6px}
+.dose{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:15px;margin:10px 0 4px}
+h4{font-size:14px;color:var(--mute);margin:18px 0 8px;font-weight:700}
+.links{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.links li{border-left:4px solid var(--c);background:var(--bg);border-radius:12px;padding:10px 12px}
+.links b{display:block;font-size:15px}
+.links p{font-size:15px;margin:3px 0 4px}
+.links .fx{font-size:14px;color:var(--ink);opacity:.85}
+.links .lim{font-size:14px;color:var(--mute)}
+.src{font-size:13px;color:var(--mute)}
+.also{margin-top:8px;font-size:14px}.also summary{cursor:pointer;color:var(--mute);min-height:32px;display:flex;align-items:center}.also div{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}.also p{margin:0 0 3px}
+.src a{color:inherit}
+ol.rank{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ol.rank button{width:100%;text-align:left;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:center;background:var(--bg);border:1.5px solid transparent;border-radius:14px;padding:10px 12px;min-height:56px}
+ol.rank button[aria-pressed=true]{border-color:var(--ink)}
+.hold .num{background:#f6d5cb;color:#7a2a12}
+.num{width:28px;height:28px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-weight:700;font-size:14px}
+.rt b{display:block;font-size:16px}.rt span{font-size:14px;color:var(--mute)}
+.g{display:inline-block;font-size:12px;font-weight:700;border-radius:8px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.g.strong{background:#d6f1ec;color:#11564c}.g.moderate{background:#e5e9ee;color:#3c4a55}.g.early{background:#fbe6c8;color:#7a4a00}.g.part,.g.reasoned{background:transparent;color:var(--mute);border:1px solid var(--line)}
+.myths{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.myths div{background:var(--card);border-radius:16px;padding:14px 16px}
+.myths b{display:block;margin-bottom:4px}
+.myths p{font-size:15px;margin:0 0 4px}
+table{border-collapse:collapse;width:100%;background:var(--card);border-radius:16px;overflow:hidden;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+@media(max-width:600px){.stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:8px 22px}.stats div b{font-size:24px}.stats div span{font-size:13px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){svg#m path,svg#m .n{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:8px">
+  <div class="in">
+    <h1>The Peak System map</h1>
+    <p class="lead">What you do, how it gets there, and the goal it moves. Every behaviour has its dose and timing, and every link has its effect size, who was studied, where it stops working, and its source.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<main class="band" style="padding-top:18px">
+  <div class="in">
+    <div class="row" id="goals" role="group" aria-label="Goal"><span>Goal</span></div>
+    <div class="row" id="els" role="group" aria-label="Element"><span>Element</span></div>
+    <p class="lead2" id="lead"></p>
+    <figure class="mapc">
+      <div class="scroll"><svg id="m" role="img" aria-label="Map from what you do, through how it gets there, to the goal"></svg></div>
+      <figcaption class="key">
+        <span><i style="border-color:var(--pos)"></i>Helps</span><span><i style="border-color:var(--neg)"></i>Harms</span><span><i style="border-color:var(--sub)"></i>Strong evidence</span><span><i style="border-top-width:2px;border-color:var(--sub)"></i>Moderate</span><span><i style="border-top:2px dashed var(--sub)"></i>Early</span><span><i style="border-top:3px dotted var(--sub)"></i>Reasoned, not measured</span>
+        <span id="gkey"></span>
+      </figcaption>
+      <p class="swipe" id="swipe" hidden>Swipe the map sideways to see the goal.</p>
+    </figure>
+    <div class="grid">
+      <section class="card" aria-labelledby="rank-h"><h2 id="rank-h">What moves it most</h2><ol class="rank" id="rank"></ol>
+        <h2 id="hold-h" style="margin-top:24px">What holds it back</h2><ol class="rank hold" id="hold"></ol></section>
+      <section class="card" id="panel" aria-live="polite"></section>
+    </div>
+  </div>
+</main>
+
+<section class="band" style="padding-top:0" id="panel-sec">
+  <div class="in">
+    <h2>A baseline blood panel</h2>
+    <p class="lead">The markers worth testing for performance, and the result that should lead to action. The app explains; a doctor diagnoses.</p>
+    <table class="stack" id="bp"><thead><tr><th>Marker</th><th>Why it matters</th><th>Act when</th></tr></thead><tbody></tbody></table>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="in">
+    <h2>Popular claims the research doesn't support</h2>
+    <div class="myths" id="myths"></div>
+  </div>
+</section>
+
+<footer class="band" style="padding-top:0">
+  <div class="in">
+    <p class="note">Grey solid links mark a part of the goal (strength is part of physical performance), and dotted ones a step that is reasoned but not measured; both say so on tap. Links come from studies of groups of people: they say what tends to happen, not what will happen to you. Strong means consistent meta-analyses of trials or a large trial; moderate means large observational studies or fewer trials; early means one small study or mixed replications. Health information here explains; it does not diagnose or replace a doctor.</p>
+    <p class="note">How this was checked: every number was matched to the study's abstract or official summary, not read in full text, and each link names the paper so you can check it. Topics still to add: omega-3, diet quality and mood, time-restricted eating, cold water and sauna, stretching and deloads, chronotype, music and noise, and markers such as hs-CRP and resting heart rate.</p>
+  </div>
+</footer>
+
+<script>
+{
+const D = /*__DATA__*/null
+const GROUPS = D.groups, ELS = D.elements, EL = Object.fromEntries(ELS.map(e => [e.id, e]))
+const NODES = D.nodes, by = Object.fromEntries(NODES.map(n => [n.id, n]))
+const GOALS = D.goals, GOAL_T = D.goalT
+const LINKS = D.links
+const W8 = {strong: 1, moderate: 0.7, early: 0.4, part: 0.9, reasoned: 0.3}
+const nm = n => n.layer === 'goal' ? GOAL_T[n.id] : n.s.toLowerCase()
+const colr = e => e.kind === 'evidence' ? (e.help ? 'var(--pos)' : 'var(--neg)') : 'var(--sub)'
+const out = {}; for (const e of LINKS) (out[e.a] = out[e.a] || []).push(e)
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]))
+const elColor = n => n.el && EL[n.el] ? GROUPS[EL[n.el].g].c : 'var(--sub)'
+
+let goal = 'work', el = null, sel = null
+
+// how a behaviour reaches the goal: every route there, three steps deep. A route is worth the product of its
+// links (grade × effect size), and each step past the first is worth 0.6, except a step that is part of the goal.
+// Its direction is the product of the links' directions, so "lowers stress" then "stress lowers work" helps work.
+const SZ = {small: 0.5, large: 1.4}
+const wt = e => W8[e.grade] * (SZ[e.size] || 1)
+const memo = {}
+function reach(id, target) {
+  const k = id + '>' + target
+  if (memo[k]) return memo[k]
+  let pos = 0, neg = 0
+  const best = {}
+  const walk = (n, d, path, score, up, hops) => {
+    for (const e of out[n] || []) {
+      if (path.includes(e.b)) continue
+      const sc = score * wt(e) * (hops && e.kind !== 'part' ? 0.6 : 1), u = up === e.up
+      if (e.b === target) {
+        const key = u ? 'pos' : 'neg'
+        if (u) pos += sc; else neg += sc
+        if (!best[key] || sc > best[key].sc) best[key] = {sc, via: path.concat(e.b)}
+      } else if (d > 1 && by[e.b].layer === 'how') walk(e.b, d - 1, path.concat(e.b), sc, u, hops + 1)
+    }
+  }
+  walk(id, 3, [id], 1, true, 0)
+  const help = pos >= neg
+  return (memo[k] = {pos, neg, f: pos + neg, help, net: Math.abs(pos - neg), via: (best[help ? 'pos' : 'neg'] || best.pos || best.neg || {}).via || null})
+}
+const routeOf = (id, target) => { const v = reach(id, target).via; return v ? v.slice(1).map((b, i) => LINKS.find(e => e.a === v[i] && e.b === b)) : [] }
+const routeWords = (id, target) => { const v = reach(id, target).via; return v && v.length > 2 ? 'through ' + v.slice(1, -1).map(x => by[x].s.toLowerCase()).join(' → ') : 'directly' }
+const inEl = n => n.layer === 'do' && (!el || n.el === el)
+const helps = target => NODES.filter(n => inEl(n) && reach(n.id, target).f > 0 && reach(n.id, target).help).sort((a, b) => reach(b.id, target).net - reach(a.id, target).net)
+const holds = target => NODES.filter(n => inEl(n) && reach(n.id, target).f > 0 && !reach(n.id, target).help).sort((a, b) => reach(b.id, target).net - reach(a.id, target).net)
+
+const svg = document.getElementById('m')
+function draw() {
+  const W = Math.max(svg.parentNode.clientWidth || 360, 620)
+  let hs, ss, gs
+  if (!el) {
+    hs = [...helps(goal).slice(0, 7), ...holds(goal).slice(0, 3)]
+    gs = [by[goal]]
+  } else {
+    hs = NODES.filter(n => n.layer === 'do' && n.el === el)
+    gs = GOALS.map(g => by[g])
+  }
+  const hIds = new Set(hs.map(n => n.id)), gIds = new Set(gs.map(n => n.id))
+  // the states: where the shown behaviours' links land, and the states on their routes to the goal(s)
+  const sSet = new Set()
+  for (const h of hs) {
+    for (const g of gs) for (const x of (reach(h.id, g.id).via || []).slice(1, -1)) sSet.add(x)
+    if (el) for (const e of out[h.id] || []) if (by[e.b].layer === 'how') sSet.add(e.b)
+  }
+  ss = NODES.filter(n => sSet.has(n.id)).sort((a, b) => Math.max(0, ...gs.map(g => reach(b.id, g.id).f)) - Math.max(0, ...gs.map(g => reach(a.id, g.id).f)))
+  const sIds = new Set(ss.map(n => n.id))
+  const hw = Math.min(Math.max(W * 0.31, 196), 250), sw = Math.min(Math.max(W * 0.24, 150), 200), gw = Math.min(Math.max(W * 0.17, 104), 150)
+  const col = {do: {x: 0, w: hw}, how: {x: hw + (W - gw - hw - sw) / 2, w: sw}, goal: {x: W - gw, w: gw}}
+  const ROW = 34, PH = 26, TOP = 30
+  const rows = Math.max(hs.length, ss.length, el ? 6 : 3), Ht = TOP + rows * ROW + 6
+  const at = {}
+  const place = (list, layer) => { const st = (Ht - TOP) / Math.max(list.length, 1); list.forEach((n, i) => { at[n.id] = {x: col[layer].x, w: col[layer].w, y: TOP + st * (i + 0.5)} }) }
+  place(hs, 'do'); place(ss, 'how'); place(gs, 'goal')
+  const edges = LINKS.filter(e => at[e.a] && at[e.b] && ((hIds.has(e.a) && (sIds.has(e.b) || gIds.has(e.b))) || (sIds.has(e.a) && (gIds.has(e.b) || sIds.has(e.b)))))
+  const route = sel && by[sel].layer !== 'goal' ? (el ? gs.flatMap(g => routeOf(sel, g.id)) : routeOf(sel, goal)) : []
+  const hot = e => sel && (route.includes(e) || e.a === sel || e.b === sel)
+  const path = (A, B) => {
+    const x1 = A.x + A.w, x2 = B.x
+    if (x2 <= x1) { const bend = x1 + 18 + Math.min(Math.abs(B.y - A.y) / 5, 18); return `M${x1},${A.y} C${bend},${A.y} ${bend},${B.y} ${x1},${B.y}` }
+    const mx = (x1 + x2) / 2
+    return `M${x1},${A.y} C${mx},${A.y} ${mx},${B.y} ${x2},${B.y}`
+  }
+  const head = (x, t, end) => `<text x="${x}" y="14" ${end ? 'text-anchor="end"' : ''} font-size="13" font-weight="700" fill="var(--sub)" letter-spacing=".04em">${t}</text>`
+  let o = head(col.do.x, 'WHAT YOU DO') + head(col.how.x, 'HOW IT GETS THERE') + head(W, el ? 'GOALS' : 'YOUR GOAL', 1)
+  for (const e of edges.slice().sort((x, y) => hot(x) - hot(y))) {
+    const h = hot(e), op = sel ? (h ? 0.95 : 0.07) : el ? 0.55 : 0.8
+    o += `<path d="${path(at[e.a], at[e.b])}" fill="none" stroke="${colr(e)}" stroke-width="${e.grade === 'strong' ? 3.6 : e.grade === 'moderate' ? 2.4 : e.grade === 'part' ? 2.4 : 1.8}" ${e.grade === 'early' ? 'stroke-dasharray="5 4"' : e.grade === 'reasoned' ? 'stroke-dasharray="1.5 4" stroke-linecap="round"' : ''} opacity="${op}"/>`
+  }
+  for (const n of [...hs, ...ss]) {
+    const p = at[n.id], isSel = sel === n.id, dim = sel && !isSel && !edges.some(e => hot(e) && (e.a === n.id || e.b === n.id))
+    o += `<g class="n" data-n="${n.id}" role="button" tabindex="0" aria-pressed="${isSel}" aria-label="${esc(n.s)}" opacity="${dim ? 0.3 : 1}">
+      <rect x="${p.x}" y="${p.y - PH / 2}" width="${p.w}" height="${PH}" rx="${PH / 2}" fill="var(--pill)" stroke="${isSel ? 'var(--txt)' : 'var(--pillb)'}" stroke-width="${isSel ? 2 : 1.2}"/>
+      <circle cx="${p.x + 13}" cy="${p.y}" r="4" fill="${elColor(n)}"/>
+      <text x="${p.x + 23}" y="${p.y}" dy="0.35em" font-size="13" font-weight="600" fill="var(--txt)">${esc(n.s)}</text></g>`
+  }
+  for (const n of gs) {
+    const p = at[n.id], big = !el, hgt = big ? 58 : PH + 6, isG = n.id === goal
+    o += `<g class="n" data-goal="${n.id}" role="button" tabindex="0" aria-label="Goal: ${esc(GOAL_T[n.id])}"><rect x="${p.x}" y="${p.y - hgt / 2}" width="${p.w}" height="${hgt}" rx="${big ? 20 : hgt / 2}" fill="${isG ? 'var(--gold)' : 'var(--pill)'}" stroke="var(--gold)" stroke-width="1.5"/>
+      <text x="${p.x + p.w / 2}" y="${p.y}" dy="0.35em" text-anchor="middle" font-size="${big ? 16 : 13}" font-weight="800" fill="${isG ? '#2a2100' : 'var(--txt)'}">${esc(n.s)}</text></g>`
+  }
+  document.getElementById('swipe').hidden = svg.parentNode.scrollWidth <= svg.parentNode.clientWidth + 2
+  svg.setAttribute('viewBox', `0 0 ${W} ${Ht}`)
+  svg.style.height = Ht + 'px'
+  svg.innerHTML = o
+}
+
+const srcLink = (cite, url) => url ? `<a href="${esc(url)}" target="_blank" rel="noreferrer">${esc(cite || 'Source')}</a>` : esc(cite)
+const linkLi = e => {
+  const head = `<b>${esc(by[e.a].s)} ${e.verb} ${esc(nm(by[e.b]))}<span class="g ${e.grade}">${e.grade === 'part' ? 'by definition' : e.grade}</span></b>`
+  if (e.kind === 'part') return `<li style="--c:var(--sub)">${head}<p>${esc(by[e.a].s)} is one of the things ${esc(GOAL_T[e.b] || nm(by[e.b]))} is made of, so no study is needed for this step.</p></li>`
+  if (e.kind === 'reasoned') return `<li style="--c:var(--sub)">${head}<p>${esc(e.t)}</p><div class="lim">Not measured directly: weighted lightly in the ranking.</div></li>`
+  return `<li style="--c:${colr(e)}">${head}<p>${esc(e.t)}</p>
+  <div class="fx">${esc([e.size && e.size + ' effect', e.effect, e.pop, e.study].filter(Boolean).join(' · '))}</div>${e.limits ? `<div class="lim">Careful: ${esc(e.limits)}</div>` : ''}
+  <span class="src">${srcLink(e.cite, e.url)}</span>${e.also && e.also.length ? `<details class="also"><summary>${e.also.length} more ${e.also.length > 1 ? 'studies' : 'study'} on this link</summary>${e.also.map(o => `<div><p>${esc(o.t)}<span class="g ${o.grade}">${o.grade}</span></p>${o.limits ? `<div class="lim">Careful: ${esc(o.limits)}</div>` : ''}<span class="src">${srcLink(o.cite, o.url)}</span></div>`).join('')}</details>` : ''}</li>`
+}
+
+function render() {
+  draw()
+  const R = helps(goal), H = holds(goal)
+  const cur = sel || (R[0] && R[0].id)
+  const top = R[0]
+  document.getElementById('lead').innerHTML = top
+    ? `<b>${el ? `In ${esc(EL[el].t.toLowerCase())}, ` : ''}${esc(top.s)}</b> moves ${GOAL_T[goal]} most, ${esc(routeWords(top.id, goal))}.`
+    : `Nothing in ${esc(EL[el].t.toLowerCase())} reaches ${GOAL_T[goal]} on the evidence found.`
+  document.getElementById('rank-h').textContent = `What moves ${GOAL_T[goal]} most${el ? ` in ${EL[el].t.toLowerCase()}` : ''}`
+  document.getElementById('hold-h').textContent = `What holds ${GOAL_T[goal]} back${el ? ` in ${EL[el].t.toLowerCase()}` : ''}`
+  const item = (n, i) => `<li><button type="button" data-n="${n.id}" aria-pressed="${cur === n.id}"><span class="num">${i + 1}</span><span class="rt"><b>${esc(n.s)}</b><span>${esc(EL[n.el] ? EL[n.el].t : '')} · ${esc(routeWords(n.id, goal))}</span></span></button></li>`
+  document.getElementById('rank').innerHTML = R.slice(0, 10).map(item).join('') || '<li class="note">Nothing here helps this goal on the evidence found.</li>'
+  document.getElementById('hold').innerHTML = H.slice(0, 6).map(item).join('') || '<li class="note">Nothing here holds this goal back on the evidence found.</li>'
+  const pnl = document.getElementById('panel')
+  if (!cur) { pnl.innerHTML = ''; return }
+  const n = by[cur], route = n.layer === 'goal' ? [] : routeOf(cur, goal)
+  const outs = (out[cur] || []).filter(e => !route.includes(e)), ins = LINKS.filter(e => e.b === cur)
+  pnl.innerHTML = `<h3><span class="sw" style="background:${elColor(n)}"></span>${esc(n.s)}</h3>
+    <p class="meta">${n.layer === 'do' ? 'What you do' : n.layer === 'how' ? 'How it gets there' : 'Goal'}${EL[n.el] ? ` · ${esc(EL[n.el].t)}, ${GROUPS[EL[n.el].g].t}` : ''}</p>
+    ${n.d ? `<div class="dose">${esc(n.d)}</div>` : ''}
+    ${route.length ? `<h4>How it reaches ${GOAL_T[goal]}</h4><ul class="links">${route.map(linkLi).join('')}</ul>` : ''}
+    ${outs.length ? `<h4>${route.length ? 'Its other links' : 'What it moves'}</h4><ul class="links">${outs.map(linkLi).join('')}</ul>` : ''}
+    ${ins.length ? `<h4>What moves it</h4><ul class="links">${ins.map(linkLi).join('')}</ul>` : ''}`
+  for (const b of document.querySelectorAll('#goals button')) b.setAttribute('aria-pressed', String(b.dataset.g === goal))
+  for (const b of document.querySelectorAll('#els button')) b.setAttribute('aria-pressed', String((b.dataset.e || null) === el))
+}
+
+const nDo = NODES.filter(n => n.layer === 'do').length
+document.getElementById('stats').innerHTML = [[nDo, 'specific behaviours'], [NODES.filter(n => n.layer === 'how').length, 'states they change'], [LINKS.filter(e => e.kind === 'evidence').length, 'links, each with a source'], [ELS.length, 'elements'], [D.myths.length, 'myths checked']].map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join('')
+document.getElementById('goals').insertAdjacentHTML('beforeend', GOALS.map(g => `<button type="button" class="chip" data-g="${g}" aria-pressed="false">${esc(GOAL_T[g].charAt(0).toUpperCase() + GOAL_T[g].slice(1))}</button>`).join(''))
+document.getElementById('els').insertAdjacentHTML('beforeend', `<button type="button" class="chip" data-e="" aria-pressed="true">All</button>` + ELS.map(e => `<button type="button" class="chip" data-e="${e.id}" aria-pressed="false"><i style="background:${GROUPS[e.g].c}"></i>${esc(e.t)}</button>`).join(''))
+document.getElementById('gkey').innerHTML = Object.values(GROUPS).map(g => `<span style="margin-right:14px"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${g.c};margin-right:6px;vertical-align:-1px"></span>${g.t}</span>`).join('')
+document.querySelector('#bp tbody').innerHTML = D.panel.map(r => `<tr><td><b>${esc(r.m)}</b></td><td>${esc(r.why)}</td><td>${esc(r.act)}</td></tr>`).join('')
+if (!D.panel.length) document.getElementById('panel-sec').remove()
+document.getElementById('myths').innerHTML = D.myths.map(m => `<div><b>${esc(m.claim)}</b><p>${esc(m.t)}</p><span class="src">${srcLink(m.cite, m.url)}</span></div>`).join('')
+for (const c of document.querySelectorAll('#bp td')) c.dataset.l = ['Marker', 'Why it matters', 'Act when'][c.cellIndex]
+
+document.getElementById('goals').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) { goal = b.dataset.g; sel = null; render() } })
+document.getElementById('els').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) { el = b.dataset.e || null; sel = null; render() } })
+for (const id of ['rank', 'hold']) document.getElementById(id).addEventListener('click', ev => { const b = ev.target.closest('[data-n]'); if (b) { sel = b.dataset.n; render() } })
+const pick = ev => {
+  const g = ev.target.closest('[data-n],[data-goal]')
+  if (!g) return
+  if (g.dataset.goal) { goal = g.dataset.goal; sel = null } else sel = sel === g.dataset.n ? null : g.dataset.n
+  render()
+}
+svg.addEventListener('click', pick)
+svg.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(ev) } })
+const ro = new ResizeObserver(() => draw())
+ro.observe(svg.parentNode)
+render()
+}
+</script>
+</body>
+</html>
