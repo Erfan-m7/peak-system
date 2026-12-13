@@ -6,14 +6,15 @@
 // goalView, routeEdges.
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { goalView, routeEdges, linkWeight, GOAL_T, SOURCES, SURE_WORD } from '../../peak/lifemodel.js'
+import { goalView, routeEdges, linkWeight, GOAL_T, SURE_WORD, SIZE_WORD } from '../../peak/lifemodel.js'
+import { Detail, Src } from './LifeGraph.jsx'
 import { ROUTES } from '../../lib/nav.js'
 
 const W = 360, TOP = 24, ROW = 38, PH = 24
 const COL = {h: {x: 0, w: 116}, s: {x: 148, w: 98}, g: {x: 270, w: 90}}
-const GRADES = ['strong', 'moderate', 'emerging', 'reasoned', 'yours']
+const GRADES = ['strong', 'part', 'moderate', 'emerging', 'reasoned', 'yours']
 const tone = n => (n.pull <= -2 ? ' drag2' : n.pull < 0 ? ' drag' : n.pull > 0 ? ' help' : n.logs ? ' drag' : '')
-const status = (n, lever) => (n.id === lever ? 'Biggest lever' : n.pull < 0 ? `You said ${n.said.toLowerCase()}` : n.logs ? 'Your logs show it' : n.pull > 0 ? 'Working for you' : '')
+const status = (n, lever) => (n.id === lever ? 'Biggest lever' : n.pull < 0 ? `You said ${n.said.toLowerCase()}` : n.logs ? 'Your logs show it' : n.pull > 0 && n.said ? 'Working for you' : '')
 
 function path(A, B) {
   const x1 = A.x + A.w, x2 = B.x
@@ -29,11 +30,14 @@ export default function GoalMap({ g, compact = false }) {
   const v = goalView(g)
   const [sel, setSel] = useState(null)
   if (!v) return null
-  const rows = Math.max(v.habits.length, v.states.length, 3)
+  // what moves the goal, then (below a gap) what holds it back
+  const left = v.habits.concat(v.holds), gap = v.holds.length ? 0.5 : 0
+  const rows = Math.max(left.length + gap, v.states.length, 3)
   const H = TOP + rows * ROW + 4
   const at = {}
   const place = (list, col) => { const step = (H - TOP) / list.length; list.forEach((n, i) => { at[n.id] = {x: COL[col].x, w: COL[col].w, y: TOP + step * (i + 0.5)} }) }
-  place(v.habits, 'h'); place(v.states, 's')
+  left.forEach((n, i) => { at[n.id] = {x: COL.h.x, w: COL.h.w, y: TOP + ROW * (i + 0.5 + (i >= v.habits.length ? gap : 0)) * ((H - TOP) / ROW) / rows} })
+  place(v.states, 's')
   at[v.goal.id] = {x: COL.g.x, w: COL.g.w, y: TOP + (H - TOP) / 2}
   const route = sel ? routeEdges(g, sel) : []
   const onRoute = new Set(route.map(e => e.a + '>' + e.b))
@@ -43,6 +47,8 @@ export default function GoalMap({ g, compact = false }) {
   const L = v.lever && g.nodes.find(n => n.id === v.lever)
   const via = L && L.goalVia && L.goalVia.length > 2 ? `through your ${L.goalVia.slice(1, -1).map(id => g.nodes.find(n => n.id === id).s.toLowerCase()).join(' and ')}` : 'directly'
   const list = compact ? v.habits.slice(0, 3) : v.habits
+  const holds = compact ? v.holds.slice(0, 1) : v.holds
+  const listProps = {g, sel, setSel, lever: v.lever}
   return (
     <section className="gm" aria-labelledby="gm-h">
       <header className="hm-lifeh">
@@ -50,7 +56,7 @@ export default function GoalMap({ g, compact = false }) {
         {compact && <Link className="sy-link" to={ROUTES.life}>Open</Link>}
       </header>
       {compact && <p className="lg-goal">Your goal: <b>{goalT}</b> <Link to={ROUTES.life}>Change</Link></p>}
-      {L && <p className="gm-lead"><b>Start with {L.s.toLowerCase()}.</b> It reaches {goalT} {via}{L.pull < 0 && L.said ? `, and you said ${L.said.toLowerCase()}` : L.logs ? ', and your logs show it pulling the wrong way' : ''}.</p>}
+      {L && <p className="gm-lead"><b>{L.goalSign < 0 ? `Start by cutting back on ${L.s.toLowerCase()}` : `Start with ${L.t.toLowerCase()}`}.</b> It reaches {goalT} {via}{L.pull < 0 && L.said ? `, and you said ${L.said.toLowerCase()}` : L.logs ? ', and your logs show it pulling the wrong way' : ''}.</p>}
       <div className="lg-card gm-card">
         <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`What gets you to ${goalT}: your habits, how they get there, your goal`}>
           <text className="lg-lh" x={COL.h.x} y={12}>What you do</text>
@@ -60,10 +66,11 @@ export default function GoalMap({ g, compact = false }) {
             <path key={e.a + '>' + e.b} d={path(at[e.a], at[e.b])} className={'gm-e' + (e.help ? ' pos' : ' neg') + (e.seen ? ' seen' : '') + (sel ? ' on' : '')}
               style={{strokeWidth: 1.2 + 3.2 * Math.min(1, linkWeight(e))}} strokeDasharray={e.sure === 'emerging' ? '4 3' : e.sure === 'reasoned' ? '1.5 3' : undefined} />
           ))}
-          {[...v.habits, ...v.states].map(n => {
+          {v.holds.length > 0 && <text className="lg-lh gm-holdh" x={COL.h.x} y={at[v.holds[0].id].y - ROW * 0.62}>Holds it back</text>}
+          {[...left, ...v.states].map(n => {
             const p = at[n.id], isSel = sel === n.id, dim = sel && !isSel && !route.some(e => e.a === n.id || e.b === n.id)
             return (
-              <g key={n.id} className={'lg-n' + tone(n) + (isSel ? ' sel' : '') + (dim ? ' dim' : '')} role="button" tabIndex={0} aria-pressed={isSel}
+              <g key={n.id} className={'lg-n' + tone(n) + (v.holds.includes(n) ? ' hold' : '') + (isSel ? ' sel' : '') + (dim ? ' dim' : '')} role="button" tabIndex={0} aria-pressed={isSel}
                 aria-label={n.s + (status(n, v.lever) ? `: ${status(n, v.lever)}` : '')}
                 onClick={() => setSel(isSel ? null : n.id)} onKeyDown={ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); setSel(isSel ? null : n.id) } }}>
                 <rect x={p.x} y={p.y - PH / 2} width={p.w} height={PH} rx={PH / 2} />
@@ -83,37 +90,52 @@ export default function GoalMap({ g, compact = false }) {
       </div>
 
       <h3 className="lg-sh gm-sh">What moves {goalT} most</h3>
-      <ol className="gm-list">
-        {list.map((n, i) => {
-          const r = routeEdges(g, n.id), open = sel === n.id
-          const weakest = r.reduce((w, e) => (GRADES.indexOf(e.sure) > GRADES.indexOf(w) ? e.sure : w), 'strong')
-          return (
-            <li key={n.id} className={open ? 'open' : ''}>
-              <button type="button" onClick={() => setSel(open ? null : n.id)} aria-expanded={open}>
-                <span className="gm-n">{i + 1}</span>
-                <span className="gm-m">
-                  <b>{n.s}</b>
-                  <span>{r.length > 1 ? `Through your ${r.slice(0, -1).map(e => g.nodes.find(x => x.id === e.b).s.toLowerCase()).join(' and ')}` : 'Directly'} · {weakest === 'yours' ? 'your logs' : SURE_WORD[weakest].toLowerCase()}</span>
-                </span>
-                {status(n, v.lever) && <span className={'gm-tag' + tone(n) + (n.id === v.lever ? ' lever' : '')}>{status(n, v.lever)}</span>}
-              </button>
-              {open && (
-                <ul className="gm-chain">
-                  {r.map(e => (
-                    <li key={e.a + '>' + e.b}>
-                      <b>{g.nodes.find(x => x.id === e.a).s} <span className={'lg-sg' + (e.help ? '' : ' neg')}>{e.verb}</span> {g.nodes.find(x => x.id === e.b).s}</b>
-                      <span>{e.t}</span>
-                      <span className="lg-ev">{e.sure === 'yours' ? 'Your logs' : SURE_WORD[e.sure]}{e.src.map(id => <a key={id} href={SOURCES[id].url} target="_blank" rel="noreferrer">{SOURCES[id].cite}</a>)}</span>
-                    </li>
-                  ))}
-                  <li className="gm-acts"><Link to={ROUTES.protocols}>Protocols for it ›</Link><Link to={`${ROUTES.life}?n=${n.id}&view=all`}>On the whole map ›</Link></li>
-                </ul>
-              )}
-            </li>
-          )
-        })}
-      </ol>
+      <Ranked list={list} {...listProps} />
+      {holds.length > 0 && (
+        <>
+          <h3 className="lg-sh gm-sh">What holds {goalT} back</h3>
+          <Ranked list={holds} start={list.length} {...listProps} />
+        </>
+      )}
       {compact && v.habits.length > 3 && <Link className="lg-open" to={ROUTES.life}>See all {v.habits.length} and the whole map ›</Link>}
     </section>
+  )
+}
+
+function Ranked({ list, g, sel, setSel, lever, start = 0 }) {
+  const byId = id => g.nodes.find(x => x.id === id)
+  return (
+    <ol className="gm-list" start={start + 1}>
+      {list.map((n, i) => {
+        const r = routeEdges(g, n.id), open = sel === n.id
+        const weakest = r.reduce((w, e) => (GRADES.indexOf(e.sure) > GRADES.indexOf(w) ? e.sure : w), 'strong')
+        return (
+          <li key={n.id} className={(open ? 'open' : '') + (n.goalSign < 0 ? ' hold' : '')}>
+            <button type="button" onClick={() => setSel(open ? null : n.id)} aria-expanded={open}>
+              <span className="gm-n">{start + i + 1}</span>
+              <span className="gm-m">
+                <b>{n.t}</b>
+                <span>{r.length > 1 ? `Through your ${r.slice(0, -1).map(e => byId(e.b).s.toLowerCase()).join(' and ')}` : 'Directly'} · {weakest === 'yours' ? 'your logs' : SURE_WORD[weakest].toLowerCase()}</span>
+              </span>
+              {status(n, lever) && <span className={'gm-tag' + tone(n) + (n.id === lever ? ' lever' : '')}>{status(n, lever)}</span>}
+            </button>
+            {open && (
+              <ul className="gm-chain">
+                {n.d && <li className="gm-dose">{n.d}</li>}
+                {r.map(e => (
+                  <li key={e.a + '>' + e.b}>
+                    <b>{byId(e.a).s} <span className={'lg-sg' + (e.help ? '' : ' neg')}>{e.verb}</span> {byId(e.b).s}</b>
+                    <span>{e.t}</span>
+                    <span className="lg-ev">{e.sure === 'yours' ? 'Your logs' : SURE_WORD[e.sure]}{e.size ? ` · ${SIZE_WORD[e.size]}` : ''}{e.src.map(id => <Src key={id} id={id} />)}</span>
+                    <Detail e={e} />
+                  </li>
+                ))}
+                <li className="gm-acts"><Link to={ROUTES.protocols}>Protocols for it ›</Link><Link to={`${ROUTES.life}?n=${n.id}&view=all`}>On the whole map ›</Link></li>
+              </ul>
+            )}
+          </li>
+        )
+      })}
+    </ol>
   )
 }

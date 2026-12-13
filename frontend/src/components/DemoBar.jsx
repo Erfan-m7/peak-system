@@ -14,8 +14,8 @@ const read = () => { try { return localStorage.getItem(GUIDE_KEY) } catch { retu
 const write = v => { try { localStorage.setItem(GUIDE_KEY, v) } catch { /* not kept */ } }
 
 const TABS = [
-  ['Home', 'your day, and each part of your life with what moves it.'],
-  ['Coach', 'ask anything, what-ifs included, and say yes or no to changes.'],
+  ['Peak', 'a short briefing, the one move that matters for your goal, and a box to ask anything.'],
+  ['Map', 'how what you do reaches how you perform and your goals, from research.'],
   ['Progress', 'how it is going.'],
 ]
 

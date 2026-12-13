@@ -112,13 +112,17 @@ export default function DomainHead({ id }) {
 // reaches it, by name, with the way onto the map
 function OnMap({ id }) {
   const g = lifeGraph()
-  const mine = g.nodes.filter(n => n.area === id)
+  // the states and goals of this area first, then its behaviours: yours, then the most linked; six at most
+  const all = g.nodes.filter(n => n.area === id)
+  const links = n => g.edges.filter(e => e.a === n.id || e.b === n.id).length
+  const rank = n => (n.layer !== 'do' ? 100 : 0) + (g.lever && g.lever.id === n.id ? 50 : 0) + (n.said ? 20 : 0) + links(n)
+  const mine = all.slice().sort((x, y) => rank(y) - rank(x)).slice(0, 6)
   if (!mine.length) return null
   const byId = Object.fromEntries(g.nodes.map(n => [n.id, n]))
   const names = es => es.slice(0, 4).map(e => e).join(', ')
   return (
     <section className="sect" aria-labelledby="dm-map-h">
-      <h2 className="sect-t" id="dm-map-h">On your life map</h2>
+      <h2 className="sect-t" id="dm-map-h">On your Peak System map</h2>
       <div className="sect-b">
         {mine.map(n => {
           const L = nodeLinks(g, n.id)
@@ -137,8 +141,8 @@ function OnMap({ id }) {
             </Link>
           )
         })}
+        {all.length > mine.length && <Link className="sy-link" to={`${ROUTES.life}?n=${mine[mine.length - 1].id}&view=all`}>All {all.length} on the map ›</Link>}
       </div>
     </section>
   )
 }
-

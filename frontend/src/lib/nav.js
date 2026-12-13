@@ -6,10 +6,10 @@ let _nav = () => {}
 export const setNav = fn => { _nav = fn }
 export const nav = to => _nav(to)
 
-// View id → route: the one table of paths. Three tabs: Home (the day by the clock, your three,
-// and the life domains, each opening its page; the whole day, all domains and the Gym live under
-// it), Coach (ask anything, what-ifs included; the changes waiting for you; the plan, the
-// forecast and what they are built from beneath it) and Progress (this week and overall). Any id
+// View id → route: the one table of paths. Three tabs: Peak (the briefing, the step on now and the
+// conversation; the whole day, the Gym, the plan and the forecast one tap from it; /coach opens the
+// same screen), Map (the Peak System map, the areas and the protocols) and Progress (this week and
+// overall). Any id
 // not listed here is an area id (`/area/<id>`); use areaPath(id) for a link to one.
 export const ROUTES = {
   // Home: the domains, the day, and what each domain holds
@@ -64,14 +64,15 @@ export function routeId(pathname) {
   return m ? decodeURIComponent(m[1]) : 'home'
 }
 
-/** Which tab a path belongs to: 'home' | 'mentor' (Coach) | 'progress', or null (Settings,
-    unknown paths). The day, the domains, their pages and the Gym belong to Home. */
+/** Which tab a path belongs to: 'home' (Peak: the briefing, the day, the conversation, the plan and
+    the Gym), 'map' (the Peak System map, the areas and their pages, the protocols and the evidence)
+    or 'progress', or null (Settings, unknown paths). */
 export function tabOf(pathname) {
   let p = clean(pathname)
   if (Object.hasOwn(REDIRECTS, p)) p = REDIRECTS[p]
   const under = base => p === base || p.startsWith(base + '/')
-  if (under(ROUTES.home) || under(ROUTES.today) || under(ROUTES.areas) || under(ROUTES.life) || under(ROUTES.protocols) || under(ROUTES.gym) || p.startsWith('/area/')) return 'home'
-  if (under(ROUTES.mentor)) return 'mentor'
+  if (under(ROUTES.life) || under(ROUTES.areas) || under(ROUTES.protocols) || under(ROUTES.protocol) || p.startsWith('/area/')) return 'map'
+  if (under(ROUTES.home) || under(ROUTES.today) || under(ROUTES.gym) || under(ROUTES.mentor)) return 'home'
   if (under(ROUTES.week)) return 'progress'
   return null
 }

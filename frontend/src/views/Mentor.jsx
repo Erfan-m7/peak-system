@@ -1,6 +1,6 @@
 // Your plan, under Coach: the mission and who you are becoming, the plan as tiles (each opens
 // its domain, or the Gym), what to start next, and folded at the end the plan's own settings,
-// the layout, the forms and the history. The changes waiting for a decision are on Coach.
+// the layout, the forms and the history. The changes waiting for a decision are on Peak.
 // With nothing started, a first screen instead. Everything shown is mentorHomeModel()
 // (peak/mentor/home.js); every button is an engine command.
 import { Link } from 'react-router-dom'

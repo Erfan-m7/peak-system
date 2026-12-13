@@ -6,7 +6,7 @@
 //   COACH_QS             [{id, q}] the questions offered
 //   questionOf(text)     a typed question → an id, or null
 //   coachAnswer(id)      → {q, t, points: [text], tip, src} | null
-//   actCoachQ(id)        show that answer on Coach (ui.coachQ)
+//   actCoachQ(id)        show that answer on Peak (ui.coachQ)
 import { state, ui, L, touch, nums, slept, hm, days, key, addDays, fromKey, clock, toMin, HABITS } from './core.js'
 import { runKey, MEAL_STEPS } from './run.js'
 import { dayPlan } from './char.js'
@@ -23,17 +23,19 @@ export const COACH_QS = [
 
 // the words people use for each node of the life map, for "what's holding my … back?"
 const MAP_WORDS = [
-  ['sleep', /\bsleep/], ['energy', /\benergy|tired/], ['mood', /\bmood|happ(y|ier)\b/], ['stress', /\bstress|anxi/], ['focus', /\bfocus|concentrat|attention/],
-  ['fat', /\bweight|body fat|\bfat\b|lean/], ['muscle', /\bmuscle|strength|stronger/], ['fitness', /\bfitness|cardio|stamina/], ['metabolic', /blood (sugar|pressure)|metabol/],
-  ['health', /\bhealth\b|lifespan|live longer/], ['mental', /mental health|depress/], ['brain', /\bmemory|learning|brain|study/], ['work', /\bwork|career|job/],
-  ['relations', /relationship|friends|partner/], ['satisfaction', /satisf|life overall|wellbeing|well-being/],
+  ['sleep', /\bsleep/], ['focus', /\benergy|tired|focus|concentrat|attention|alert/], ['mood', /\bmood|happ(y|ier)\b|mental health|depress/],
+  ['anxiety', /\banxi|nervous|worr/], ['stress', /\bstress/], ['burnout', /burn(ed)? ?out/], ['motivation', /motivat|drive\b/],
+  ['followthrough', /follow.?through|consisten|procrastinat|habit/], ['workmem', /working memory|thinking|reasoning/],
+  ['maxstrength', /\bstrength|stronger/], ['muscle', /\bmuscle/], ['fitness', /\bfitness|cardio|stamina|endurance/], ['sugar', /blood sugar|glucose|hba1c/],
+  ['physical', /athletic|sport|physical|perform(ance)? in the gym/], ['health', /\bhealth\b|lifespan|live longer/],
+  ['learning', /\bmemory|learning|brain|study/], ['skill', /\bskill/], ['work', /\bwork|career|job/],
 ]
 const ASK_MAP = /holding .* back|what (affects|moves|drives|helps|hurts)|how (do|can) i improve|improve my|why is my|what('s| is) (wrong with|dragging)/
 
 /** The map question for a goal: "What's holding my work back?" for the first goal's outcome. */
 export function mapQuestion() {
   const who = person(), g0 = who && who.objectives && who.objectives[0]
-  const id = {career: 'work', mind: 'brain', sleep: 'sleep', mood: 'mood', social: 'relations', fitness: 'fitness', lean: 'fat', muscle: 'muscle', strength: 'muscle'}[g0] || 'energy'
+  const id = {career: 'work', mind: 'learning', sleep: 'sleep', mood: 'mood', social: 'mood', fitness: 'fitness', lean: 'health', muscle: 'muscle', strength: 'maxstrength'}[g0] || 'focus'
   const n = NODES.find(x => x.id === id)
   return {id: 'map:' + id, q: `What's holding my ${n.s.toLowerCase()} back?`}
 }
@@ -49,6 +51,20 @@ export function questionOf(text) {
   if (/\b(eat|dinner|meal|food tonight|cook)\b/.test(t)) return 'eat'
   if (/\b(week|how am i doing|how is it going|progress)\b/.test(t)) return 'week'
   return null
+}
+
+// things Peak pulls up rather than answers in words: your path to the goal, your day, your protocols
+const CARDS = [
+  ['path', /where (should|do) i start|my path|show (me )?(my )?(path|map)|what (moves|matters) most|what should i (do|focus on)/],
+  ['day', /\bmy day\b|today'?s plan|\bschedule\b|what'?s next|what('s| is) on today/],
+  ['protocols', /\bprotocols?\b|habits? i'?m (building|running)/],
+]
+/** A typed request for one of the cards Peak pulls up: 'path' | 'day' | 'protocols' | null. */
+export const cardOf = text => { const t = String(text || '').toLowerCase().replace(/’/g, "'"); const hit = CARDS.find(([, re]) => re.test(t)); return hit ? hit[0] : null }
+/** Pull up a card (or put it away with null), with what was asked. */
+export function actPeakCard(id, q = '') {
+  ui.peakCard = CARDS.some(([c]) => c === id) ? {id, q: String(q).slice(0, 120)} : null
+  touch()
 }
 
 export function actCoachQ(id) {
@@ -156,7 +172,7 @@ function mapAnswer(id, k) {
     t: chains.length ? `Mostly ${top.s.toLowerCase()}${chains[0].nodes.length > 2 ? `, through your ${chains[0].nodes.slice(1, -1).map(x => byId[x].s.toLowerCase()).join(' and ')}` : ', directly'}.` : `Nothing you told me pulls on your ${n.s.toLowerCase()} right now.`,
     points: points.concat(seen).slice(0, 4),
     tip: top ? `Start with ${top.s.toLowerCase()}${lever && lever.id === top.id ? ': it is also your biggest lever overall' : ''}. Open your map and try “What if” on it to see what else would move.` : 'Tell me how you live (Settings › How you live) and I can trace what reaches it.',
-    src: chains.length ? 'From the life map: each link is from research, graded by how sure it is (docs/research/life-graph.md).' : '',
+    src: chains.length ? 'From the life map: each link is from research, graded by how sure it is (docs/research/performance).' : '',
     map: id,
   }
 }

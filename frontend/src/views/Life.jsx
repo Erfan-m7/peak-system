@@ -1,5 +1,5 @@
-// The Peak System, full size: you choose a goal and the map is set around it. the research map of what you do, how you are and your life, with you
-// over it. A filter for which links to show, "What if" for any habit you could improve, the chains
+// The Peak System, full size: you choose a goal and the map is set around it: the research map of what
+// you do, how you perform and your goals, with you over it. A filter for which links to show, "What if" for any habit you could improve, the chains
 // from your habits into what you tap, and every link with its source. Below: how you live as you
 // answered it, how that has changed, and a way to change it. Opens on the node in `?n=` (Home's
 // map, a domain's page and the Coach link here), else on your biggest lever.
@@ -17,6 +17,7 @@ import Header from '../components/Header.jsx'
 import Icon from '../components/Icon.jsx'
 import LifeGraph from '../components/peak/LifeGraph.jsx'
 import GoalMap from '../components/peak/GoalMap.jsx'
+import Evidence from '../components/peak/Evidence.jsx'
 import { GOAL_IDS, GOAL_T } from '../peak/lifemodel.js'
 import { setMapGoal } from '../peak/engine/commands.js'
 import '../styles/home.css'
@@ -65,8 +66,9 @@ export default function Life() {
           )}
           <Link className="lg-open" to={ROUTES.settings + '#habits'}>Change your answers <Icon name="chevronRight" /></Link>
         </div>
-        <p className="sect-f">The links, their grades and sources are in the app’s research notes. The map explains; it does not diagnose.</p>
+        <p className="sect-f">Every link has its grade, effect, limits and source; tap one to see them. The map explains; it does not diagnose.</p>
       </section>
+      <Evidence open={q.get('open') || ''} />
       <p className="lm-all"><Link className="sy-link" to={ROUTES.areas}>All areas of life ›</Link></p>
     </>
   )
